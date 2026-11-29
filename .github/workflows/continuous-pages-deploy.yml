@@ -30,7 +30,7 @@ jobs:
       - name: Validate canonical runtime package
         shell: bash
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           test -s index.html
           test -s pixel-art-studio.html
           test -s health.txt
