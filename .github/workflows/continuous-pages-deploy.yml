@@ -1,0 +1,90 @@
+name: Live-Pack continuous demo deployment
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: live-pack-pages
+  cancel-in-progress: false
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the exact Live-Pack revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate canonical runtime package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s index.html
+          test -s pixel-art-studio.html
+          test -s health.txt
+          test -s build-info.json
+          test "$(find . -type f -not -path './.git/*' | wc -l | tr -d ' ')" = "63"
+          test "$(find . -maxdepth 1 -type f -name '*.js' | wc -l | tr -d ' ')" = "38"
+          test "$(find . -maxdepth 1 -type f -name '*.css' | wc -l | tr -d ' ')" = "6"
+          test ! -e README.md
+          test ! -e LIVE-PACK-CONTRACT.md
+          test ! -e OWNER-SCOPE-ADDENDUM.md
+          test ! -e Operations
+          node -e "const x=require('./build-info.json');if(!x.sourceCommit)process.exit(1)"
+          grep -Fxq 'status=ok' health.txt
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find . -maxdepth 1 -type f -name '*.js' -print0)
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          root=Path(".")
+          pages=["index.html","launcher.html","pixel-art-studio.html","casino.html","exchange.html","sim-pixel-demo.html","404.html"]
+          refs=[]
+          for page in pages:
+              html=(root/page).read_text(encoding="utf-8")
+              refs += re.findall(r"""<script[^>]+src=["']\./([^"'?]+)""",html)
+              refs += re.findall(r"""<link[^>]+href=["']\./([^"'?]+)""",html)
+          missing=sorted({p for p in refs if not (root/p).is_file()})
+          if missing:
+              raise SystemExit("Missing local runtime files: "+", ".join(missing))
+          print(f"Validated {len(refs)} local references across {len(pages)} pages")
+          PY
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the exact validated Live-Pack
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy the validated revision
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify the public demo responds after deployment
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error "$PAGE_URL" -o /tmp/live-pack-index.html; then
+              break
+            fi
+            sleep 10
+          done
+          grep -Fq 'pixel-art-studio.html' /tmp/live-pack-index.html
+          curl --fail --silent --show-error "${PAGE_URL%/}/build-info.json" -o /tmp/live-pack-build-info.json
+          node -e "const x=require('/tmp/live-pack-build-info.json');if(!x.sourceCommit)process.exit(1)"
+          echo "Live-Pack deployment responds at $PAGE_URL"
