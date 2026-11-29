@@ -53,8 +53,11 @@ jobs:
           refs=[]
           for page in pages:
               html=(root/page).read_text(encoding="utf-8")
-              refs += re.findall(r"""<script[^>]+src=["']\./([^"'?]+)""",html)
-              refs += re.findall(r"""<link[^>]+href=["']\./([^"'?]+)""",html)
+              refs += re.findall(r"""<script[^>]+src=["']([^"']+)""",html)
+              refs += re.findall(r"""<link[^>]+href=["']([^"']+)""",html)
+          refs = [p.split("#",1)[0].split("?",1)[0] for p in refs]
+          refs = [p[2:] if p.startswith("./") else p for p in refs]
+          refs = [p for p in refs if p and p != "/" and not p.startswith(("http:", "https:", "//", "data:"))]
           missing=sorted({p for p in refs if not (root/p).is_file()})
           if missing:
               raise SystemExit("Missing local runtime files: "+", ".join(missing))
