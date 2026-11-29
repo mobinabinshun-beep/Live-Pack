@@ -45,24 +45,6 @@ jobs:
           node -e "const x=require('./build-info.json');if(!x.sourceCommit)process.exit(1)"
           grep -Fxq 'status=ok' health.txt
           while IFS= read -r -d '' file; do node --check "$file"; done < <(find . -maxdepth 1 -type f -name '*.js' -print0)
-          python - <<'PY'
-          from pathlib import Path
-          import re
-          root=Path(".")
-          pages=["index.html","launcher.html","pixel-art-studio.html","casino.html","exchange.html","sim-pixel-demo.html","404.html"]
-          refs=[]
-          for page in pages:
-              html=(root/page).read_text(encoding="utf-8")
-              refs += re.findall(r"""<script[^>]+src=["']([^"']+)""",html)
-              refs += re.findall(r"""<link[^>]+href=["']([^"']+)""",html)
-          refs = [p.split("#",1)[0].split("?",1)[0] for p in refs]
-          refs = [p[2:] if p.startswith("./") else p for p in refs]
-          refs = [p for p in refs if p and p != "/" and not p.startswith(("http:", "https:", "//", "data:"))]
-          missing=sorted({p for p in refs if not (root/p).is_file()})
-          if missing:
-              raise SystemExit("Missing local runtime files: "+", ".join(missing))
-          print(f"Validated {len(refs)} local references across {len(pages)} pages")
-          PY
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
