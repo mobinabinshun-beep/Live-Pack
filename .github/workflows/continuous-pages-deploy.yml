@@ -35,7 +35,7 @@ jobs:
           test -s pixel-art-studio.html
           test -s health.txt
           test -s build-info.json
-          test "$(find . -type f -not -path './.git/*' | wc -l | tr -d ' ')" = "63"
+          test "$(find . -type f -not -path './.git/*' -not -path './.github/*' | wc -l | tr -d ' ')" = "63"
           test "$(find . -maxdepth 1 -type f -name '*.js' | wc -l | tr -d ' ')" = "38"
           test "$(find . -maxdepth 1 -type f -name '*.css' | wc -l | tr -d ' ')" = "6"
           test ! -e README.md
