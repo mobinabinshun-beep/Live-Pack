@@ -1,0 +1,3 @@
+# N.U-G.S — Canonical Product Naming Standard
+
+The sole current official product name is **N.U-G.S** (effective 2026-12-02). Use this name in all new product-related code, documentation, package labels, issues, pull requests, reports, and user-facing interfaces. Legacy names may remain only where needed for historical traceability, existing GitHub identifiers, and migration references; do not present them as the current product name. Preserve historical records and links; do not perform destructive bulk renames. User-supplied game files are read-only inputs until authorization and backups are confirmed.
