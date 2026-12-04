@@ -1,3 +1,22 @@
-# N.U-G.S — Canonical Product Naming Standard
+# یادداشت تاریخی نام‌گذاری N.U-G.S — جایگزین‌شده
 
-The sole current official product name is **N.U-G.S** (effective 2026-12-02). Use this name in all new product-related code, documentation, package labels, issues, pull requests, reports, and user-facing interfaces. Legacy names may remain only where needed for historical traceability, existing GitHub identifiers, and migration references; do not present them as the current product name. Preserve historical records and links; do not perform destructive bulk renames. User-supplied game files are read-only inputs until authorization and backups are confirmed.
+**وضعیت:** SUPERSEDED · مرجع نام‌گذاری فعال نیست  
+**تاریخ تعیین مرجع جایگزین:** 2026-12-04
+
+این فایل به‌دلیل ابهام در نام‌گذاری، دیگر مرجع تعیین هویت N.U.G.S نیست. محتوای تاریخی آن برای حفظ سابقه نگهداری می‌شود؛ نباید از عنوان یا متن قدیمی آن برای یکی‌گرفتن پروژه‌های مستقل استفاده شود.
+
+## تعریف‌های معتبر فعلی
+
+- **N.U:** نیرو یونیورس (Niroo Universe)، مجموعهٔ اصلی.
+- **N.U.G.S:** بخش Game Studio در N.U.
+- **N.U-G.S (Andreas):** پروژهٔ مستقل Andreas، یکی از اعضا؛ خارج از ساختار و دامنهٔ N.U.G.S.
+- **N.U_G_S_Tools:** مخزن ابزارهای اتوماسیون و عملیات داخلی مخازن N.U.G.S.
+- ابزارها و نرم‌افزارهای قابل نصب روی پلتفرم‌ها، محصولات/اجزای جداگانه‌اند و خودکار عضو N.U_G_S_Tools نیستند.
+
+## مرجع الزام‌آور
+
+برای هرگونه تشخیص مالکیت، دامنهٔ مخزن، ابزارسازی یا اتوماسیون فقط از سند زیر استفاده شود:
+
+[NUGS-PROJECT-BOUNDARIES-001 — تثبیت هویت، ساختار و مرز پروژه‌های N.U و N.U.G.S](https://github.com/mobinabinshun-beep/Repository-of-protocols-principles-norms-manifestos-and-rules-for-the-Game-N.U-Studio-project./blob/main/01-PROTOCOL-REGISTRY/NUGS-PROJECT-BOUNDARIES-001-fa.md)
+
+این یادداشت هیچ مجوزی برای تغییر runtime، انتقال فایل، ادغام پروژه‌ها یا استقرار ایجاد نمی‌کند.
