@@ -1,15 +1,15 @@
 {
   "sourceRepository": "mobinabinshun-beep/mobinabinshun-beep",
-  "sourceCommit": "e2da71d904558d15747d9147b7d1dc89808ac413",
+  "sourceCommit": "6e5922cb7955032bc8a19428b0731f834cce6f67",
   "status": "TEST CANDIDATE — NOT HUMAN-APPROVED",
   "machineQaStatus": "SOURCE-GATES-PASS",
   "machineQaRunIds": [
-    47557752668,
-    47557947020,
-    47557948932,
-    47557950678,
-    47557752634,
-    47557752622
+    47558869582,
+    47558987629,
+    47558989487,
+    47558991593,
+    47558869504,
+    47558869497
   ],
   "humanQa": "PENDING",
   "ownerProductApproval": "PENDING",
@@ -133,19 +133,19 @@
   "launcherVersion": "0.1.1-preview",
   "releaseStatus": "NOT-APPROVED",
   "promotion": {
-    "sourceCommit": "e2da71d904558d15747d9147b7d1dc89808ac413",
-    "preTransferGateRunId": 47557752668,
-    "preTransferGateRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/47557752668",
+    "sourceCommit": "6e5922cb7955032bc8a19428b0731f834cce6f67",
+    "preTransferGateRunId": 47558869582,
+    "preTransferGateRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/47558869582",
     "sourceGateRunIds": [
-      47557752668,
-      47557947020,
-      47557948932,
-      47557950678,
-      47557752634,
-      47557752622
+      47558869582,
+      47558987629,
+      47558989487,
+      47558991593,
+      47558869504,
+      47558869497
     ],
-    "destinationMachineTestRunId": 47557900028,
-    "previousLivePackCommit": "49a0c5be7bdc8ff3a518b831abe3c5e79bfcb6d0",
+    "destinationMachineTestRunId": 47558949404,
+    "previousLivePackCommit": "de5d82c8fc803a6ba07723673ac3df825072bb8c",
     "destinationRepository": "mobinabinshun-beep/Live-Pack",
     "destinationBranch": "main",
     "deploymentTarget": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/",
