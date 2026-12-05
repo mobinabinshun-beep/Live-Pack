@@ -1,0 +1,84 @@
+name: Audio Lab feedback
+description: نقد و گزارش انسانی برای آزمایشگاه صوتی ماشینی N.U.G.S
+title: "[Audio Lab Feedback] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ممنون که کمک می‌کنید بهتر شویم. این Issue در مخزن عمومی دیده می‌شود؛ اطلاعات شخصی، محرمانه یا فایل بدون مجوز وارد نکنید. گزارش شما untrusted است و به‌صورت خودکار مدل یا ابزار را آموزش نمی‌دهد.
+  - type: input
+    id: tool_version
+    attributes:
+      label: Tool ID and version
+      description: شناسه و نسخه‌ای که آزمایش کردید
+      placeholder: nugs.audio.public-color-game-sfx / audio-lab-prototype-0.1
+    validations:
+      required: true
+  - type: input
+    id: output_id
+    attributes:
+      label: Output ID / build / commit
+      description: شناسهٔ خروجی یا SHA دقیق؛ اگر ندارید بنویسید unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: scenario
+    attributes:
+      label: سناریوی آزمایش
+      options:
+        - color-to-sound
+        - bubble-pop
+        - collision
+        - collect
+        - bounce
+        - fire
+        - ice
+        - electric
+        - other
+    validations:
+      required: true
+  - type: dropdown
+    id: rating
+    attributes:
+      label: امتیاز کلی
+      options:
+        - "5 - عالی"
+        - "4 - خوب"
+        - "3 - متوسط"
+        - "2 - ضعیف"
+        - "1 - نامناسب"
+    validations:
+      required: true
+  - type: dropdown
+    id: preferred
+    attributes:
+      label: نسخهٔ ترجیحی
+      options:
+        - A
+        - B
+        - هر دو
+        - هیچ‌کدام
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: چه چیزی خوب بود یا باید بهتر شود؟
+      description: اگر ممکن است مراحل بازتولید و نتیجهٔ مورد انتظار را بنویسید.
+      placeholder: صدای حباب کوچک باید کوتاه‌تر و ظریف‌تر باشد...
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: رضایت‌ها
+      options:
+        - label: اجازه می‌دهم بازخورد من برای تحلیل داخلی و بهبود ابزار بررسی شود.
+          required: true
+        - label: اجازه می‌دهم متن این گزارش پس از بررسی به‌صورت عمومی باقی بماند.
+          required: false
+  - type: markdown
+    attributes:
+      value: |
+        رضایت عمومی‌سازی اختیاری است. ارسال گزارش به معنی پذیرش، انتشار فایل صوتی یا آموزش خودکار مدل نیست. تیم ابتدا گزارش را بررسی و در صورت لزوم حذف اطلاعات حساس می‌کند.
