@@ -3,18 +3,23 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071018">
-<title>N.U Launcher — System Calibration</title>
+<title>N.U Launcher</title>
 <link rel="stylesheet" href="./nu-launcher.css">
 <link rel="stylesheet" href="./nu-hex-gateway.css?v=20261118-directional-r2">
 <script src="./nu-motion.js"></script>
 </head>
 <body class="nu-launcher-page">
 <main class="launcher">
-<header class="top"><a href="./index.html" class="brand">N.U <span>NIROO UNIVERSE · LAUNCHER PREVIEW</span></a><span class="safe"><i></i> LOCAL DEVICE CHECK</span></header>
+<header class="top"><a href="./index.html" class="brand">N.U <span>NIROO UNIVERSE · LAUNCHER</span></a></header>
+<nav class="launcher-tabs" role="tablist" aria-label="Launcher sections">
+<button class="launcher-tab active" id="tab-calibration" type="button" role="tab" aria-selected="true" aria-controls="calibration-view" data-launcher-tab="calibration">CALIBRATION</button>
+<button class="launcher-tab" id="tab-identities" type="button" role="tab" aria-selected="false" aria-controls="identity-view" data-launcher-tab="identities">IDENTITIES</button>
+</nav>
+<div id="calibration-view" class="launcher-view" data-launcher-view="calibration" role="tabpanel" aria-labelledby="tab-calibration">
 <section class="intro">
-<p class="eyebrow">A CALM START · ONE SHARED CORE</p>
-<h1>Prepare your<br><em>play space.</em></h1>
-<p class="lead">The launcher checks what this browser can safely report, chooses a conservative performance limit, and keeps the game paused until setup is complete.</p>
+<p class="eyebrow">LAUNCHER</p>
+<h1>Launcher.</h1>
+<p class="lead">Performance settings and product identities.</p>
 </section>
 <section class="panel status-panel" aria-live="polite">
 <div class="panel-head"><div><span class="eyebrow">STARTUP CALIBRATION</span><h2 id="phase-title">Checking browser capabilities</h2></div><span class="state" id="phase-state">IN PROGRESS</span></div>
@@ -68,7 +73,15 @@
 <p class="muted">The demo opens separately. Its game logic stays idle until you choose a game. The selected profile is saved locally. Connecting its budget to the Generation 1 game/render loops is the next integration step; this preview currently validates the calibration flow and settings UI, not enforcement inside gameplay.</p>
 <div class="demo-actions"><a class="primary" href="./index.html">Open N.U Demo</a><button id="open-settings">Launcher Settings</button></div>
 </section>
-<div class="confirm-backdrop" id="confirm-backdrop" hidden><section class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirm-title"><p class="eyebrow">LEAVE SETTINGS</p><h2 id="confirm-title">Apply these settings and return to the demo?</h2><p class="muted">Your choices are saved automatically. You can reopen Launcher → Settings → Calibration at any time.</p><div class="demo-actions"><button class="primary" id="confirm-yes">Yes, apply and return</button><button id="confirm-no">No, stay in settings</button></div></section></div><footer> N.U — NIROO UNIVERSE · LAUNCHER CALIBRATION PREVIEW · NOT A NATIVE INSTALLER </footer>
+<div class="confirm-backdrop" id="confirm-backdrop" hidden><section class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirm-title"><p class="eyebrow">LEAVE SETTINGS</p><h2 id="confirm-title">Apply these settings and return to the demo?</h2><p class="muted">Your choices are saved automatically. You can reopen Launcher → Settings → Calibration at any time.</p><div class="demo-actions"><button class="primary" id="confirm-yes">Yes, apply and return</button><button id="confirm-no">No, stay in settings</button></div></section></div>
+</div>
+<section id="identity-view" class="identity-view" data-launcher-view="identities" role="tabpanel" aria-labelledby="tab-identities" hidden>
+<div class="panel identity-panel">
+<div class="panel-head"><div><span class="eyebrow">IDENTITIES</span><h2>Product identities</h2></div><span class="state">COPY FOR REPORTS</span></div>
+<section class="identity-section"><div class="identity-section-head"><h3>Verified public</h3><span class="identity-hint">LIVE</span></div><div id="public-identity-list" class="identity-list"></div><p id="public-identity-empty" class="muted">No live-verified public identity is registered.</p></section>
+<section class="identity-section"><div class="identity-section-head"><h3>Current candidates</h3><span class="identity-hint">QA</span></div><div id="candidate-identity-list" class="identity-list"></div><p id="candidate-identity-empty" class="muted" hidden>No candidate identity is available.</p></section>
+</div>
+</section>
 </main>
 <script src="./nu-launcher.js"></script>
 <div class="nu-gateway-scrim" aria-hidden="true"></div>
