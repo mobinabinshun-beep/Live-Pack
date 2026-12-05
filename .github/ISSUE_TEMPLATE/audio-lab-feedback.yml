@@ -76,8 +76,8 @@ body:
       options:
         - label: اجازه می‌دهم بازخورد من برای تحلیل داخلی و بهبود ابزار بررسی شود.
           required: true
-        - label: اجازه می‌دهم متن این گزارش پس از بررسی به‌صورت عمومی باقی بماند.
-          required: false
+        - label: با انتشار عمومی این گزارش در GitHub موافقم؛ می‌دانم Issue عمومی و قابل مشاهده است.
+          required: true
   - type: markdown
     attributes:
       value: |
