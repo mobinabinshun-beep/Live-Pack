@@ -245,8 +245,9 @@ function bytesToHex(buffer){return Array.from(new Uint8Array(buffer)).map(v=>v.t
 async function gitBlobSha(bytes){const prefix=new TextEncoder().encode("blob "+bytes.byteLength+"\0"),all=new Uint8Array(prefix.length+bytes.byteLength);all.set(prefix);all.set(bytes,prefix.length);return bytesToHex(await crypto.subtle.digest("SHA-1",all));}
 async function fetchNoCache(url){const response=await fetch(url.href+"?pack-switcher-check="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(!response.ok)throw new Error("Emergency candidate file unavailable");return response;}
 async function candidateIsReady(){
+ const fail=reason=>{window.__nuPackSwitcherFailure=reason;return false;};
  try{
-  if(!window.crypto||!crypto.subtle||!window.TextEncoder)return false;
+  if(!window.crypto||!crypto.subtle||!window.TextEncoder)return fail("crypto APIs unavailable");
   const [manifestResponse,recordResponse,wrapperResponse,healthResponse]=await Promise.all([
    fetchNoCache(new URL("runtime/emergency-pack-manifest.json",emergencyBase)),
    fetchNoCache(new URL("stage-record.json",emergencyBase)),
@@ -259,18 +260,18 @@ async function candidateIsReady(){
   const wrapperBytes=await wrapperResponse.arrayBuffer();
   const healthText=await healthResponse.text();
   const deployment=manifest.deployment||{},qa=manifest.qa||{};
-  if(manifest.schema!=="NUGS-EMERGENCY-PACK/1"||manifest.packId!=="NUGS-EMERGENCY-LIVE-PACK"||manifest.temporary!==true||manifest.status!=="MANUAL-DEMO-CANDIDATE")return false;
-  if(deployment.pages!=="CANONICAL-SAME-ORIGIN-ONLY"||deployment.blocker||deployment.url!==emergencyBase.href)return false;
-  if(!["PENDING","PASS"].includes(qa.manualBrowserQa))return false;
-  if(record.schema!=="NUGS-CANONICAL-EMERGENCY-STAGE/1"||record.destination!=="/emergency/"||record.packVersion!==manifest.packVersion)return false;
-  if(!/^[0-9a-f]{40}$/.test(record.sourceCommit||""))return false;
-  if(record.manifestGitBlobSha!==await gitBlobSha(manifestBytes))return false;
-  if(record.wrapperGitBlobSha!==await gitBlobSha(wrapperBytes))return false;
+  if(manifest.schema!=="NUGS-EMERGENCY-PACK/1"||manifest.packId!=="NUGS-EMERGENCY-LIVE-PACK"||manifest.temporary!==true||manifest.status!=="MANUAL-DEMO-CANDIDATE")return fail("manifest identity/status");
+  if(deployment.pages!=="CANONICAL-SAME-ORIGIN-ONLY"||deployment.blocker||deployment.url!==emergencyBase.href)return fail("deployment authorization/url");
+  if(!["PENDING","PASS"].includes(qa.manualBrowserQa))return fail("manual QA status");
+  if(record.schema!=="NUGS-CANONICAL-EMERGENCY-STAGE/1"||record.destination!=="/emergency/"||record.packVersion!==manifest.packVersion)return fail("stage record identity");
+  if(!/^[0-9a-f]{40}$/.test(record.sourceCommit||""))return fail("source commit");
+  if(record.manifestGitBlobSha!==await gitBlobSha(manifestBytes))return fail("manifest blob SHA");
+  if(record.wrapperGitBlobSha!==await gitBlobSha(wrapperBytes))return fail("wrapper blob SHA");
   const expectedFiles=(manifest.files||[]).filter(file=>file.verify!==false).length;
-  if(record.verifiedRuntimeFiles!==expectedFiles||record.manifestEntries!==(manifest.files||[]).length)return false;
-  if(!/status=ok/.test(healthText))return false;
-  return true;
- }catch(_){return false;}
+  if(record.verifiedRuntimeFiles!==expectedFiles||record.manifestEntries!==(manifest.files||[]).length)return fail("manifest file counts");
+  if(!/status=ok/.test(healthText))return fail("health probe");
+  window.__nuPackSwitcherFailure="";return true;
+ }catch(error){window.__nuPackSwitcherFailure=String(error&&error.message||error);return false;}
 }
 let armed=false;
 switcher.addEventListener("click",async()=>{
