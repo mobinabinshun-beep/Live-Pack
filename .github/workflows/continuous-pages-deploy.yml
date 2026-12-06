@@ -7,6 +7,8 @@ on:
   pull_request:
     paths:
       - ".github/workflows/continuous-pages-deploy.yml"
+      - "index.html"
+      - "tests/**"
   workflow_dispatch:
 
 permissions:
@@ -25,6 +27,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Run conditional Pack Switcher contract tests
+        run: node --test tests/*.test.js
 
       - name: Validate the canonical runtime package
         shell: bash
