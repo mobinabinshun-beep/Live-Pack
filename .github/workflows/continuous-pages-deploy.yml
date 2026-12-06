@@ -31,6 +31,17 @@ jobs:
       - name: Run conditional Pack Switcher contract tests
         run: node --test tests/*.test.js
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Chromium browser test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify conditional Pack Switcher in Chromium
+        run: python tests/pack_switcher_browser.py
+
       - name: Validate the canonical runtime package
         shell: bash
         run: |
