@@ -81,6 +81,22 @@ def main() -> None:
             page.wait_for_function("document.documentElement.dataset.packSwitcherChecked === 'true'")
             assert switcher.is_visible(), "Switcher should appear after all candidate identity checks pass: " + str(page.evaluate("window.__nuPackSwitcherFailure"))
             assert page.url == base_url
+
+            # A tampered wrapper pin must hide the control again.
+            record["wrapperGitBlobSha"] = "0" * 40
+            (emergency / "stage-record.json").write_text(json.dumps(record), encoding="utf-8")
+            page.reload(wait_until="domcontentloaded")
+            page.wait_for_function("document.documentElement.dataset.packSwitcherChecked === 'true'")
+            assert switcher.get_attribute("hidden") is not None
+            assert page.evaluate("window.__nuPackSwitcherFailure") == "wrapper blob SHA"
+
+            # Restore the exact wrapper pin; the control should reappear.
+            record["wrapperGitBlobSha"] = git_blob_sha(wrapper)
+            (emergency / "stage-record.json").write_text(json.dumps(record), encoding="utf-8")
+            page.reload(wait_until="domcontentloaded")
+            page.wait_for_function("document.documentElement.dataset.packSwitcherChecked === 'true'")
+            assert switcher.is_visible(), "Switcher should reappear after exact pin restoration."
+
             # The normal first-visit field guide covers the page until the tester closes it.
             page.locator("#intro").evaluate("(element) => { element.style.display = 'none'; }")
 
