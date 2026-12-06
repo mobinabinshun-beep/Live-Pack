@@ -31,7 +31,7 @@ test("Cleanup failure returns with a visible warning without clearing Main data"
 });
 
 test("Pack Switcher inline JavaScript parses",()=>{
-  const scripts=[...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(x=>x.trim());
+  const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(x=>x.trim());
   assert.ok(scripts.length>0);
   assert.doesNotThrow(()=>new vm.Script(scripts[scripts.length-1]));
 });
