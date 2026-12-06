@@ -36,7 +36,7 @@ test("Pack Switcher does not reuse Gateway or persisted pack-selection state",()
   const script=html.slice(start+8,end);
   assert.doesNotMatch(script,/nu-gateway|nu-hex-gateway|data-nu-pack-select/);
   assert.doesNotMatch(script,/nu-live-pack-selection/);
-  assert.doesNotMatch(script,/localStorage\\.setItem/);
+  assert.doesNotMatch(script,/localStorage\.setItem/);
 });
 
 test("Pack Switcher inline JavaScript parses",()=>{
