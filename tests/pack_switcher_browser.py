@@ -81,6 +81,8 @@ def main() -> None:
             page.wait_for_function("document.documentElement.dataset.packSwitcherChecked === 'true'")
             assert switcher.is_visible(), "Switcher should appear after all candidate identity checks pass: " + str(page.evaluate("window.__nuPackSwitcherFailure"))
             assert page.url == base_url
+            # The normal first-visit field guide covers the page until the tester closes it.
+            page.locator("#intro").evaluate("(element) => { element.style.display = 'none'; }")
 
             switcher.click()
             assert switcher.get_attribute("aria-expanded") == "true"
