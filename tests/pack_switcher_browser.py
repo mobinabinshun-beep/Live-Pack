@@ -79,7 +79,7 @@ def main() -> None:
 
             page.reload(wait_until="domcontentloaded")
             page.wait_for_function("document.documentElement.dataset.packSwitcherChecked === 'true'")
-            assert switcher.is_visible(), "Switcher should appear after all candidate identity checks pass."
+            assert switcher.is_visible(), "Switcher should appear after all candidate identity checks pass: " + str(page.evaluate("window.__nuPackSwitcherFailure"))
             assert page.url == base_url
 
             switcher.click()
