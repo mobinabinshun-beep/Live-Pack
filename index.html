@@ -12,8 +12,14 @@
 <link rel="stylesheet" href="./nu-arcane-shield.css?v=20261118-arcane-shield-r1">
 <script src="./nu-motion.js"></script>
 <style>
-/* Single canonical tester URL: switch Main/Emergency without leaving this page. */
-.nu-pack-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 14px}.nu-pack-choice{display:grid;gap:6px;min-height:112px;padding:16px;text-align:left;border:1px solid #65dcff55;border-radius:14px;background:linear-gradient(145deg,#10283aee,#091521ee);color:#eaf6ff;cursor:pointer;transition:border-color .18s,transform .18s,background .18s}.nu-pack-choice:hover,.nu-pack-choice:focus-visible{border-color:#7ce8ff;transform:translateY(-2px);outline:2px solid #7ce8ff66;outline-offset:2px}.nu-pack-choice[aria-pressed=true]{border-color:#a7ff62;background:linear-gradient(145deg,#18352fee,#0b1c25ee);box-shadow:0 0 0 1px #a7ff6233,0 8px 28px #0005}.nu-pack-choice strong{font-size:15px;letter-spacing:.08em}.nu-pack-choice span{font-size:12px;color:#b5c9d8;line-height:1.5}.nu-pack-choice small{font-size:10px;color:#a7ff62;letter-spacing:.08em}.nu-pack-status{min-height:20px;margin:4px 0 12px;color:#a9c2d3;font-size:12px}.nu-pack-runtime{margin:14px 0 18px;border:1px solid #65dcff55;border-radius:14px;overflow:hidden;background:#071018;scroll-margin-top:12px}.nu-pack-runtime-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#0b1a25;border-bottom:1px solid #244357}.nu-pack-runtime-head strong{font-size:12px;letter-spacing:.08em}.nu-pack-runtime-head button{border:1px solid #65dcff66;border-radius:8px;padding:7px 10px;background:#10283a;color:#eaf6ff;font:inherit;font-size:11px;cursor:pointer}#nu-emergency-frame{display:block;width:100%;height:min(78vh,900px);min-height:580px;border:0;background:#071018}@media(max-width:620px){.nu-pack-picker{grid-template-columns:1fr}.nu-pack-choice{min-height:88px}#nu-emergency-frame{height:76vh;min-height:520px}.nu-pack-runtime-head{align-items:flex-start}}@media(prefers-reduced-motion:reduce){.nu-pack-choice{transition:none}}
+/* Independent Pack Switcher: appears only after the canonical Emergency bundle is verified. */
+.nu-pack-switcher{position:fixed;right:14px;bottom:14px;z-index:10000;border:1px solid #75d9f0;border-radius:999px;padding:12px 17px;background:linear-gradient(145deg,#10283a,#091521);color:#eaf6ff;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 6px 24px #0008;cursor:pointer}
+.nu-pack-switcher:hover,.nu-pack-switcher:focus-visible{border-color:#a7ff62;outline:2px solid #a7ff6266;outline-offset:3px}
+.nu-pack-switcher[aria-expanded=true]{border-color:#a7ff62;background:linear-gradient(145deg,#18352f,#0b1c25)}
+.nu-pack-switcher-status{position:fixed;right:14px;bottom:66px;z-index:10000;max-width:min(360px,calc(100vw - 28px));padding:10px 12px;border:1px solid #65dcff55;border-radius:10px;background:#0b1a25;color:#b5c9d8;font-size:12px;line-height:1.5;box-shadow:0 6px 24px #0008}
+.nu-emergency-return-warning{position:fixed;left:14px;bottom:14px;z-index:10001;max-width:min(440px,calc(100vw - 28px));padding:12px 14px;border:1px solid #e6b85c;border-radius:12px;background:#2a2112;color:#ffe4ae;font-size:12px;line-height:1.5;box-shadow:0 6px 24px #0008}
+.nu-emergency-return-warning button{margin-left:10px;border:1px solid #e6b85c;border-radius:7px;padding:5px 9px;background:#3a2c15;color:#fff0ca;font:inherit;cursor:pointer}
+@media(max-width:620px){.nu-pack-switcher{right:10px;bottom:10px;padding:13px 15px}.nu-pack-switcher-status{right:10px;bottom:64px}.nu-emergency-return-warning{left:10px;right:10px;bottom:68px;max-width:none}.nu-emergency-return-warning button{display:block;margin:8px 0 0}}
 </style>
 </head>
 <body>
@@ -24,9 +30,10 @@
 <main id="home-view" class="view active">
 <section class="hero"><div class="eyebrow">A living browser playground</div><h1>ENTER THE<br>NIROO UNIVERSE</h1><p>A lightweight interactive space for discovery, play and publications. Built to begin small, run broadly, and grow generation by generation.</p><div class="actions"><a class="btn primary" href="./launcher.html">OPEN LAUNCHER</a><a class="btn" href="#library-section">EXPLORE GAME LIBRARY</a><a class="btn" href="./casino.html">OPEN N.U CASINO</a></div></section>
 <section id="library-section"><div class="section-head"><h2>GENERATION 01 · GAME LIBRARY</h2><p>Three core games · one creative studio tool</p></div><div class="grid" id="game-library"></div>
-<div class="nu-pack-picker" role="group" aria-label="Choose a Live-Pack"><button class="nu-pack-choice" type="button" data-nu-pack-select="main" aria-pressed="true"><small>LIVE PACK · CANONICAL</small><strong>MAIN LIVE-PACK</strong><span>اجرای نسخهٔ اصلی در همین صفحه و همین آدرس تست</span></button><button class="nu-pack-choice" type="button" data-nu-pack-select="emergency" aria-pressed="false"><small>LIVE PACK · TEMPORARY QA</small><strong>EMERGENCY LIVE-PACK</strong><span>اجرای پک اضطراری مستقل، پس از بررسی سلامت و یکپارچگی فایل‌ها</span></button></div>
-<p class="nu-pack-status" id="nu-pack-status" role="status" aria-live="polite">MAIN LIVE-PACK SELECTED · همین صفحه لینک ثابت تسترهاست.</p>
-<div class="nu-pack-runtime" id="nu-pack-runtime" hidden><div class="nu-pack-runtime-head"><strong id="nu-pack-runtime-title">EMERGENCY LIVE-PACK</strong><button type="button" data-nu-pack-return>بازگشت به انتخاب پک‌ها</button></div><iframe id="nu-emergency-frame" title="Emergency Live-Pack integrity-checked browser runtime" allow="fullscreen; gamepad" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="library-note">The random game pool contains the three core Generation 1 prototypes. Pixel Art Studio is a separate creative tool and does not enter random gameplay. Future-generation concepts remain quarantined.</p></section>
+<button id="nu-pack-switcher" class="nu-pack-switcher" type="button" hidden aria-expanded="false">ورود به نمونهٔ آزمایشی Emergency</button>
+<p id="nu-pack-switcher-status" class="nu-pack-switcher-status" role="status" aria-live="polite" hidden></p>
+<div id="nu-emergency-return-warning" class="nu-emergency-return-warning" role="status" aria-live="polite" hidden>پاک‌سازی داده‌های آزمایشی Emergency کامل تأیید نشد. ذخیره‌های Main دست‌نخورده هستند؛ تا بررسی پاک‌سازی دوباره وارد Emergency نشوید.<button id="nu-emergency-warning-dismiss" type="button">متوجه شدم</button></div>
+<p class="library-note">The random game pool contains the three core Generation 1 prototypes. Pixel Art Studio is a separate creative tool and does not enter random gameplay. Future-generation concepts remain quarantined.</p></section>
 <section><div class="section-head"><h2>N.U PUBLICATIONS</h2><p>Original sources and reading</p></div><div class="articles">
 <article class="glass article"><h3>N.U — The World of Niroo</h3><p>Original N.U publication. Open the source publication to explore the world and its stated identity.</p><button class="text-btn" data-title="N.U — The World of Niroo" data-article="https://medium.com/@The.World.of.Niroo.TWoN.N.C/n-u-bea66efc81e0">OPEN PUBLICATION ↗</button></article>
 <article class="glass article"><h3>Niroo Universe — Publishing Network</h3><p>Publication introducing the Niroo Universe publishing network and Black Fox Writes.</p><button class="text-btn" data-title="Niroo Universe — Publishing Network" data-article="https://medium.com/@Black.Fox.writes/niroo-univere-n-u-99081528028d">OPEN PUBLICATION ↗</button></article>
@@ -227,6 +234,63 @@ PRIVATE ACCESS &amp; RECOVERY (FUTURE)</summary>
 <script src="./nu-hex-gateway.js?v=20261121-touch-tap-r2"></script>
 
 <script>
-(()=>{const choices=[...document.querySelectorAll("[data-nu-pack-select]")],grid=document.getElementById("game-library"),note=document.querySelector(".library-note"),runtime=document.getElementById("nu-pack-runtime"),frame=document.getElementById("nu-emergency-frame"),status=document.getElementById("nu-pack-status");if(!choices.length||!grid||!runtime||!frame||!status)return;const emergencyUrl="https://mobinabinshun-beep.github.io/Emergency-Live-Pack/emergency-demo.html?embedded=1";function selectPack(pack,remember=true){const emergency=pack==="emergency";choices.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.nuPackSelect===pack)));grid.hidden=emergency;if(note)note.hidden=emergency;runtime.hidden=!emergency;if(emergency){document.getElementById("nu-pack-runtime-title").textContent="EMERGENCY LIVE-PACK · INTEGRITY CHECK";if(!frame.dataset.loaded){frame.src=emergencyUrl;frame.dataset.loaded="true";}status.textContent="EMERGENCY LIVE-PACK SELECTED · بررسی Manifest، سلامت و هش فایل‌ها پیش از اجرای بازی.";}else{status.textContent="MAIN LIVE-PACK SELECTED · اجرای پک اصلی در همین صفحه.";}if(remember){try{sessionStorage.setItem("nu-live-pack-selection",pack);}catch(_){}}}choices.forEach(b=>b.addEventListener("click",()=>selectPack(b.dataset.nuPackSelect)));const back=document.querySelector("[data-nu-pack-return]");if(back)back.addEventListener("click",()=>selectPack("main"));let initial="main";try{initial=sessionStorage.getItem("nu-live-pack-selection")==="emergency"?"emergency":"main";}catch(_){}selectPack(initial,false);})();
+(function(){
+"use strict";
+const switcher=document.getElementById("nu-pack-switcher");
+const status=document.getElementById("nu-pack-switcher-status");
+const warning=document.getElementById("nu-emergency-return-warning");
+const emergencyBase=new URL("./emergency/",window.location.href);
+if(!switcher||!status)return;
+function bytesToHex(buffer){return Array.from(new Uint8Array(buffer)).map(v=>v.toString(16).padStart(2,"0")).join("");}
+async function gitBlobSha(bytes){const data=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes),prefix=new TextEncoder().encode("blob "+data.byteLength+"\0"),all=new Uint8Array(prefix.length+data.byteLength);all.set(prefix);all.set(data,prefix.length);return bytesToHex(await crypto.subtle.digest("SHA-1",all));}
+async function fetchNoCache(url){const response=await fetch(url.href+"?pack-switcher-check="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(!response.ok)throw new Error("Emergency candidate file unavailable");return response;}
+async function candidateIsReady(){
+ const fail=reason=>{window.__nuPackSwitcherFailure=reason;return false;};
+ try{
+  if(!window.crypto||!crypto.subtle||!window.TextEncoder)return fail("crypto APIs unavailable");
+  const [manifestResponse,recordResponse,wrapperResponse,healthResponse]=await Promise.all([
+   fetchNoCache(new URL("runtime/emergency-pack-manifest.json",emergencyBase)),
+   fetchNoCache(new URL("stage-record.json",emergencyBase)),
+   fetchNoCache(new URL("index.html",emergencyBase)),
+   fetchNoCache(new URL("runtime/health.txt",emergencyBase))
+  ]);
+  const manifestBytes=await manifestResponse.arrayBuffer();
+  const manifest=JSON.parse(new TextDecoder().decode(manifestBytes));
+  const record=await recordResponse.json();
+  const wrapperBytes=await wrapperResponse.arrayBuffer();
+  const healthText=await healthResponse.text();
+  const deployment=manifest.deployment||{},qa=manifest.qa||{};
+  if(manifest.schema!=="NUGS-EMERGENCY-PACK/1"||manifest.packId!=="NUGS-EMERGENCY-LIVE-PACK"||manifest.temporary!==true||manifest.status!=="MANUAL-DEMO-CANDIDATE")return fail("manifest identity/status");
+  if(deployment.pages!=="CANONICAL-SAME-ORIGIN-ONLY"||deployment.blocker||deployment.url!==emergencyBase.href)return fail("deployment authorization/url");
+  if(!["PENDING","PASS"].includes(qa.manualBrowserQa))return fail("manual QA status");
+  if(record.schema!=="NUGS-CANONICAL-EMERGENCY-STAGE/1"||record.destination!=="/emergency/"||record.packVersion!==manifest.packVersion)return fail("stage record identity");
+  if(!/^[0-9a-f]{40}$/.test(record.sourceCommit||""))return fail("source commit");
+  if(record.manifestGitBlobSha!==await gitBlobSha(manifestBytes))return fail("manifest blob SHA");
+  if(record.wrapperGitBlobSha!==await gitBlobSha(wrapperBytes))return fail("wrapper blob SHA");
+  const expectedFiles=(manifest.files||[]).filter(file=>file.verify!==false).length;
+  if(record.verifiedRuntimeFiles!==expectedFiles||record.manifestEntries!==(manifest.files||[]).length)return fail("manifest file counts");
+  if(!/status=ok/.test(healthText))return fail("health probe");
+  window.__nuPackSwitcherFailure="";return true;
+ }catch(error){window.__nuPackSwitcherFailure=String(error&&error.message||error);return false;}
+}
+let armed=false;
+switcher.addEventListener("click",async()=>{
+ if(!armed){
+  armed=true;switcher.setAttribute("aria-expanded","true");switcher.textContent="تأیید ورود به Emergency";status.hidden=false;status.textContent="با تأیید دوباره وارد نمونهٔ موقت می‌شوید؛ Main بسته و متوقف می‌شود و ذخیره‌های آن حفظ می‌شوند.";
+  return;
+ }
+ switcher.disabled=true;status.hidden=false;status.textContent="در حال بررسی دوبارهٔ سلامت و هویت Emergency…";
+ if(await candidateIsReady()){window.location.assign(emergencyBase.href);return;}
+ switcher.hidden=true;status.textContent="نمونهٔ Emergency دیگر تأیید نمی‌شود؛ ورود بسته شد.";
+});
+(async()=>{
+ const params=new URLSearchParams(window.location.search);
+ let pending=params.get("emergency-cleanup")==="pending";
+ try{pending=pending||sessionStorage.getItem("nu.emergency.cleanup.pending")==="1";}catch(_){}
+ if(pending&&warning){warning.hidden=false;const dismiss=document.getElementById("nu-emergency-warning-dismiss");if(dismiss)dismiss.addEventListener("click",()=>{warning.hidden=true;try{sessionStorage.removeItem("nu.emergency.cleanup.pending");}catch(_){}});if(params.has("emergency-cleanup"))history.replaceState(null,"",window.location.pathname+window.location.hash);}
+ if(await candidateIsReady())switcher.hidden=false;
+ document.documentElement.dataset.packSwitcherChecked="true";
+})();
+})();
 </script>
 </body></html>
