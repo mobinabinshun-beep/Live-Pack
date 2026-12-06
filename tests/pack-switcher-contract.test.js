@@ -25,7 +25,7 @@ test("Emergency entry is two-step and navigates away so Main unloads",()=>{
 });
 
 test("Cleanup failure returns with a visible warning without clearing Main data",()=>{
-  assert.match(html,/emergency-cleanup=pending/);
+  assert.match(html,/params\.get\("emergency-cleanup"\)==="pending"/);
   assert.match(html,/ذخیره‌های Main دست‌نخورده هستند/);
   assert.match(html,/nu\.emergency\.cleanup\.pending/);
 });
