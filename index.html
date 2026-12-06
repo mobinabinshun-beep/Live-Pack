@@ -242,7 +242,7 @@ const warning=document.getElementById("nu-emergency-return-warning");
 const emergencyBase=new URL("./emergency/",window.location.href);
 if(!switcher||!status)return;
 function bytesToHex(buffer){return Array.from(new Uint8Array(buffer)).map(v=>v.toString(16).padStart(2,"0")).join("");}
-async function gitBlobSha(bytes){const prefix=new TextEncoder().encode("blob "+bytes.byteLength+"\\0"),all=new Uint8Array(prefix.length+bytes.byteLength);all.set(prefix);all.set(bytes,prefix.length);return bytesToHex(await crypto.subtle.digest("SHA-1",all));}
+async function gitBlobSha(bytes){const prefix=new TextEncoder().encode("blob "+bytes.byteLength+"\0"),all=new Uint8Array(prefix.length+bytes.byteLength);all.set(prefix);all.set(bytes,prefix.length);return bytesToHex(await crypto.subtle.digest("SHA-1",all));}
 async function fetchNoCache(url){const response=await fetch(url.href+"?pack-switcher-check="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(!response.ok)throw new Error("Emergency candidate file unavailable");return response;}
 async function candidateIsReady(){
  try{
