@@ -30,6 +30,15 @@ test("Cleanup failure returns with a visible warning without clearing Main data"
   assert.match(html,/nu\.emergency\.cleanup\.pending/);
 });
 
+test("Pack Switcher does not reuse Gateway or persisted pack-selection state",()=>{
+  const start=html.lastIndexOf("<script>");
+  const end=html.lastIndexOf("</script>");
+  const script=html.slice(start+8,end);
+  assert.doesNotMatch(script,/nu-gateway|nu-hex-gateway|data-nu-pack-select/);
+  assert.doesNotMatch(script,/nu-live-pack-selection/);
+  assert.doesNotMatch(script,/localStorage\\.setItem/);
+});
+
 test("Pack Switcher inline JavaScript parses",()=>{
   const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(x=>x.trim());
   assert.ok(scripts.length>0);
