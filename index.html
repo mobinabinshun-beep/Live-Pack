@@ -288,6 +288,7 @@ switcher.addEventListener("click",async()=>{
  try{pending=pending||sessionStorage.getItem("nu.emergency.cleanup.pending")==="1";}catch(_){}
  if(pending&&warning){warning.hidden=false;const dismiss=document.getElementById("nu-emergency-warning-dismiss");if(dismiss)dismiss.addEventListener("click",()=>{warning.hidden=true;try{sessionStorage.removeItem("nu.emergency.cleanup.pending");}catch(_){}});if(params.has("emergency-cleanup"))history.replaceState(null,"",window.location.pathname+window.location.hash);}
  if(await candidateIsReady())switcher.hidden=false;
+ document.documentElement.dataset.packSwitcherChecked="true";
 })();
 })();
 </script>
