@@ -9,7 +9,7 @@ test("Persian QA report is identified and escalated", () => {
   const r = classify("گزارش آزمون مرورگر", "دکمه کار نمی‌کند");
   assert.equal(r.category, "qa");
   assert.equal(r.priority, "P1");
-  assert.equal(r.language, "fa");
+  assert.equal(r.language, "فارسی");
 });
 test("Live-Pack report routes to canonical runtime", () => {
   const r = classify("Live-Pack browser failure", "launch crash");
