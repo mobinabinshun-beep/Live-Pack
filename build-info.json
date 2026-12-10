@@ -1,15 +1,15 @@
 {
   "sourceRepository": "mobinabinshun-beep/mobinabinshun-beep",
-  "sourceCommit": "36a60267689ae519b61cf866dee4ce5074e6449c",
+  "sourceCommit": "b2995e4e159a4583f9e0f3899732e09828586e2f",
   "status": "TEST CANDIDATE — NOT HUMAN-APPROVED",
   "machineQaStatus": "SOURCE-GATES-PASS",
   "machineQaRunIds": [
-    47810215114,
-    47810419807,
-    47810422989,
-    47810425959,
-    47810215107,
-    47810215026
+    48489347084,
+    48489563764,
+    48489566579,
+    48489570144,
+    48489347066,
+    48489347057
   ],
   "humanQa": "PENDING",
   "ownerProductApproval": "PENDING",
@@ -17,7 +17,7 @@
   "candidateArchiveCommit": "ffb728488fe0412f17179434f9ebf3f1eb03328c",
   "product": "N.U Interactive World",
   "generation": 1,
-  "packageVersion": "0.5.5-gen1-wallet-casino-ladder",
+  "packageVersion": "0.5.6-gen1-xp-level-progression",
   "entry": "index.html",
   "modules": [
     "index.html",
@@ -133,19 +133,19 @@
   "launcherVersion": "0.1.1-preview",
   "releaseStatus": "NOT-APPROVED",
   "promotion": {
-    "sourceCommit": "36a60267689ae519b61cf866dee4ce5074e6449c",
-    "preTransferGateRunId": 47810215114,
-    "preTransferGateRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/47810215114",
+    "sourceCommit": "b2995e4e159a4583f9e0f3899732e09828586e2f",
+    "preTransferGateRunId": 48489347084,
+    "preTransferGateRunUrl": "https://github.com/mobinabinshun-beep/mobinabinshun-beep/actions/runs/48489347084",
     "sourceGateRunIds": [
-      47810215114,
-      47810419807,
-      47810422989,
-      47810425959,
-      47810215107,
-      47810215026
+      48489347084,
+      48489563764,
+      48489566579,
+      48489570144,
+      48489347066,
+      48489347057
     ],
-    "destinationMachineTestRunId": 47810368536,
-    "previousLivePackCommit": "907ed843bdd00f9237afcc0ba74a0543f58d076c",
+    "destinationMachineTestRunId": 48489497003,
+    "previousLivePackCommit": "627a470c3a832bac7b358e0c003e585cdc603922",
     "destinationRepository": "mobinabinshun-beep/Live-Pack",
     "destinationBranch": "main",
     "deploymentTarget": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/",

@@ -21,7 +21,7 @@
   function normalizeSave(raw){
     const source=raw&&typeof raw==="object"?raw:{};
     const next=Object.assign({xp:0,level:1,mana:0,xCredits:0,nCredits:0,upgrade:0,hp:10,hpPills:0,manaCapsules:1,arcaneShieldCharge:0,arcaneShieldLevel:1,arcaneShieldPrepared:false,arcaneShieldUsedWaveIds:[],casinoCredits:100,transactions:[],rewardIds:[],nonExchangeableAssets:[],activeWave:null,settledWaveIds:[],casinoRoundIds:[]},source);
-    next.xp=number(next.xp,0);
+    next.xp=Math.floor(number(next.xp,0))%100;
     next.level=number(next.level,1,1);
     next.manaCapsules=number(next.manaCapsules,1,1,9);
     next.mana=number(next.mana,0,0,next.manaCapsules*10);
@@ -107,14 +107,18 @@
   function grantXP(raw,amount,meta){
     const next=normalizeSave(raw),details=meta||{},rewardId=String(details.id||"");
     if(rewardId&&next.rewardIds.includes(rewardId))return {ok:false,reason:"DUPLICATE_REWARD",state:next};
-    const qty=number(amount,0,0,1000000);
+    const qty=Math.floor(number(amount,0,0,1000000));
     if(qty<1)return {ok:false,reason:"INVALID_REWARD",state:next};
-    const before=Math.floor(next.xp/100);
-    next.xp+=qty;
-    next.level+=Math.floor(next.xp/100)-before;
+    const previousXP=next.xp,total=previousXP+qty;
+    const levelUps=Math.floor(total/100),convertedXP=levelUps*100;
+    next.xp=total-convertedXP;
+    next.level+=levelUps;
     if(rewardId)next.rewardIds=next.rewardIds.concat(rewardId).slice(-500);
-    const entry=transaction(next,"reward",String(details.title||"XP earned"),{xp:qty},details);
-    return {ok:true,state:next,amount:qty,transaction:entry};
+    const entry=transaction(next,"reward",String(details.title||"XP earned"),{xp:next.xp-previousXP,level:levelUps},details);
+    entry.earnedXP=qty;
+    entry.convertedXP=convertedXP;
+    entry.levelUps=levelUps;
+    return {ok:true,state:next,amount:qty,levelUps,convertedXP,transaction:entry};
   }
   function settleCasinoRound(raw,wager,payout,meta){
     const next=normalizeSave(raw),rawStake=Number(wager),returned=number(payout,0,0,1000000000);
@@ -139,15 +143,31 @@
     if(!wave||!Number.isSafeInteger(qty)||qty===0||typeof asset!=="string")return {ok:false,reason:"NO_ACTIVE_WAVE_OR_INVALID_DELTA",state:next};
     const allowed=["xp","mana","hp","hpPills","manaCapsules","xCredits","nCredits","casinoCredits"];
     if(!allowed.includes(asset))return {ok:false,reason:"UNKNOWN_ASSET",state:next};
-    const key=(qty>0?"INCOMING":"OUTGOING")+"|"+asset+"|"+String(category||"GAME_REWARD");
-    const aggregate=wave.aggregates[key]||(wave.aggregates[key]={asset,category:String(category||"GAME_REWARD"),direction:qty>0?"INCOMING":"OUTGOING",amount:0,interactionCount:0,rate:details.rate??null});
-    aggregate.amount+=qty;
-    if(details.successfulInteraction) { aggregate.interactionCount+=1; wave.successfulInteractions+=1; }
-    next[asset]=number(Number(next[asset]||0)+qty,0,0,Number.MAX_SAFE_INTEGER);
+    const addAggregate=(delta,direction,kind,rate)=>{
+      const key=direction+"|"+asset+"|"+kind;
+      const aggregate=wave.aggregates[key]||(wave.aggregates[key]={asset,category:kind,direction,amount:0,interactionCount:0,rate:rate??null});
+      aggregate.amount+=delta;
+      return aggregate;
+    };
+    if(asset==="xp"&&qty>0){
+      const previousXP=next.xp,total=previousXP+qty;
+      if(!Number.isSafeInteger(total))return {ok:false,reason:"XP_TOTAL_OUT_OF_RANGE",state:next};
+      const levelUps=Math.floor(total/100),convertedXP=levelUps*100;
+      next.xp=total-convertedXP;
+      next.level+=levelUps;
+      const earned=addAggregate(qty,"INCOMING",String(category||"GAME_REWARD"),details.rate);
+      if(details.successfulInteraction){earned.interactionCount+=1;wave.successfulInteractions+=1;}
+      if(convertedXP)addAggregate(-convertedXP,"OUTGOING","LEVEL_UP_CONVERSION",100);
+      return {ok:true,state:next,levelUps,convertedXP};
+    }
+    const direction=qty>0?"INCOMING":"OUTGOING";
+    const appliedDelta=asset==="xp"&&qty<0?-Math.min(next.xp,Math.abs(qty)):qty;
+    const aggregate=addAggregate(appliedDelta,direction,String(category||"GAME_REWARD"),details.rate);
+    if(details.successfulInteraction){aggregate.interactionCount+=1;wave.successfulInteractions+=1;}
+    next[asset]=number(Number(next[asset]||0)+appliedDelta,0,0,Number.MAX_SAFE_INTEGER);
     if(asset==="mana")next.mana=Math.min(next.mana,next.manaCapsules*10);
     if(asset==="hp")next.hp=Math.min(next.hp,MAX_HP);
-    if(asset==="xp"){const before=Math.floor((next.xp-qty)/100);next.level=Math.max(1,next.level+Math.floor(next.xp/100)-before);}
-    return {ok:true,state:next};
+    return {ok:true,state:next,appliedDelta};
   }
   function settleWave(raw,reason){
     const next=normalizeSave(raw),wave=next.activeWave;
@@ -255,15 +275,20 @@
     if(next.casinoRoundIds.includes(roundId)||next.transactions.some(tx=>tx&&tx.roundId===roundId))return {ok:false,reason:"DUPLICATE_ROUND",state:next};
     const afterStake=current-bet,capacity=asset==="mana"?next.manaCapsules*10:Number.MAX_SAFE_INTEGER;
     const credited=Math.min(requested,Math.max(0,capacity-afterStake)),finalBalance=afterStake+credited;
-    if(Object.prototype.hasOwnProperty.call(next,asset))next[asset]=finalBalance;
+    let levelUps=0,convertedXP=0;
+    if(asset==="xp"){
+      if(!Number.isSafeInteger(finalBalance))return {ok:false,reason:"XP_TOTAL_OUT_OF_RANGE",state:next};
+      levelUps=Math.floor(finalBalance/100);convertedXP=levelUps*100;
+      next.xp=finalBalance-convertedXP;next.level+=levelUps;
+    }else if(Object.prototype.hasOwnProperty.call(next,asset))next[asset]=finalBalance;
     else {next.assets=Object.assign({},next.assets||{},{[asset]:finalBalance});}
-    if(asset==="xp"&&credited>0)next.level=Math.max(1,next.level+Math.max(0,Math.floor(finalBalance/100)-Math.floor(current/100)));
     const at=new Date().toISOString(),gameId=String(details.gameId||"casino"),source="nu.casino",base={at,playerId:String(next.playerId||"guest-local"),source,gameId,roundId,game:String(details.game||gameId),detail:String(details.detail||""),settlementStatus:"SETTLED"};
     const entries=[{...base,id:roundId+"|stake",kind:"casino-bet",title:"N.U Casino · "+base.game+" · wager spent",asset,direction:"OUTGOING",signedAmount:-bet,category:"CASINO_WAGER",resultingBalance:afterStake,idempotencyKey:roundId+"|stake",deltas:{[asset]:-bet}}];
     if(credited>0)entries.push({...base,id:roundId+"|payout",kind:"casino-payout",title:"N.U Casino · "+base.game+" · payout received",asset,direction:"INCOMING",signedAmount:credited,requestedPayout:requested,payoutCapped:credited<requested,category:"CASINO_PAYOUT",resultingBalance:finalBalance,idempotencyKey:roundId+"|payout",deltas:{[asset]:credited}});
+    if(convertedXP>0)entries.push({...base,id:roundId+"|level-up-conversion",kind:"level-up",title:"N.U Casino · XP converted into level",asset:"xp",direction:"OUTGOING",signedAmount:-convertedXP,category:"LEVEL_UP_CONVERSION",resultingBalance:next.xp,idempotencyKey:roundId+"|level-up-conversion",levelUps,deltas:{xp:-convertedXP,level:levelUps}});
     next.transactions=next.transactions.concat(entries).slice(-MAX_TRANSACTIONS);
     next.casinoRoundIds=next.casinoRoundIds.concat(roundId).slice(-500);
-    return {ok:true,state:next,asset,stake:bet,requestedPayout:requested,payout:credited,payoutCapped:credited<requested,net:credited-bet,roundId,transactions:entries};
+    return {ok:true,state:next,asset,stake:bet,requestedPayout:requested,payout:credited,payoutCapped:credited<requested,levelUps,convertedXP,net:credited-bet,walletDelta:credited-bet-convertedXP,roundId,transactions:entries};
   }
   function gameAssetRows(raw,gameId){
     const id=String(gameId||"").toLowerCase(),rows=assetRows(raw);
