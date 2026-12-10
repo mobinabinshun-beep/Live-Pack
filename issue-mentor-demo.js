@@ -28,7 +28,7 @@
     else if (has(text, ["feature", "implement", "ساخت", "اضافه", "پیاده"])) category = "feature";
     const route = ROUTES.find(([terms]) => has(text, terms));
     const priority = TOKEN.test(text) || has(text, ["credential leak", "data leak", "نشت اطلاعات", "secret exposed"]) ? "P0" :
-      security || has(text, ["crash", "blocked", "broken", "failure", "not working", "does not work", "خراب", "مسدود", "نقص", "خطا", "کار نمی‌کند", "عمل نمی‌کند", "از کار افتاده"]) ? "P1" : "P2";
+      security || injected || has(text, ["crash", "blocked", "broken", "failure", "not working", "does not work", "خراب", "مسدود", "نقص", "خطا", "کار نمی‌کند", "عمل نمی‌کند", "از کار افتاده"]) ? "P1" : "P2";
     return {
       category,
       priority,
