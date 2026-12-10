@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "issue-mentor-demo.js"
+      - "demos/**"
       - "issue-mentor-demo.html"
       - "tests/issue-mentor-demo.test.js"
       - ".github/workflows/issue-mentor-demo-tests.yml"
