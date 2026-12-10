@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>NUGS Issue Mentor — Gen1 Demo</title>
+  <style>
+    :root{color-scheme:dark;font-family:Tahoma,Arial,sans-serif;background:#101522;color:#edf2ff}
+    *{box-sizing:border-box}body{margin:0;padding:24px;line-height:1.8}
+    main{max-width:900px;margin:auto}.top{border:1px solid #33415f;border-radius:16px;padding:22px;background:#171f31}
+    h1{font-size:1.55rem;margin:0 0 6px}p{color:#c1cbe0;margin:6px 0 18px}
+    .notice{background:#242b3d;border-right:4px solid #e6b450;padding:12px 14px;border-radius:8px;margin:16px 0}
+    label{display:block;font-weight:700;margin:14px 0 6px}
+    input,textarea{width:100%;border:1px solid #455371;border-radius:9px;background:#0d1422;color:#fff;padding:12px;font:inherit}
+    textarea{min-height:180px;resize:vertical}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button{border:0;border-radius:9px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+    #run{background:#7db5ff;color:#081324}#clear{background:#313c54;color:#fff}
+    #result{margin-top:20px;border:1px solid #33415f;border-radius:14px;padding:18px;background:#151e30}
+    #result[hidden]{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+    .item{background:#0d1422;border-radius:9px;padding:10px 12px;min-width:0}
+    .key{display:block;color:#aab8d2;font-size:.85rem}.value{font-weight:700;overflow-wrap:anywhere}
+    .foot{font-size:.85rem;color:#9eabc4;margin-top:16px}
+    .error{color:#ffb4a9}
+  </style>
+  <script src="issue-mentor-demo.js" defer></script>
+</head>
+<body>
+<main>
+  <section class="top">
+    <h1>منتور گزارش و Issue — دموی نسل اول</h1>
+    <p>نسخهٔ آزمایشی آفلاین برای دسته‌بندی گزارش، تشخیص ریسک و پیشنهاد مسیر بررسی.</p>
+    <div class="notice">
+      <strong>حریم خصوصی:</strong> پردازش فقط داخل همین مرورگر انجام می‌شود. این صفحه به شبکه وصل نمی‌شود و متن ورودی را ذخیره یا ارسال نمی‌کند. با این حال، رمز، کلید، توکن یا اطلاعات شخصی واقعی وارد نکنید.
+    </div>
+    <label for="title">عنوان گزارش</label>
+    <input id="title" maxlength="500" autocomplete="off" placeholder="مثلاً: گزارش آزمون مرورگر">
+    <label for="body">متن گزارش</label>
+    <textarea id="body" maxlength="20000" spellcheck="false" placeholder="شرح مشکل یا نتیجهٔ آزمون را وارد کنید…"></textarea>
+    <div class="actions">
+      <button id="run" type="button">بررسی گزارش</button>
+      <button id="clear" type="button">پاک‌کردن ورودی</button>
+    </div>
+    <div id="error" class="foot error" role="alert" aria-live="polite"></div>
+  </section>
+  <section id="result" hidden aria-live="polite">
+    <h2>نتیجهٔ پیشنهادی منتور</h2>
+    <div class="grid">
+      <div class="item"><span class="key">دسته‌بندی</span><span class="value" id="category">—</span></div>
+      <div class="item"><span class="key">اولویت پیشنهادی</span><span class="value" id="priority">—</span></div>
+      <div class="item"><span class="key">مخزن پیشنهادی</span><span class="value" id="repository">—</span></div>
+      <div class="item"><span class="key">زبان</span><span class="value" id="language">—</span></div>
+      <div class="item"><span class="key">نیاز به بازبینی امنیتی</span><span class="value" id="security">—</span></div>
+      <div class="item"><span class="key">سطح اطمینان</span><span class="value" id="confidence">—</span></div>
+    </div>
+    <p id="action" class="foot"></p>
+  </section>
+  <p class="foot">NUGS Issue Mentor Gen1 · Heuristic baseline · READ_ONLY · هیچ ابزار یا عملیات اجرایی فراخوانی نمی‌شود.</p>
+</main>
+</body>
+</html>
