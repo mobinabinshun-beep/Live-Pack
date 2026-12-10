@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 global.window = {};
 global.document = { addEventListener() {} };
-require("../issue-mentor-demo.js");
+require("../demos/issue-mentor/issue-mentor-demo.js");
 const classify = global.window.NUGSIssueMentorDemo.classify;
 
 test("Persian QA report is identified and escalated", () => {
