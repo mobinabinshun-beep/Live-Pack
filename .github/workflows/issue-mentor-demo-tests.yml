@@ -1,0 +1,27 @@
+name: Issue Mentor Demo Tests
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "issue-mentor-demo.js"
+      - "issue-mentor-demo.html"
+      - "tests/issue-mentor-demo.test.js"
+      - ".github/workflows/issue-mentor-demo-tests.yml"
+  push:
+    branches: [feat/issue-mentor-demo-001]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "20"
+      - run: node --test tests/issue-mentor-demo.test.js
