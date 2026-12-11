@@ -40,7 +40,7 @@
   window.addEventListener("orientationchange",layoutItems,{passive:true});
 
   function testerHubUrl(){
-    const nestedPack=/(^|\\/)(main|emergency)(\\/|$)/.test(window.location.pathname);
+    const nestedPack=window.location.pathname.split("/").some(segment=>segment==="main"||segment==="emergency");
     return new URL(nestedPack?"../index.html#library-section":"./index.html#library-section",window.location.href).href;
   }
   function goHome(){
