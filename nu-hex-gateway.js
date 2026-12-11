@@ -39,15 +39,19 @@
   window.addEventListener("resize",layoutItems,{passive:true});
   window.addEventListener("orientationchange",layoutItems,{passive:true});
 
+  function testerHubUrl(){
+    const nestedPack=/(^|\\/)(main|emergency)(\\/|$)/.test(window.location.pathname);
+    return new URL(nestedPack?"../index.html#library-section":"./index.html#library-section",window.location.href).href;
+  }
   function goHome(){
     const back=document.getElementById("back-home");
     if(back&&!utilityViews.some(view=>view.classList.contains("active")))back.click();
-    else window.location.href="./index.html";
+    else window.location.href=testerHubUrl();
   }
   const routes={
     back:goHome,
     menu:()=>{const menu=document.getElementById("menu-open");if(menu)menu.click();else window.location.href="./index.html#library-section";},
-    library:()=>window.location.href="./index.html#library-section",
+    library:()=>window.location.href=testerHubUrl(),
     store:()=>window.location.href="./index.html?view=store",
     wallet:()=>window.location.href="./index.html?view=wallet",
     profile:()=>{const profile=document.getElementById("menu-profile");if(profile)profile.click();else window.location.href="./index.html?view=profile";},
