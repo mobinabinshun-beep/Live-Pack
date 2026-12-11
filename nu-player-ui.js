@@ -436,3 +436,11 @@
   window.addEventListener("storage",e=>{if(e.key==="nu-world-save-v1"){if(walletView.classList.contains("active"))renderWallet();if(profileView.classList.contains("active"))renderProfile();}});
   renderWallet();renderInventory();renderProfile();
 })();
+
+/* Same-pack Gateway return routes for Launcher pages without local menu/profile controls. */
+(()=>{
+ const params=new URLSearchParams(window.location.search);
+ if(params.get("openMenu")==="1")document.getElementById("menu-open")?.click();
+ if(params.get("openProfile")==="1")document.getElementById("menu-profile")?.click();
+ if(params.has("openMenu")||params.has("openProfile"))history.replaceState(null,"",window.location.pathname+window.location.hash);
+})();
