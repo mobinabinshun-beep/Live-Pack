@@ -884,3 +884,7 @@ body.nu-gateway-utility-active #menu-profile{display:none!important}
    HUD remains non-interactive; only the game surface accepts direct mouse/touch input. */
 #game-view.active .game-stage{pointer-events:auto}
 #game-view.active .game-stage canvas{pointer-events:auto;touch-action:none}
+
+
+/* Home hero uses quiet visual cues; navigation destinations live in the menu. */
+.hero-cue{display:flex;gap:12px;align-items:center;justify-content:center;margin:22px auto 0;font-size:clamp(22px,4vw,34px);letter-spacing:.18em;filter:drop-shadow(0 0 12px rgba(114,223,255,.25))}
