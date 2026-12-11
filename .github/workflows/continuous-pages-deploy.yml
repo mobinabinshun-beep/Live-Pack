@@ -7,6 +7,9 @@ on:
   pull_request:
     paths:
       - ".github/workflows/continuous-pages-deploy.yml"
+      - "launcher.html"
+      - "nu-launcher.js"
+      - "nu-hex-gateway.js"
   workflow_dispatch:
 
 permissions:
