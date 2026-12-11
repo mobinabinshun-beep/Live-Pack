@@ -24,13 +24,13 @@ function createIdentityCard(entry){
  const state=document.createElement("span");state.className="identity-state";state.textContent=entry.displayStatus||entry.deploymentStatus||"CANDIDATE";
  head.append(title,state);card.appendChild(head);
  const id=document.createElement("p");id.className="identity-id";id.textContent=entry.id||entry.identityId||entry.candidateId||"ID unavailable";card.appendChild(id);
- const fields=[["Version",entry.version||entry.packageVersion],["Build",entry.buildSha||entry.sourceCommit],["Machine QA",entry.machineQaStatus||entry.machineQA],["Human QA",entry.humanQaStatus||entry.humanQa],["Live",entry.deploymentStatus||"UNVERIFIED"]].filter(x=>x[1]);
+ const fields=[["Version",entry.version||entry.packageVersion],["Build",entry.buildSha||entry.sourceCommit],["Pack SHA",entry.packCommit],["Machine QA",entry.machineQaStatus||entry.machineQA],["Human QA",entry.humanQaStatus||entry.humanQa],["Live",entry.deploymentStatus||"UNVERIFIED"]].filter(x=>x[1]);
  const grid=document.createElement("dl");grid.className="identity-fields";
  for(const [label,value] of fields){const wrap=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=String(value);wrap.append(dt,dd);grid.appendChild(wrap)}card.appendChild(grid);
  const details=document.createElement("details");details.className="identity-details";const summary=document.createElement("summary");summary.textContent="Technical scope";details.appendChild(summary);
- const technical=document.createElement("pre");technical.textContent=[entry.scope&&("Scope: "+entry.scope),entry.sourceRepository&&("Repository: "+entry.sourceRepository),entry.branch&&("Branch: "+entry.branch),entry.entry&&("Entry: "+entry.entry),entry.sourceCommitRole&&("Build role: "+entry.sourceCommitRole),entry.featureIntroductionCommit&&("Feature introduction commit: "+entry.featureIntroductionCommit),Array.isArray(entry.sourceFiles)&&("Files: "+entry.sourceFiles.join(", ")),Array.isArray(entry.modules)&&("Modules: "+entry.modules.join(", ")),entry.machineRunId&&("Machine run ID: "+entry.machineRunId),entry.ownerApprovalStatus&&("Owner approval: "+entry.ownerApprovalStatus),entry.humanQaReportUrl&&("Human QA report: "+entry.humanQaReportUrl),entry.machineRunUrl&&("Machine QA run: "+entry.machineRunUrl),entry.notes&&("Notes: "+entry.notes)].filter(Boolean).join("\n");details.appendChild(technical);card.appendChild(details);
+ const technical=document.createElement("pre");technical.textContent=[entry.scope&&("Scope: "+entry.scope),entry.sourceRepository&&("Repository: "+entry.sourceRepository),entry.branch&&("Branch: "+entry.branch),entry.entry&&("Entry: "+entry.entry),entry.sourceCommitRole&&("Build role: "+entry.sourceCommitRole),entry.packCommit&&("Pack commit: "+entry.packCommit),entry.productSourceSha&&("Product source SHA: "+entry.productSourceSha),entry.featureIntroductionCommit&&("Feature introduction commit: "+entry.featureIntroductionCommit),Array.isArray(entry.sourceFiles)&&("Files: "+entry.sourceFiles.join(", ")),Array.isArray(entry.modules)&&("Modules: "+entry.modules.join(", ")),entry.machineRunId&&("Machine run ID: "+entry.machineRunId),entry.ownerApprovalStatus&&("Owner approval: "+entry.ownerApprovalStatus),entry.humanQaReportUrl&&("Human QA report: "+entry.humanQaReportUrl),entry.machineRunUrl&&("Machine QA run: "+entry.machineRunUrl),entry.notes&&("Notes: "+entry.notes)].filter(Boolean).join("\n");details.appendChild(technical);card.appendChild(details);
  const actions=document.createElement("div");actions.className="identity-actions";const copy=document.createElement("button");copy.type="button";copy.textContent="COPY IDENTITY";
- const payload=["N.U PRODUCT IDENTITY","Identity: "+(entry.id||entry.identityId||entry.candidateId||"UNKNOWN"),"Product: "+(entry.product||entry.title||"N.U"),"Version: "+(entry.version||entry.packageVersion||"UNKNOWN"),"Build SHA: "+(entry.buildSha||entry.sourceCommit||"UNKNOWN"),"Repository: "+(entry.sourceRepository||"UNKNOWN"),"Branch: "+(entry.branch||"UNKNOWN"),"Status: "+(entry.displayStatus||"UNKNOWN"),"Machine QA: "+(entry.machineQaStatus||entry.machineQA||"UNKNOWN"),"Machine run: "+(entry.machineRunUrl||entry.machineRunId||"UNKNOWN"),"Human QA: "+(entry.humanQaStatus||entry.humanQa||"UNKNOWN"),"Human report: "+(entry.humanQaReportUrl||"UNKNOWN"),"Owner approval: "+(entry.ownerApprovalStatus||entry.ownerProductApproval||"UNKNOWN"),"Live deployment: "+(entry.deploymentStatus||"UNVERIFIED"),"Scope: "+(entry.scope||"See module list"),"Entry: "+(entry.entry||"UNKNOWN"),"Source files: "+(Array.isArray(entry.sourceFiles)?entry.sourceFiles.join(", "):"See modules"),"Modules: "+(Array.isArray(entry.modules)?entry.modules.join(", "):"UNKNOWN"),"Feature introduction commit: "+(entry.featureIntroductionCommit||"NOT PROVIDED")].join("\n");
+ const payload=["N.U PRODUCT IDENTITY","Identity: "+(entry.id||entry.identityId||entry.candidateId||"UNKNOWN"),"Product: "+(entry.product||entry.title||"N.U"),"Version: "+(entry.version||entry.packageVersion||"UNKNOWN"),"Build SHA: "+(entry.buildSha||entry.sourceCommit||"UNKNOWN"),"Pack SHA: "+(entry.packCommit||"NOT APPLICABLE"),"Product source SHA: "+(entry.productSourceSha||"UNKNOWN"),"Repository: "+(entry.sourceRepository||"UNKNOWN"),"Branch: "+(entry.branch||"UNKNOWN"),"Status: "+(entry.displayStatus||"UNKNOWN"),"Machine QA: "+(entry.machineQaStatus||entry.machineQA||"UNKNOWN"),"Machine run: "+(entry.machineRunUrl||entry.machineRunId||"UNKNOWN"),"Human QA: "+(entry.humanQaStatus||entry.humanQa||"UNKNOWN"),"Human report: "+(entry.humanQaReportUrl||"UNKNOWN"),"Owner approval: "+(entry.ownerApprovalStatus||entry.ownerProductApproval||"UNKNOWN"),"Live deployment: "+(entry.deploymentStatus||"UNVERIFIED"),"Scope: "+(entry.scope||"See module list"),"Entry: "+(entry.entry||"UNKNOWN"),"Source files: "+(Array.isArray(entry.sourceFiles)?entry.sourceFiles.join(", "):"See modules"),"Modules: "+(Array.isArray(entry.modules)?entry.modules.join(", "):"UNKNOWN"),"Feature introduction commit: "+(entry.featureIntroductionCommit||"NOT PROVIDED")].join("\n");
  copy.addEventListener("click",async()=>{const ok=await copyIdentityText(payload);copy.textContent=ok?"COPIED":"COPY FAILED"});actions.appendChild(copy);
  for(const [label,url] of [["MACHINE QA",entry.machineRunUrl],["HUMAN REPORT",entry.humanQaReportUrl],["SOURCE",entry.buildCommitUrl||entry.sourceCommitUrl]]){if(!url)continue;const link=document.createElement("a");link.className="identity-link";link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=label;actions.appendChild(link)}
  card.appendChild(actions);return card;
@@ -41,16 +41,43 @@ async function copyIdentityText(value){
 }
 let identitiesLoaded=false;
 async function loadIdentities(){
- const publicHost=$("public-identity-list"),candidateHost=$("candidate-identity-list");publicHost.replaceChildren();candidateHost.replaceChildren();
+ const runtimeHost=$("runtime-identity-list"),runtimeEmpty=$("runtime-identity-empty"),publicHost=$("public-identity-list"),candidateHost=$("candidate-identity-list");runtimeHost.replaceChildren();publicHost.replaceChildren();candidateHost.replaceChildren();
  try{
   const response=await fetch("./build-info.json?identity="+Date.now(),{cache:"no-store"});if(!response.ok)throw new Error("identity registry unavailable");
   const build=await response.json(),registry=build.identities||{};
+  try{
+   const [packResponse,passportResponse]=await Promise.all([
+    fetch("../pack-registry.json?identity="+Date.now(),{cache:"no-store"}),
+    fetch("./pack-passport.json?identity="+Date.now(),{cache:"no-store"})
+   ]);
+   if(!packResponse.ok||!passportResponse.ok)throw new Error("active pack identity unavailable");
+   const [packRegistry,passport]=await Promise.all([packResponse.json(),passportResponse.json()]);
+   const emergency=window.location.pathname.indexOf("/emergency/")!==-1;
+   const pack=packRegistry.packs&&packRegistry.packs[emergency?"emergency":"main"];
+   if(!pack||!passport.packCommit||pack.packCommit!==passport.packCommit)throw new Error("pack passport mismatch");
+   const runId=pack.machineQaRunId;
+   const runtimeIdentity={
+    id:pack.id,title:pack.name+" · current runtime",product:"N.U Interactive World",
+    version:pack.version||"UNKNOWN",buildSha:passport.packCommit,packCommit:passport.packCommit,
+    productSourceSha:passport.productSourceSha||packRegistry.productSourceSha||"UNKNOWN",
+    sourceRepository:pack.repository,sourceCommitUrl:"https://github.com/"+pack.repository+"/commit/"+passport.packCommit,
+    displayStatus:emergency?"EMERGENCY TEST PACK · RUNNING":"MAIN LIVE-PACK · RUNNING",
+    machineQaStatus:pack.machineQaStatus||"UNKNOWN",humanQaStatus:pack.humanQaStatus||"PENDING",
+    ownerApprovalStatus:pack.ownerApprovalStatus||"PENDING",deploymentStatus:pack.releaseStatus||"QA ONLY · NOT PRODUCTION",
+    machineRunId:runId,machineRunUrl:runId?"https://github.com/"+pack.repository+"/actions/runs/"+runId:null,
+    entry:pack.entry||window.location.pathname,scope:pack.description||"Active pack runtime",
+    notes:"Exact runtime identity resolved from pack-registry.json and a matching pack-passport.json. This identifies the pack currently serving this Launcher session."
+   };
+   runtimeHost.appendChild(createIdentityCard(runtimeIdentity));runtimeEmpty.hidden=true;
+  }catch(_){
+   runtimeEmpty.hidden=false;runtimeEmpty.textContent="The active pack identity could not be verified in this session.";
+  }
   const publicItems=Array.isArray(registry.public)?registry.public.filter(x=>x&&x.liveDeploymentVerified===true):[];
   const candidates=Array.isArray(registry.candidates)?registry.candidates:[];
   for(const item of publicItems)publicHost.appendChild(createIdentityCard(item));$("public-identity-empty").hidden=publicItems.length>0;
   const appIdentity=build.sourceCommit?{id:build.identityId||("NU-GEN1-"+build.sourceCommit.slice(0,12).toUpperCase()),title:(build.product||"N.U Interactive World")+" · Generation "+(build.generation||1),product:build.product||"N.U Interactive World",version:build.packageVersion||"Unknown",buildSha:build.sourceCommit,sourceRepository:build.sourceRepository,sourceCommitUrl:"https://github.com/"+build.sourceRepository+"/commit/"+build.sourceCommit,displayStatus:build.status||"SOURCE CANDIDATE",machineQaStatus:build.machineQaStatus||"UNKNOWN",humanQaStatus:build.humanQa||"UNKNOWN",ownerApprovalStatus:build.ownerProductApproval||"UNKNOWN",deploymentStatus:build.deploymentStatus||"UNVERIFIED",machineRunId:build.machineRunId,machineRunUrl:build.machineRunUrl,entry:build.entry||"index.html",modules:Array.isArray(build.modules)?build.modules:[],notes:"Source identity from build-info.json. It is not marked live until deployment verification is recorded."}:null;
   const items=[...(appIdentity?[appIdentity]:[]),...candidates];for(const item of items)candidateHost.appendChild(createIdentityCard(item));$("candidate-identity-empty").hidden=items.length>0;identitiesLoaded=true;
- }catch(_){$("public-identity-empty").hidden=false;$("public-identity-empty").textContent="Identity data is temporarily unavailable.";$("candidate-identity-empty").hidden=false;$("candidate-identity-empty").textContent="Identity data is temporarily unavailable."}
+ }catch(_){$("runtime-identity-empty").hidden=false;$("runtime-identity-empty").textContent="Identity data is temporarily unavailable.";$("public-identity-empty").hidden=false;$("public-identity-empty").textContent="Identity data is temporarily unavailable.";$("candidate-identity-empty").hidden=false;$("candidate-identity-empty").textContent="Identity data is temporarily unavailable."}
 }
 function initLauncherTabs(){
  const buttons=[...document.querySelectorAll("[data-launcher-tab]")],views=[...document.querySelectorAll("[data-launcher-view]")];
