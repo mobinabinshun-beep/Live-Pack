@@ -46,11 +46,11 @@
   }
   const routes={
     back:goHome,
-    menu:()=>{const menu=document.getElementById("menu-open");if(menu)menu.click();else window.location.href="./index.html#library-section";},
+    menu:()=>{const menu=document.getElementById("menu-open");if(menu)menu.click();else window.location.href="./index.html?openMenu=1";},
     library:()=>window.location.href="./index.html#library-section",
     store:()=>window.location.href="./index.html?view=store",
     wallet:()=>window.location.href="./index.html?view=wallet",
-    profile:()=>{const profile=document.getElementById("menu-profile");if(profile)profile.click();else window.location.href="./index.html?view=profile";},
+    profile:()=>{const profile=document.getElementById("menu-profile");if(profile)profile.click();else window.location.href="./index.html?openProfile=1";},
     launcher:()=>{const settings=document.getElementById("open-settings");if(settings)settings.click();else window.location.href="./launcher.html";},
     studio:()=>window.location.href="./pixel-art-studio.html",
     casino:()=>window.location.href="./casino.html",
