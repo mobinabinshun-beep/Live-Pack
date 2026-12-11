@@ -17,9 +17,9 @@
 <div class="world">
 <div class="sky"></div><canvas id="pixel-world" aria-hidden="true"></canvas><canvas id="world-canvas" aria-hidden="true"></canvas><div class="horizon"></div>
 <div class="shell">
-<header class="topbar"><div class="brand">N.U <small>NIROO UNIVERSE · INTERACTIVE WORLD</small></div><div class="status" id="quality-status">SYSTEM READY</div><button class="btn" id="menu-open" aria-label="Open navigation">⌘ MENU</button></header>
+<header class="topbar"><div class="brand">N.U <small>NIROO UNIVERSE · INTERACTIVE WORLD</small></div><div class="status" id="quality-status">SYSTEM READY</div><button class="btn" id="menu-open" aria-label="Open navigation">☰ MENU</button></header>
 <main id="home-view" class="view active">
-<section class="hero"><div class="eyebrow">A living browser playground</div><h1>ENTER THE<br>NIROO UNIVERSE</h1><p>A lightweight interactive space for discovery, play and publications. Built to begin small, run broadly, and grow generation by generation.</p><div class="actions"><a class="btn primary" href="./launcher.html">OPEN LAUNCHER</a><a class="btn" href="#library-section">EXPLORE GAME LIBRARY</a><a class="btn" href="./casino.html">OPEN N.U CASINO</a></div></section>
+<section class="hero"><div class="eyebrow">A living browser playground</div><h1>ENTER THE<br>NIROO UNIVERSE</h1><p>A lightweight interactive space for discovery, play and publications. Built to begin small, run broadly, and grow generation by generation.</p><div class="hero-cue" aria-label="Explore and play">🎮 ✨ 🧩</div></section>
 <section id="library-section"><div class="section-head"><h2>GENERATION 01 · GAME LIBRARY</h2><p>Three core games · one creative studio tool</p></div><div class="grid" id="game-library"></div>
 <p class="library-note">The random game pool contains the three core Generation 1 prototypes. Pixel Art Studio is a separate creative tool and does not enter random gameplay. Future-generation concepts remain quarantined.</p></section>
 <section><div class="section-head"><h2>N.U PUBLICATIONS</h2><p>Original sources and reading</p></div><div class="articles">
@@ -182,19 +182,25 @@ PRIVATE ACCESS &amp; RECOVERY (FUTURE)</summary>
   <div class="menu-items">
    <section class="menu-group" aria-label="Player modules">
     <h3>PLAYER</h3>
-    <button class="menu-item" id="menu-store" type="button"><span>STORE</span><kbd>S</kbd></button>
-    <button class="menu-item" id="menu-profile" type="button"><span>PROFILE</span><kbd>P</kbd></button>
-    <a class="menu-item" href="./exchange.html"><span>EXCHANGE</span><kbd>E</kbd></a>
-    <button class="menu-item" id="menu-bag" type="button"><span>BAG</span><kbd>G</kbd></button>
+    <button class="menu-item" id="menu-store" type="button"><span>🛍️ STORE</span><kbd>S</kbd></button>
+    <button class="menu-item" id="menu-profile" type="button"><span>👤 PROFILE</span><kbd>P</kbd></button>
+    <a class="menu-item" href="./exchange.html"><span>🔄 EXCHANGE</span><kbd>E</kbd></a>
+    <button class="menu-item" id="menu-bag" type="button"><span>🎒 BAG</span><kbd>G</kbd></button>
    </section>
-   <section class="menu-group" aria-label="Games">
+   <section class="menu-group" aria-label="World">
+    <h3>WORLD</h3>
+    <a class="menu-item" href="#library-section"><span>🗺️ GAME LIBRARY</span><kbd>L</kbd></a>
+    <a class="menu-item" href="./launcher.html"><span>⚙️ LAUNCHER</span><kbd>U</kbd></a>
+    <a class="menu-item" href="./casino.html"><span>🎲 N.U CASINO</span><kbd>K</kbd></a>
+   </section>
+  <section class="menu-group" aria-label="Games">
     <h3>GAMES</h3>
-    <a class="menu-item" href="./pixel-art-studio.html"><span>PAINTING</span><kbd>A</kbd></a>
-     <a class="menu-item" href="./sim-pixel-demo.html"><span>SIM PIXEL</span><kbd>SP</kbd></a>
-    <button class="menu-item" id="menu-random" type="button"><span>RANDOM GAME</span><kbd>R</kbd></button>
-    <button class="menu-item" id="menu-bubble" type="button"><span>BUBBLE HUNT</span><kbd>B</kbd></button>
-    <button class="menu-item" id="menu-mana" type="button"><span>MANA COLLECTOR</span><kbd>M</kbd></button>
-    <button class="menu-item" id="menu-chaos" type="button"><span>CHAOS ATTACK</span><kbd>C</kbd></button>
+    <a class="menu-item" href="./pixel-art-studio.html"><span>🎨 PAINTING</span><kbd>A</kbd></a>
+     <a class="menu-item" href="./sim-pixel-demo.html"><span>🏙️ SIM PIXEL</span><kbd>SP</kbd></a>
+    <button class="menu-item" id="menu-random" type="button"><span>🎮 RANDOM GAME</span><kbd>R</kbd></button>
+    <button class="menu-item" id="menu-bubble" type="button"><span>🫧 BUBBLE HUNT</span><kbd>B</kbd></button>
+    <button class="menu-item" id="menu-mana" type="button"><span>💠 MANA COLLECTOR</span><kbd>M</kbd></button>
+    <button class="menu-item" id="menu-chaos" type="button"><span>☄️ CHAOS ATTACK</span><kbd>C</kbd></button>
    </section>
   </div>
  </div>
