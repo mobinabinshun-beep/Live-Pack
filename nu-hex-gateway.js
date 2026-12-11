@@ -41,7 +41,7 @@
 
   function testerHubUrl(){
     const nestedPack=window.location.pathname.split("/").some(segment=>segment==="main"||segment==="emergency");
-    return new URL(nestedPack?"../index.html#library-section":"./index.html#library-section",window.location.href).href;
+    return new URL(nestedPack?"../index.html":"./index.html",window.location.href).href;
   }
   function goHome(){
     const back=document.getElementById("back-home");
@@ -50,7 +50,7 @@
   }
   const routes={
     back:goHome,
-    menu:()=>{const menu=document.getElementById("menu-open");if(menu)menu.click();else window.location.href="./index.html#library-section";},
+    menu:()=>{const menu=document.getElementById("menu-open");if(menu)menu.click();else window.location.href=testerHubUrl();},
     library:()=>window.location.href=testerHubUrl(),
     store:()=>window.location.href="./index.html?view=store",
     wallet:()=>window.location.href="./index.html?view=wallet",
