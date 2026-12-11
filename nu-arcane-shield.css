@@ -1,18 +1,55 @@
-/* Arcane Shield is an independent Chaos Attack surface; classic LV/XP/Mana HUD stays untouched. */
-.nu-arcane-shield{display:grid;gap:8px;width:min(520px,calc(100% - 20px));margin:12px auto 4px;padding:11px 14px;border:1px solid rgba(190,135,255,.42);border-radius:14px;background:linear-gradient(120deg,rgba(32,16,57,.92),rgba(9,17,34,.92));box-shadow:0 0 18px rgba(160,90,255,.12),inset 0 0 18px rgba(168,105,255,.08);color:#eadcff}
-.nu-arcane-shield[hidden]{display:none}
-.nu-arcane-shield-heading,.nu-arcane-shield-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.nu-arcane-shield-title{display:inline-flex;align-items:center;gap:8px;min-width:0}.nu-arcane-shield-title img{display:block;width:24px;height:24px;flex:0 0 24px;filter:drop-shadow(0 0 7px rgba(193,137,255,.65))}.nu-arcane-shield-heading strong{font-size:10px;letter-spacing:.14em;color:#e5c9ff}
-.nu-arcane-shield-heading span,.nu-arcane-shield-footer span{font-size:10px;color:#cbb0f3}
-.nu-arcane-shield-track{height:9px;overflow:hidden;border:1px solid rgba(203,160,255,.42);border-radius:99px;background:#100d20}
-.nu-arcane-shield-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7844c8,#d5a4ff);box-shadow:0 0 10px rgba(191,137,255,.7);transition:width .2s ease}
-.nu-arcane-shield-footer button{min-height:30px;padding:6px 11px;border:1px solid rgba(207,164,255,.48);border-radius:9px;background:#38205c;color:#f1e4ff;font-size:10px;font-weight:800;letter-spacing:.04em}
-.nu-arcane-shield-footer button:disabled{opacity:.45;cursor:not-allowed}
-@media(max-width:520px){.nu-arcane-shield{width:calc(100% - 12px);margin-top:8px;padding:9px 11px}.nu-arcane-shield-footer button{min-height:34px}}
-@media(prefers-reduced-motion:reduce){.nu-arcane-shield-track span{transition:none}}
-
-.nu-mana-drain-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
-.nu-mana-drain-ghost{position:absolute;right:18px;bottom:48px;padding:5px 9px;border:1px solid rgba(111,226,255,.72);border-radius:99px;background:rgba(9,52,76,.88);box-shadow:0 0 12px rgba(71,211,255,.38);color:#c9f5ff;font-size:9px;font-weight:800;letter-spacing:.08em;opacity:.95;transform:translateX(0) scale(1)}
-.nu-mana-drain-ghost.is-draining{animation:nu-mana-drain .34s ease-out forwards}
-@keyframes nu-mana-drain{to{opacity:0;transform:translateX(-22px) scale(.78)}}
-@media(prefers-reduced-motion:reduce){.nu-mana-drain-ghost.is-draining{animation:none;opacity:0}}
+/* Arcane Shield is nested inside the HP frame so its defense meter stays visually attached to the player's health. */
+#game-view.active .hp-bar.has-arcane-shield{
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto 38px;
+ grid-template-rows:auto auto;
+ align-items:center;
+ gap:5px 8px;
+ width:min(390px,calc(100vw - 20px));
+ min-width:0;
+ min-height:0;
+ padding:8px 10px;
+}
+#game-view.active .hp-bar.has-arcane-shield>span:first-child{grid-column:1;grid-row:1;white-space:nowrap;flex:0 0 auto}
+#game-view.active .hp-bar.has-arcane-shield .hp-track{grid-column:2;grid-row:1;width:auto;min-width:40px;max-width:none;flex:none}
+#game-view.active .hp-bar.has-arcane-shield #hp-value{grid-column:3;grid-row:1;white-space:nowrap;flex:0 0 auto}
+#game-view.active .hp-bar.has-arcane-shield #hp-pill-use{position:static;grid-column:4;grid-row:1;transform:none;width:36px;height:36px;margin:0;padding:2px;justify-self:end}
+#game-view.active .hp-bar.has-arcane-shield #hp-pill-use img{width:26px;height:26px;object-fit:contain}
+#game-view.active .hp-bar.has-arcane-shield .nu-arcane-shield{
+ grid-column:1/-1;
+ grid-row:2;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ grid-template-rows:auto auto;
+ align-items:center;
+ gap:4px 8px;
+ width:100%;
+ min-width:0;
+ margin:0;
+ padding:5px 0 0;
+ border:0;
+ border-top:1px solid rgba(174,145,255,.38);
+ border-radius:0;
+ background:transparent;
+ box-shadow:none;
+}
+#game-view.active .hp-bar.has-arcane-shield .nu-arcane-shield[hidden]{display:none!important}
+.nu-arcane-shield-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.nu-arcane-shield-title{display:flex;align-items:center;gap:5px;min-width:0;color:#e2d7ff;font-size:9px;font-weight:900;letter-spacing:.08em}
+.nu-arcane-shield-title img{width:16px;height:16px;flex:0 0 auto;filter:drop-shadow(0 0 5px #9d7cff)}
+#arcane-shield-status{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d5c9ff;font-size:8px;font-weight:800;letter-spacing:.04em;text-align:right}
+.nu-arcane-shield-track{grid-column:1;grid-row:2;position:relative;height:8px;min-width:0;margin:0;overflow:hidden;border:1px solid rgba(178,150,255,.55);border-radius:999px;background:rgba(28,16,55,.85);box-shadow:inset 0 1px 3px #000}
+#arcane-shield-fill{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6e3ed4,#bd91ff 55%,#e0c8ff);box-shadow:0 0 8px #a88bff;transition:width .2s ease}
+.nu-arcane-shield-footer{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;margin:0}
+#arcane-shield-value{color:#e3d8ff;font:800 9px/1 ui-monospace,monospace;white-space:nowrap}
+#arcane-shield-charge{min-height:22px;max-width:126px;padding:3px 6px;border:1px solid #a88bff;border-radius:6px;background:#2c1a54;color:#fff;font-size:7px;font-weight:900;letter-spacing:.03em;line-height:1.2;white-space:normal;cursor:pointer}
+#arcane-shield-charge:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:520px){
+ #game-view.active .hp-bar.has-arcane-shield{width:calc(100vw - 16px);min-width:0;padding:7px 8px;gap:5px 6px;grid-template-columns:auto minmax(0,1fr) auto 32px}
+ #game-view.active .hp-bar.has-arcane-shield #hp-pill-use{width:32px;height:32px}
+ #game-view.active .hp-bar.has-arcane-shield #hp-pill-use img{width:24px;height:24px}
+ .nu-arcane-shield-title{font-size:8px}
+ #arcane-shield-status{max-width:130px;font-size:7px}
+ #arcane-shield-charge{max-width:112px;font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){#arcane-shield-fill{transition:none}}

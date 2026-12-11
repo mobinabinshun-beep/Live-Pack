@@ -161,9 +161,10 @@
     $("player-display-name").textContent=name;
     $("player-callsign").textContent=callsign;
     $("player-level").textContent=String(s.level);
-    $("player-xp").parentElement.hidden=s.xp<1;
-    $("player-xp").textContent=s.xp>0?s.xp+" XP":"";
+    $("player-xp").parentElement.hidden=false;
+    $("player-xp").textContent=s.xp+" / 100 XP";
     $("player-xp-progress").style.width=(s.xp%100)+"%";
+    $("player-xp-progress").setAttribute("aria-valuenow",String(s.xp%100));
     $("player-hp").textContent=s.hp+"/10";
     $("player-mana").parentElement.hidden=s.mana<1;
     $("player-mana").textContent=s.mana>0?String(s.mana):"";
