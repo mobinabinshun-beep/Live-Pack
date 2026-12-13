@@ -78,8 +78,8 @@ global.NU={defaults,load:safeLoad,save:safeSave,clamp,samplePerformance,sampleNe
  function testTone(level=.5){return previewTone(440,level,"sine");}
 
  function playCue(kind){
-  const cues={click:[620,.055,"square"],pop:[540,.09,"sine"],collect:[760,.14,"triangle"],fire:[155,.19,"sawtooth"],miss:[210,.08,"sine"],warning:[270,.16,"square"],complete:[880,.22,"triangle"]};
-  const cue=cues[kind]||cues.click;
+  const cues={click:[620,.055,"square","Interface click"],pop:[540,.09,"sine","Bubble popped"],collect:[760,.14,"triangle","Mana collected"],fire:[155,.19,"sawtooth","N-BI fired"],miss:[210,.08,"sine","Missed target"],warning:[270,.16,"square","Action unavailable"],complete:[880,.22,"triangle","Round complete"]};
+  const cue=cues[kind]||cues.click;g.dispatchEvent(new CustomEvent("nu:audio-caption",{detail:{text:cue[3]}}));
   return activate().then(c=>{const o=c.createOscillator(),gain=c.createGain();o.type=cue[2];o.frequency.value=cue[0];gain.gain.setValueAtTime(0,c.currentTime);gain.gain.linearRampToValueAtTime(.055,c.currentTime+.012);gain.gain.setTargetAtTime(0,c.currentTime+cue[1]*.55,.04);o.connect(gain);connect(kind==="click"?"ui":"gameplay",gain);track(o);o.onended=()=>{active.delete(o);try{o.disconnect();gain.disconnect()}catch(_){}};o.start();o.stop(c.currentTime+cue[1]);});
  }
 
