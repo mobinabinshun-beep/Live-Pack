@@ -63,6 +63,7 @@ const { chromium } = require('playwright');
   await page.goto('http://127.0.0.1:4173/pixel-art-studio.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#pixel-canvas');
   assert.ok(await page.locator('.tool-subdrawer').count() >= 4);
+  await page.locator('#desktop-tools-toggle').click();
   await page.locator('#analysis-read-report').click();
   assert.match(await page.locator('#analysis-report-text').textContent(), /Dimensions/);
   await page.locator('#pixel-canvas').click({ position: { x: 12, y: 12 } });
