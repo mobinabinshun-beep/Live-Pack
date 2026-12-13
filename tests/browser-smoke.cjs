@@ -26,15 +26,15 @@ const { chromium } = require('playwright');
   await page.locator('#nu-large-text').check();
   await page.locator('#nu-captions').check();
   await page.locator('[data-tab="options"]').click();
-  await page.locator('#nu-language').selectOption('es');
-  assert.equal((await page.locator('#nu-settings-title').textContent()).trim(), 'Ajustes');
-  await page.locator('#nu-language').selectOption('fa');
-  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
-  assert.equal((await page.locator('#nu-settings-title').textContent()).trim(), 'تنظیمات');
-  await page.locator('#nu-language').selectOption('es');
-  assert.equal((await page.locator('#nu-settings-title').textContent()).trim(), 'Ajustes');
+  const localeTitles = { en:'Settings', zh:'设置', hi:'सेटिंग्स', es:'Ajustes', pt:'Configurações', fr:'Paramètres', ja:'設定', fa:'تنظیمات', ar:'الإعدادات' };
+  const localeLabels = { en:'Language', zh:'语言', hi:'भाषा', es:'Idioma', pt:'Idioma', fr:'Langue', ja:'言語', fa:'زبان', ar:'اللغة' };
+  for (const [locale, title] of Object.entries(localeTitles)) {
+    await page.locator('#nu-language').selectOption(locale);
+    assert.equal((await page.locator('#nu-settings-title').textContent()).trim(), title, 'Settings title for '+locale);
+    assert.equal((await page.locator('.nu-home-language').textContent()).trim(), localeLabels[locale], 'home language label for '+locale);
+    assert.equal(await page.locator('html').getAttribute('dir'), ['fa','ar'].includes(locale) ? 'rtl' : 'ltr');
+  }
   await page.locator('#nu-language').selectOption('en');
-  assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
   assert.equal((await page.locator('#nu-settings-title').textContent()).trim(), 'Settings');
   await page.locator('button[value="close"]').last().click();
   await page.click('#menu-close');
