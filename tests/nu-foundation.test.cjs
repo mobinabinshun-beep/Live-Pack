@@ -39,3 +39,16 @@ test('Sonification maps valid colors and rejects malformed artwork', async () =>
   assert.ok(result.duration>0);
   api.stop();
 });
+
+test('The main world loads only the canonical SVG background layer', () => {
+  const index = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const engine = fs.readFileSync(path.join(__dirname,'../nu-background-engine.js'),'utf8');
+  const runtime = fs.readFileSync(path.join(__dirname,'../nu-graphics-runtime.js'),'utf8');
+  const styles = fs.readFileSync(path.join(__dirname,'../nu-world.css'),'utf8');
+  assert.match(index,/nu-background-engine\.js/);
+  assert.doesNotMatch(index,/nu-dynamic-layers\.js|nu-pixel-world\.js/);
+  assert.match(engine,/assets\/nu-world-background\.svg/);
+  assert.match(runtime,/visualOverlays:"svg-only"/);
+  assert.match(styles,/\.world>#pixel-world.*display:none!important/s);
+  assert.match(styles,/\.world>\.nu-world-background>img\{object-fit:cover!important/);
+});
