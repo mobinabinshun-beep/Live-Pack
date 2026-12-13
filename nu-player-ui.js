@@ -474,7 +474,7 @@ const localeCopy={
  ar:["الإعدادات","الخيارات","المشغّل","الهوية","الصوت","العرض","إمكانية الوصول","أدوات المحفظة","اللغة","لغة الواجهة","فتح المشغّل ←","فتح ملف اللاعب","مزج الصوت","تشغيل نغمة اختبار","إيقاف الصوت","الجودة المرئية","إمكانية الوصول","المحفظة · للقراءة فقط","إغلاق","تم حفظ تفضيل اللغة.","تم الحفظ على هذا الجهاز."]
 };
 const localeKeys=["Settings","Options","Launcher","Identity","Audio","Visuals","Accessibility","Wallet tools","Language","Interface language","Open Launcher →","Open Player Profile","Audio mixer","Play test tone","Stop audio","Visual quality","Accessibility","Wallet desk · read only","Close","Language preference saved.","Saved on this device."];
-function applySettingsLocale(lang){
+function applySettingsLocale(lang,dialog){
  const values=localeCopy[lang]||localeCopy.en,map={};
  localeKeys.forEach((key,index)=>{if(key!=="Accessibility"||!map[key])map[key]=values[index];});
  const walker=document.createTreeWalker(dialog,4);let node;
@@ -509,7 +509,7 @@ function init(){
  document.body.append(dialog);
 
  const state=read();document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";document.body.classList.toggle("nu-reduced-motion",!!state.reducedMotion);document.body.classList.toggle("nu-high-contrast",!!state.highContrast);document.body.classList.toggle("nu-large-text",!!state.largeText);
- applySettingsLocale(state.language);
+ applySettingsLocale(state.language,dialog);
  const header=document.querySelector(".topbar");
  if(header&&!document.getElementById("nu-home-language")){
   const wrap=el("label",{class:"nu-home-language"},"Language ");
