@@ -509,6 +509,19 @@ const localeExtra={
 localeKeys.push(...localeExtraKeys);
 for(const lang of Object.keys(localeCopy))localeCopy[lang].push(...localeExtra[lang]);
 
+const volumeLabels={
+ en:["Master","Music","Ambience","Game / UI effects","Narration / assistive"],
+ zh:["主音量","音乐","环境音","游戏 / 界面音效","旁白 / 辅助音频"],
+ hi:["मुख्य","संगीत","परिवेश ध्वनि","गेम / UI प्रभाव","वर्णन / सहायक"],
+ es:["Principal","Música","Ambiente","Efectos de juego / interfaz","Narración / asistencia"],
+ pt:["Principal","Música","Ambiente","Efeitos do jogo / interface","Narração / assistência"],
+ fr:["Principal","Musique","Ambiance","Effets de jeu / interface","Narration / assistance"],
+ ja:["マスター","音楽","環境音","ゲーム / UI効果音","ナレーション / 支援"],
+ fa:["اصلی","موسیقی","صدای محیط","جلوه‌های بازی / رابط","روایت / کمکی"],
+ ar:["رئيسي","موسيقى","أجواء","مؤثرات اللعبة / الواجهة","سرد / مساعد"]
+};
+
+
 function applySettingsLocale(lang,dialog){
  const values=localeCopy[lang]||localeCopy.en,map={};
  localeKeys.forEach((key,index)=>{if(key!=="Accessibility"||!map[key])map[key]=values[index];});
@@ -560,8 +573,9 @@ function init(){
  dialog.querySelector("#nu-language").value=state.language;
  dialog.querySelector("#nu-language").addEventListener("change",e=>{state.language=e.target.value;document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";const homePicker=document.getElementById("nu-home-language");if(homePicker)homePicker.value=state.language;save(state);applySettingsLocale(state.language,dialog);dialog.querySelector("#nu-settings-status").textContent=localeCopy[state.language]?.[19]||"Language preference saved.";});
  const audioRoot=dialog.querySelector("#nu-audio-controls");
- for(const [key,label] of [["master","Master"],["music","Music"],["ambience","Ambience"],["effects","Game / UI effects"],["narration","Narration / assistive"]]){
-  const wrap=el("label",{class:"nu-setting-field"},label+" · "+state[key]+"%"),range=el("input",{type:"range",min:"0",max:"100",value:String(state[key]),"aria-label":label+" volume"});range.addEventListener("input",()=>{state[key]=clamp(range.value,0,100);wrap.firstChild.textContent=label+" · "+state[key]+"%";save(state);});wrap.append(range);audioRoot.append(wrap);
+ for(const [index,[key,label]] of [["master","Master"],["music","Music"],["ambience","Ambience"],["effects","Game / UI effects"],["narration","Narration / assistive"]].entries()){
+  const displayLabel=(volumeLabels[state.language]||volumeLabels.en)[index]||label;
+  const wrap=el("label",{class:"nu-setting-field"},displayLabel+" · "+state[key]+"%"),range=el("input",{type:"range",min:"0",max:"100",value:String(state[key]),"aria-label":displayLabel+" volume"});range.addEventListener("input",()=>{state[key]=clamp(range.value,0,100);wrap.firstChild.textContent=displayLabel+" · "+state[key]+"%";save(state);});wrap.append(range);audioRoot.append(wrap);
  }
  applySettingsLocale(state.language,dialog);
  dialog.querySelector("#nu-quality").value=state.quality;
