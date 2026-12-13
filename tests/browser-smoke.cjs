@@ -1,0 +1,68 @@
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+(async () => {
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#menu-open');
+  await page.click('#menu-open');
+  await page.waitForSelector('#menu-settings');
+  await page.click('#menu-settings');
+  await page.waitForSelector('#nu-settings-dialog[open]');
+  await page.locator('[data-tab="accessibility"]').click();
+  await page.locator('#nu-high-contrast').check();
+  await page.locator('#nu-large-text').check();
+  await page.locator('#nu-captions').check();
+  await page.locator('[data-tab="options"]').click();
+  await page.locator('#nu-language').selectOption('fa');
+  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+  await page.locator('#nu-language').selectOption('en');
+  assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
+  await page.locator('button[value="close"]').last().click();
+  await page.click('#menu-close');
+  await page.click('#menu-open');
+  await page.click('#menu-profile');
+  await page.waitForSelector('#nu-avatar-editor');
+  await page.locator('#nu-avatar-species').selectOption('centaur');
+  await page.locator('#nu-avatar-body').selectOption('strong');
+  await page.locator('#nu-avatar-turn').fill('90');
+  await page.locator('#nu-avatar-paint-pad').click({ position: { x: 120, y: 140 } });
+  await page.locator('#nu-accessory-pin').click();
+  const avatar = await page.evaluate(() => JSON.parse(localStorage.getItem('nu-avatar-workshop-v1') || '{}'));
+  assert.equal(avatar.species, 'centaur');
+  assert.ok(avatar.accessory && avatar.accessory.paths.length > 0);
+
+  await page.click('#menu-open');
+  await page.click('#menu-settings');
+  await page.waitForSelector('#nu-settings-dialog[open]');
+  await page.locator('[data-tab="wallet"]').click();
+  const walletBefore = await page.evaluate(() => localStorage.getItem('nu-world-save-v1'));
+  await page.locator('#nu-calc-expression').fill('12 * 4 + 3');
+  await page.locator('#nu-calc-run').click();
+  assert.equal(await page.locator('#nu-calc-result').textContent(), '51');
+  const walletAfter = await page.evaluate(() => localStorage.getItem('nu-world-save-v1'));
+  assert.equal(walletAfter, walletBefore, 'scratch calculator must not mutate Wallet save');
+  await page.locator('button[value="close"]').last().click();
+
+  await page.goto('http://127.0.0.1:4173/pixel-art-studio.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#pixel-canvas');
+  assert.ok(await page.locator('.tool-subdrawer').count() >= 4);
+  await page.locator('#analysis-read-report').click();
+  assert.match(await page.locator('#analysis-report-text').textContent(), /Dimensions/);
+  await page.locator('#pixel-canvas').click({ position: { x: 12, y: 12 } });
+  await page.locator('#sonify-artwork').click();
+  await page.waitForFunction(() => {
+    const text = document.getElementById('sonify-status')?.textContent || '';
+    return text.includes('Played') || text.includes('Could not play audio');
+  });
+  assert.equal(pageErrors.length, 0, 'browser runtime errors: ' + pageErrors.join(' | '));
+  await browser.close();
+  process.stdout.write('N.U browser smoke passed: Settings, locale direction, avatar pinning, Wallet isolation, Studio report and sonification.\n');
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
