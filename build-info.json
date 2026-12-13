@@ -1,6 +1,6 @@
 {
   "sourceRepository": "mobinabinshun-beep/mobinabinshun-beep",
-  "sourceCommit": "fc4b7776ec9e90c8d6bb0b42adb582a2866d1b23",
+  "sourceCommit": "dd64b5ca133f57f53e35debce2afbd5a0516ec0a",
   "status": "TEST CANDIDATE — NOT HUMAN-APPROVED",
   "machineQaStatus": "MACHINE-VERIFY-PENDING",
   "machineQaRunIds": [],
@@ -156,7 +156,7 @@
     48695979394
   ],
   "runtimeParity": {
-    "productSourceSha": "fc4b7776ec9e90c8d6bb0b42adb582a2866d1b23",
+    "productSourceSha": "dd64b5ca133f57f53e35debce2afbd5a0516ec0a",
     "runtimeAllowlistCount": 65,
     "matchedRuntimeFiles": 64,
     "metadataExcluded": [
