@@ -85,6 +85,6 @@ global.NU={defaults,load:safeLoad,save:safeSave,clamp,samplePerformance,sampleNe
 
  function track(source){if(source&&typeof source.stop==="function")active.add(source);return source;}
  function stopAll(){active.forEach(source=>{try{source.stop()}catch(_){}});active.clear();}
- g.NUAudioMixer={activate,connect,testTone,apply:()=>apply(prefs()),stopAll,getContext:()=>ctx};
+ g.NUAudioMixer={activate,connect,testTone,previewTone,playCue,track,apply:()=>apply(prefs()),stopAll,getContext:()=>ctx};
  g.addEventListener("nu:settings-change",e=>apply(e.detail||prefs()));
 })(window);
