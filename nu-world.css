@@ -888,3 +888,9 @@ body.nu-gateway-utility-active #menu-profile{display:none!important}
 
 /* Home hero uses quiet visual cues; navigation destinations live in the menu. */
 .hero-cue{display:flex;gap:12px;align-items:center;justify-content:center;margin:22px auto 0;font-size:clamp(22px,4vw,34px);letter-spacing:.18em;filter:drop-shadow(0 0 12px rgba(114,223,255,.25))}
+
+
+/* N.U SVG-only world policy — legacy day/night, raster and procedural layers are inactive. */
+.world{background:#080d18!important}
+.world>.sky,.world>#world-canvas,.world>#pixel-world,.world>.horizon,#nu-dynamic-layers{display:none!important}
+.world>.nu-world-background>img{object-fit:cover!important;object-position:center center!important;filter:none!important;opacity:1!important;transform:none!important;transition:none!important}
