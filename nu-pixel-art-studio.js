@@ -1,7 +1,23 @@
+/* N.U Sonification module begin */
+/* N.U Sonification v1 — local, opt-in pixel-to-tone study tool. */
+(function(g){
+"use strict";
+let context=null,active=[];
+function stop(){active.forEach(o=>{try{o.stop()}catch(_){}});active=[];}
+function audio(){if(g.NUAudioMixer)return g.NUAudioMixer.activate().then(c=>(context=c,c));const C=g.AudioContext||g.webkitAudioContext;if(!C)throw new Error("Web Audio is unavailable.");if(!context)context=new C();if(context.state==="suspended")return context.resume().then(()=>context);return Promise.resolve(context);}
+function tone(freq,duration,volume,wave="sine",when){const o=context.createOscillator(),gain=context.createGain();o.type=wave;o.frequency.setValueAtTime(Math.max(80,Math.min(1600,freq)),when);gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(Math.min(.12,Math.max(0,volume)),when+.025);gain.gain.setTargetAtTime(0,when+duration*.65,.06);o.connect(gain);if(g.NUAudioMixer)g.NUAudioMixer.connect("assistive",gain);else gain.connect(context.destination);o.start(when);o.stop(when+duration);active.push(o);}
+function testTone(level=.5){stop();return audio().then(c=>tone(440,.35,.08*level,"sine",c.currentTime+.02));}
+function colorToTone(hex){const m=/^#([0-9a-f]{6})$/i.exec(hex||"");if(!m)return 440;const n=parseInt(m[1],16),r=n>>16&255,gg=n>>8&255,b=n&255;return 220+(r*.30+gg*.59+b*.11)/255*660;}
+function frequencyToNote(freq){const midi=Math.round(69+12*Math.log2(Math.max(1,Number(freq)||440)/440)),names=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];return names[(midi%12+12)%12]+(Math.floor(midi/12)-1);}
+function playPixels(pixels,width,height,options){if(!Array.isArray(pixels)||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width*height>1048576||pixels.length!==width*height||pixels.some(color=>color!==null&&color!==undefined&&(typeof color!=="string"||!/^#[0-9a-f]{6}$/i.test(color))))throw new TypeError("Invalid pixel artwork.");const rows=Math.min(16,height),cols=Math.min(24,width),stepX=Math.max(1,Math.floor(width/cols)),stepY=Math.max(1,Math.floor(height/rows)),events=[],notes=new Set();for(let y=0;y<height;y+=stepY){for(let x=0;x<width;x+=stepX){const color=pixels[y*width+x];if(color)events.push({color,x,y});if(events.length>=96)break;}if(events.length>=96)break;}stop();return audio().then(c=>{const rawVolume=options&&options.volume!==undefined?Number(options.volume):.45,level=Math.max(0,Math.min(1,Number.isFinite(rawVolume)?rawVolume:.45)),start=c.currentTime+.08;events.forEach((p,i)=>{const pan=(p.x/Math.max(1,width-1))*2-1;const freq=Math.max(100,Math.min(1500,colorToTone(p.color)*Math.pow(2,((height-p.y)/Math.max(1,height)-.5)*.45)));notes.add(frequencyToNote(freq));const o=c.createOscillator(),gain=c.createGain(),st=start+i*.075;o.type="triangle";o.frequency.setValueAtTime(Math.max(100,Math.min(1500,freq)),st);gain.gain.setValueAtTime(0,st);gain.gain.linearRampToValueAtTime(.035*level,st+.02);gain.gain.setTargetAtTime(0,st+.08,.06);o.connect(gain);if(c.createStereoPanner){const panner=c.createStereoPanner();panner.pan.value=pan;gain.connect(panner);if(g.NUAudioMixer)g.NUAudioMixer.connect("assistive",panner);else panner.connect(c.destination)}else if(g.NUAudioMixer)g.NUAudioMixer.connect("assistive",gain);else gain.connect(c.destination);o.start(st);o.stop(st+.23);active.push(o)});return {events:events.length,duration:events.length*.075+.23,notes:[...notes].slice(0,12)};});}
+g.NUSonification={testTone,playPixels,stop,colorToTone,frequencyToNote};
+})(window);
+/* N.U Sonification module end */
 /* N.U Pixel Art Studio v1.0 — local-only pixel editor and SVG exporter. */
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
+try{const prefs=JSON.parse(localStorage.getItem("nu-settings-v1")||"{}");document.body.classList.toggle("nu-high-contrast",!!prefs.highContrast);document.body.classList.toggle("nu-large-text",!!prefs.largeText);document.body.classList.toggle("nu-reduced-motion",!!prefs.reducedMotion);}catch(_){}
 const canvas=$("pixel-canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
 const defaults=["#111827","#243447","#3e596b","#78909c","#d8e2e8","#ffffff","#a63c50","#e45b63","#f29c67","#e8b94f","#f8dc86","#76a86c","#3f795e","#4b9cba","#5577b8","#8a6bb5"];
 let width=32,height=32,pixels=Array(width*height).fill(null),palette=defaults.slice(),color="#e8b94f",tool="pencil",drawing=false,strokeSnapshot=null,undoStack=[],redoStack=[],imageImported=false,qualityProfile=null,workspace={zoom:100},resizeLock=true,lastDimension="width",brushSize=1,strokeStart=null,sourcePreviewUrl=null,originalImportFile=null;
@@ -219,6 +235,8 @@ function showAnalysisSummary(analysis,pathCount){
  const m=analysis.metrics;
  $("analysis-summary").textContent="ANALYSIS · "+m.paintedPixels.toLocaleString()+" pixels · "+m.colorCount+" colors · "+m.regionCount+" regions · "+m.edgePixels.toLocaleString()+" edge pixels · "+m.tileCount+" tiles · "+m.runCount+" runs · "+pathCount+" geometry units";
 }
+$("analysis-read-report")?.addEventListener("click",()=>{try{const report=window.NUGraphicsAnalysis.createHumanReport(analyzeArtwork(),{name:$("export-name").value||"Untitled artwork"});$("analysis-report-text").textContent=report;$("analysis-report-text").focus();announce("Accessible text report is ready. It describes the image without relying on color alone.");}catch(error){announce("Could not create image report: "+error.message);}});
+$("analysis-download-report")?.addEventListener("click",()=>{try{const report=window.NUGraphicsAnalysis.createHumanReport(analyzeArtwork(),{name:$("export-name").value||"Untitled artwork"});const blob=new Blob([report],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename("txt");a.click();URL.revokeObjectURL(url);announce("Accessible text report downloaded.");}catch(error){announce("Could not download report: "+error.message);}});
 function reportDownloadedOutput(analysis,pathCount){
  showAnalysisSummary(analysis,pathCount);
  let message="File ready · if automatic download did not start, tap the download link below.";
@@ -325,6 +343,10 @@ $("export-png").addEventListener("click",()=>{
 });
 $("show-grid")?.addEventListener("change",render);
 renderPalette();updateCanvasDisplay();render();setTool("pencil");historyButtons();initAdaptive();
+ const sonifyButton=$("sonify-artwork"),sonifyStop=$("sonify-stop"),sonifyStatus=$("sonify-status");
+ sonifyButton?.addEventListener("click",async()=>{if(!window.NUSonification){if(sonifyStatus)sonifyStatus.textContent="Audio engine unavailable.";return;}sonifyButton.disabled=true;if(sonifyStatus)sonifyStatus.textContent="Preparing a short local sound sequence…";try{const prefs=JSON.parse(localStorage.getItem("nu-settings-v1")||"{}");const volume=.7;const result=await window.NUSonification.playPixels(composite(),width,height,{volume});if(sonifyStatus)sonifyStatus.textContent="Played "+result.events+" sampled color notes"+(result.notes&&result.notes.length?" · "+result.notes.join(", "):"")+". Press Play again to replay."; }catch(error){if(sonifyStatus)sonifyStatus.textContent="Could not play audio: "+error.message;}finally{sonifyButton.disabled=false;}});
+ sonifyStop?.addEventListener("click",()=>{window.NUSonification?.stop();if(sonifyStatus)sonifyStatus.textContent="Playback stopped.";});
+
 document.addEventListener("keydown",e=>{
  const tag=(e.target&&e.target.tagName||"").toLowerCase();
  if(["input","textarea","select"].includes(tag)||e.target.isContentEditable)return;
