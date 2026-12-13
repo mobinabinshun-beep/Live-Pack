@@ -16,6 +16,7 @@ g.NUSonification={testTone,playPixels,stop,colorToTone};
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
+try{const prefs=JSON.parse(localStorage.getItem("nu-settings-v1")||"{}");document.body.classList.toggle("nu-high-contrast",!!prefs.highContrast);document.body.classList.toggle("nu-large-text",!!prefs.largeText);document.body.classList.toggle("nu-reduced-motion",!!prefs.reducedMotion);}catch(_){}
 const canvas=$("pixel-canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
 const defaults=["#111827","#243447","#3e596b","#78909c","#d8e2e8","#ffffff","#a63c50","#e45b63","#f29c67","#e8b94f","#f8dc86","#76a86c","#3f795e","#4b9cba","#5577b8","#8a6bb5"];
 let width=32,height=32,pixels=Array(width*height).fill(null),palette=defaults.slice(),color="#e8b94f",tool="pencil",drawing=false,strokeSnapshot=null,undoStack=[],redoStack=[],imageImported=false,qualityProfile=null,workspace={zoom:100},resizeLock=true,lastDimension="width",brushSize=1,strokeStart=null,sourcePreviewUrl=null,originalImportFile=null;
