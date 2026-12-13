@@ -31,6 +31,7 @@ const { chromium } = require('playwright');
   const captionLabels = { en:'Captions and text equivalents', zh:'显示字幕和文本替代内容', hi:'कैप्शन और पाठ विकल्प', es:'Mostrar subtítulos', pt:'Exibir legendas', fr:'Afficher les sous-titres', ja:'字幕とテキストによる代替情報', fa:'زیرنویس و معادل متنی', ar:'التسميات التوضيحية والبدائل النصية' };
   const volumeNames = { en:'Master', zh:'主音量', hi:'मुख्य', es:'Principal', pt:'Principal', fr:'Principal', ja:'マスター', fa:'اصلی', ar:'رئيسي' };
   const qualityLabels = { en:'Automatic', zh:'自动', hi:'स्वचालित', es:'Automático', pt:'Automático', fr:'Automatique', ja:'自動', fa:'خودکار', ar:'تلقائي' };
+  const qualityFieldLabels = { en:'Quality profile', zh:'质量配置', hi:'गुणवत्ता प्रोफ़ाइल', es:'Perfil de calidad', pt:'Perfil de qualidade', fr:'Profil de qualité', ja:'品質プロファイル', fa:'نمایهٔ کیفیت', ar:'ملف الجودة' };
   for (const [locale, title] of Object.entries(localeTitles)) {
     await page.locator('#nu-language').selectOption(locale);
     assert.equal((await page.locator('#nu-settings-title').textContent()).trim(), title, 'Settings title for '+locale);
@@ -43,6 +44,8 @@ const { chromium } = require('playwright');
     await page.locator('[data-tab="visuals"]').click();
     const qualityLabel = await page.locator('#nu-quality option[value="auto"]').textContent();
     assert.ok(qualityLabel.includes(qualityLabels[locale]), 'visual quality option for '+locale);
+    const qualityFieldLabel = await page.locator('#nu-quality').evaluate(el => el.parentElement.firstChild.textContent.trim());
+    assert.equal(qualityFieldLabel, qualityFieldLabels[locale], 'visual quality field for '+locale);
     await page.locator('[data-tab="options"]').click();
     assert.equal(await page.locator('html').getAttribute('dir'), ['fa','ar'].includes(locale) ? 'rtl' : 'ltr');
   }
