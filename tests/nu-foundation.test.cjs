@@ -15,47 +15,16 @@ test('Wallet history is a read-only projection', () => {
   assert.equal(JSON.stringify(raw), before);
 });
 
-test('Sonification maps valid colors and rejects malformed artwork', async () => {
-  class FakeNode {
-    constructor(){ this.frequency={setValueAtTime(){}}; this.gain={setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){}}; this.pan={value:0}; }
-    connect(){} start(){} stop(){}
-  }
-  class FakeAudioContext {
-    constructor(){ this.currentTime=0; this.state='running'; this.destination={}; }
-    createOscillator(){ return new FakeNode(); }
-    createGain(){ return new FakeNode(); }
-    createStereoPanner(){ return new FakeNode(); }
-    resume(){ return Promise.resolve(); }
-  }
-  const sandbox={AudioContext:FakeAudioContext, window:null, Math, Number, Array, TypeError};
-  sandbox.window=sandbox;
-  const studioSource=fs.readFileSync(path.join(__dirname,'../nu-pixel-art-studio.js'),'utf8');
-  const begin=studioSource.indexOf('/* N.U Sonification module begin */');
-  const finish=studioSource.indexOf('/* N.U Sonification module end */');
-  assert.ok(begin>=0&&finish>begin,'embedded sonification module markers exist');
-  const moduleSource=studioSource.slice(begin+'/* N.U Sonification module begin */'.length,finish);
-  vm.runInNewContext(moduleSource,sandbox);
-  const api=sandbox.NUSonification;
-  assert.ok(api.colorToTone('#ffffff') > api.colorToTone('#000000'));
-  assert.throws(()=>api.playPixels(['bad'],1,1),/Invalid pixel artwork/);
-  const pixels=Array.from({length:400},(_,i)=>i%3?'#336699':null);
-  const result=await api.playPixels(pixels,20,20,{volume:.2});
-  assert.ok(result.events>0 && result.events<=96);
-  assert.ok(result.duration>0);
-  api.stop();
-});
-
-test('The main world loads only the canonical SVG background layer', () => {
+test('Main world keeps the canonical SVG as the sole active background', () => {
   const index = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const engine = fs.readFileSync(path.join(__dirname,'../nu-background-engine.js'),'utf8');
   const runtime = fs.readFileSync(path.join(__dirname,'../nu-graphics-runtime.js'),'utf8');
-  const styles = fs.readFileSync(path.join(__dirname,'../nu-world.css'),'utf8');
   assert.match(index,/nu-background-engine\.js/);
-  assert.doesNotMatch(index,/nu-dynamic-layers\.js|nu-pixel-world\.js/);
   assert.match(engine,/assets\/nu-world-background\.svg/);
   assert.match(runtime,/visualOverlays:"svg-only"/);
-  assert.match(styles,/\.world>#pixel-world.*display:none!important/s);
-  assert.match(styles,/\.world>\.nu-world-background>img\{object-fit:cover!important/);
+  assert.match(runtime,/NUDynamicLayers&&g\.NUDynamicLayers\.stop/);
+  assert.match(runtime,/NUPixelWorld&&g\.NUPixelWorld\.setEnabled&&g\.NUPixelWorld\.setEnabled\(false\)/);
+  assert.match(runtime,/world\.style\.background="radial-gradient/);
 });
 
 test('Requested visual tier is capped by calibration and device limits', async () => {
@@ -85,22 +54,24 @@ test('Accessible image report is plain-language and single-language', () => {
   assert.doesNotMatch(report,/[\u0600-\u06FF]/);
 });
 
-test('Pixel avatar exposes local species, body, voice and pinned SVG accessory controls', () => {
+test('Player profile stays in local demo-preview scope without a file upload input', () => {
   const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const runtime = fs.readFileSync(path.join(__dirname,'../nu-player-ui.js'),'utf8');
-  for (const id of ['nu-avatar-editor','nu-avatar-species','nu-avatar-body','nu-avatar-hair','nu-avatar-beard','nu-avatar-glasses','nu-avatar-outfit','nu-avatar-paint-pad','nu-accessory-pin','nu-avatar-export','nu-avatar-frequency','nu-avatar-volume']) {
-    assert.ok(html.includes('id="'+id+'"'), 'missing avatar control '+id);
-  }
-  assert.match(runtime,/nu-avatar-workshop-v1/);
-  assert.match(runtime,/safePath/);
-  assert.match(runtime,/localStorage\.setItem\(KEY/);
+  const start = html.indexOf('id="profile-view"');
+  assert.ok(start >= 0);
+  const end = html.indexOf('<section id="', start + 10);
+  const profile = html.slice(start, end < 0 ? undefined : end);
+  assert.match(profile,/DEMO PREVIEW ONLY/);
+  assert.doesNotMatch(profile,/type=["']file["']/i);
+  assert.doesNotMatch(runtime,/nu-avatar-workshop-v1|nu-avatar-editor/);
+  assert.doesNotMatch(runtime,/FileReader/);
 });
 
-test('Studio tools are nested drawers and its visible UI contains no stray Persian text', () => {
+test('Studio drawers are structurally balanced and bilingual labels are allowed', () => {
   const html = fs.readFileSync(path.join(__dirname,'../pixel-art-studio.html'),'utf8');
-  assert.match(html,/tool-subdrawer/);
+  assert.match(html,/id="import-resolution"/);
   assert.equal((html.match(/<details\b/g)||[]).length,(html.match(/<\/details>/g)||[]).length);
-  assert.doesNotMatch(html,/[\u0600-\u06FF]/);
+  assert.match(html,/Import size/);
   assert.doesNotMatch(html,/nu-sonification\.js/);
 });
 
@@ -140,26 +111,15 @@ test('Gameplay events are connected to opt-in audio cues and captions', () => {
   assert.match(engine,/assistive/);
 });
 
-test('Settings locale catalog covers all nine supported languages and switches visible labels', () => {
+test('Product player UI excludes retired avatar editor and legacy settings controls', () => {
   const runtime = fs.readFileSync(path.join(__dirname,'../nu-player-ui.js'),'utf8');
-  for (const locale of ['en','zh','hi','es','pt','fr','ja','fa','ar']) assert.match(runtime,new RegExp('^\\s+'+locale+':', 'm'));
-  assert.match(runtime,/function applySettingsLocale\(lang,dialog\)/);
-  assert.match(runtime,/applySettingsLocale\(state.language,dialog\)/);
-  assert.match(runtime,/localeCopy\[state.language\]/);
+  assert.doesNotMatch(runtime,/nu-avatar-workshop-v1|nu-avatar-editor/);
+  assert.doesNotMatch(runtime,/applySettingsLocale|nu-high-contrast|nu-large-text/);
+  assert.doesNotMatch(runtime,/downloadHumanReport|exportReport/);
 });
 
-test('Settings exposes contrast, large text and caption preferences', () => {
-  const runtime = fs.readFileSync(path.join(__dirname,'../nu-player-ui.js'),'utf8');
-  assert.match(runtime,/nu-high-contrast/);
-  assert.match(runtime,/nu-large-text/);
-  assert.match(runtime,/nu-audio-caption/);
-  assert.match(runtime,/nu-wallet-history/);
-});
-
-test('Pixel Art Studio uses shared audio buses and saved accessibility preferences', () => {
+test('Pixel Art Studio does not auto-start a legacy sonification or shared audio graph', () => {
   const studio = fs.readFileSync(path.join(__dirname,'../nu-pixel-art-studio.js'),'utf8');
-  assert.match(studio,/NUAudioMixer\.activate/);
-  assert.match(studio,/NUAudioMixer\.connect\("assistive"/);
-  assert.match(studio,/prefs\.highContrast/);
-  assert.match(studio,/prefs\.reducedMotion/);
+  assert.doesNotMatch(studio,/NUSonification|NUAudioMixer/);
+  assert.doesNotMatch(studio,/AudioContext\s*\(/);
 });
