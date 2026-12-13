@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
   for (const [locale, title] of Object.entries(localeTitles)) {
     await page.locator('#nu-language').selectOption(locale);
     assert.equal((await page.locator('#nu-settings-title').textContent()).trim(), title, 'Settings title for '+locale);
-    assert.equal((await page.locator('.nu-home-language').textContent()).trim(), localeLabels[locale], 'home language label for '+locale);
+    assert.equal(await page.locator('.nu-home-language').evaluate(el => el.firstChild.textContent.trim()), localeLabels[locale], 'home language label for '+locale);
     const captionLabel = await page.locator('#nu-captions').locator('xpath=..').textContent();
     assert.ok(captionLabel.includes(captionLabels[locale]), 'caption preference for '+locale);
     assert.equal(await page.locator('html').getAttribute('dir'), ['fa','ar'].includes(locale) ? 'rtl' : 'ltr');
