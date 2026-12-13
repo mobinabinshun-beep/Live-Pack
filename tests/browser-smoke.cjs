@@ -29,12 +29,17 @@ const { chromium } = require('playwright');
   const localeTitles = { en:'Settings', zh:'设置', hi:'सेटिंग्स', es:'Ajustes', pt:'Configurações', fr:'Paramètres', ja:'設定', fa:'تنظیمات', ar:'الإعدادات' };
   const localeLabels = { en:'Language', zh:'语言', hi:'भाषा', es:'Idioma', pt:'Idioma', fr:'Langue', ja:'言語', fa:'زبان', ar:'اللغة' };
   const captionLabels = { en:'Captions and text equivalents', zh:'显示字幕和文本替代内容', hi:'कैप्शन और पाठ विकल्प', es:'Mostrar subtítulos', pt:'Exibir legendas', fr:'Afficher les sous-titres', ja:'字幕とテキストによる代替情報', fa:'زیرنویس و معادل متنی', ar:'التسميات التوضيحية والبدائل النصية' };
+  const volumeNames = { en:'Master', zh:'主音量', hi:'मुख्य', es:'Principal', pt:'Principal', fr:'Principal', ja:'マスター', fa:'اصلی', ar:'رئيسي' };
   for (const [locale, title] of Object.entries(localeTitles)) {
     await page.locator('#nu-language').selectOption(locale);
     assert.equal((await page.locator('#nu-settings-title').textContent()).trim(), title, 'Settings title for '+locale);
     assert.equal(await page.locator('.nu-home-language').evaluate(el => el.firstChild.textContent.trim()), localeLabels[locale], 'home language label for '+locale);
     const captionLabel = await page.locator('#nu-captions').locator('xpath=..').textContent();
     assert.ok(captionLabel.includes(captionLabels[locale]), 'caption preference for '+locale);
+    await page.locator('[data-tab="audio"]').click();
+    const audioLabel = await page.locator('#nu-audio-controls label').first().textContent();
+    assert.ok(audioLabel.includes(volumeNames[locale]), 'audio mixer label for '+locale);
+    await page.locator('[data-tab="options"]').click();
     assert.equal(await page.locator('html').getAttribute('dir'), ['fa','ar'].includes(locale) ? 'rtl' : 'ltr');
   }
   await page.locator('#nu-language').selectOption('en');
