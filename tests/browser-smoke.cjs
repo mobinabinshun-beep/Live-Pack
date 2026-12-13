@@ -4,15 +4,20 @@ const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  page.setDefaultTimeout(10000);
+  page.setDefaultNavigationTimeout(15000);
+  const mark = message => process.stdout.write('[browser-smoke] '+message+'\\n');
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
+  mark('open main page');
   await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#menu-open');
   await page.click('#menu-open');
   await page.waitForSelector('#menu-settings');
   await page.click('#menu-settings');
   await page.waitForSelector('#nu-settings-dialog[open]');
+  mark('settings and accessibility');
   await page.locator('[data-tab="accessibility"]').click();
   await page.locator('#nu-high-contrast').check();
   await page.locator('#nu-large-text').check();
@@ -24,6 +29,7 @@ const { chromium } = require('playwright');
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
   await page.locator('button[value="close"]').last().click();
   await page.click('#menu-close');
+  mark('avatar editor');
   await page.click('#menu-open');
   await page.click('#menu-profile');
   await page.waitForSelector('#nu-avatar-editor');
@@ -36,6 +42,7 @@ const { chromium } = require('playwright');
   assert.equal(avatar.species, 'centaur');
   assert.ok(avatar.accessory && avatar.accessory.paths.length > 0);
 
+  mark('wallet isolation');
   await page.click('#menu-open');
   await page.click('#menu-settings');
   await page.waitForSelector('#nu-settings-dialog[open]');
@@ -48,6 +55,7 @@ const { chromium } = require('playwright');
   assert.equal(walletAfter, walletBefore, 'scratch calculator must not mutate Wallet save');
   await page.locator('button[value="close"]').last().click();
 
+  mark('pixel studio report and sonification');
   await page.goto('http://127.0.0.1:4173/pixel-art-studio.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#pixel-canvas');
   assert.ok(await page.locator('.tool-subdrawer').count() >= 4);
