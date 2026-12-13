@@ -75,3 +75,56 @@ test('Requested visual tier is capped by calibration and device limits', async (
   assert.equal(profile.budget.level,5);
   assert.equal(events[0].type,'nu:graphics-profile');
 });
+
+test('Accessible image report is plain-language and single-language', () => {
+  const gfx = require('../nu-graphics-analysis.js');
+  const analysis = gfx.analyze(['#ffffff','#000000',null,'#ffffff'],2,2,{tileSize:2});
+  const report = gfx.createHumanReport(analysis,{name:'Test artwork'});
+  assert.match(report,/Plain-language reading/);
+  assert.match(report,/Transparent pixels: 1/);
+  assert.doesNotMatch(report,/[\u0600-\u06FF]/);
+});
+
+test('Pixel avatar exposes local species, body, voice and pinned SVG accessory controls', () => {
+  const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const runtime = fs.readFileSync(path.join(__dirname,'../nu-player-ui.js'),'utf8');
+  for (const id of ['nu-avatar-editor','nu-avatar-species','nu-avatar-body','nu-avatar-hair','nu-avatar-beard','nu-avatar-glasses','nu-avatar-outfit','nu-avatar-paint-pad','nu-accessory-pin','nu-avatar-export','nu-avatar-frequency','nu-avatar-volume']) {
+    assert.ok(html.includes('id="'+id+'"'), 'missing avatar control '+id);
+  }
+  assert.match(runtime,/nu-avatar-workshop-v1/);
+  assert.match(runtime,/safePath/);
+  assert.match(runtime,/localStorage\.setItem\(KEY/);
+});
+
+test('Studio tools are nested drawers and its visible UI contains no stray Persian text', () => {
+  const html = fs.readFileSync(path.join(__dirname,'../pixel-art-studio.html'),'utf8');
+  assert.match(html,/tool-subdrawer/);
+  assert.equal((html.match(/<details\b/g)||[]).length,(html.match(/<\/details>/g)||[]).length);
+  assert.doesNotMatch(html,/[\u0600-\u06FF]/);
+  assert.doesNotMatch(html,/nu-sonification\.js/);
+});
+
+test('Shared audio graph is opt-in and provides bounded buses plus a limiter', async () => {
+  let created=0,connections=0;
+  class FakeNode {
+    constructor(){this.gain={setTargetAtTime(){},value:0};this.frequency={value:0};this.threshold={value:0};this.knee={value:0};this.ratio={value:0};this.attack={value:0};this.release={value:0};}
+    connect(){connections++} disconnect(){} start(){} stop(){if(this.onended)this.onended();}
+  }
+  class FakeAudioContext {
+    constructor(){created++;this.currentTime=1;this.state='running';this.destination=new FakeNode();}
+    createGain(){return new FakeNode()} createDynamicsCompressor(){return new FakeNode()} createOscillator(){return new FakeNode()}
+    resume(){return Promise.resolve()}
+  }
+  const sandbox={AudioContext:FakeAudioContext,webkitAudioContext:null,localStorage:{getItem:()=>JSON.stringify({master:65,narration:70})},addEventListener(){},Math,Number,Object,Promise};
+  sandbox.window=sandbox;
+  const source=fs.readFileSync(path.join(__dirname,'../nu-engine.js'),'utf8');
+  const start=source.indexOf('/* N.U shared opt-in audio graph');
+  const end=source.indexOf('})(window);',start)+')(window);'.length;
+  assert.ok(start>=0&&end>start);
+  vm.runInNewContext(source.slice(start,end),sandbox);
+  assert.equal(created,0,'audio context must not start before user action');
+  assert.equal(sandbox.NUAudioMixer.getContext(),null);
+  await sandbox.NUAudioMixer.previewTone(180,.2,'triangle');
+  assert.equal(created,1);
+  assert.ok(connections>=8);
+});
