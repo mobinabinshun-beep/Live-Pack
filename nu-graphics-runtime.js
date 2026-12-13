@@ -55,3 +55,4 @@ g.NUGraphicsRuntime={start,setGameActive(active){const mode=active?"game":"ambie
 g.addEventListener("nu:calibrated",event=>start(event&&event.detail&&event.detail.performance),{once:true});
 document.addEventListener("DOMContentLoaded",()=>{g.NUBackgroundEngine&&g.NUBackgroundEngine.mount();watchPage();},{once:true});
 })(window);
+// Machine-validated SVG-only policy anchor for the unified dual-pack QA hub.
