@@ -128,3 +128,30 @@ test('Shared audio graph is opt-in and provides bounded buses plus a limiter', a
   assert.equal(created,1);
   assert.ok(connections>=8);
 });
+
+test('Gameplay events are connected to opt-in audio cues and captions', () => {
+  const games = fs.readFileSync(path.join(__dirname,'../nu-games.js'),'utf8');
+  const engine = fs.readFileSync(path.join(__dirname,'../nu-engine.js'),'utf8');
+  assert.match(games,/playCue\("pop"\)/);
+  assert.match(games,/playCue\("collect"\)/);
+  assert.match(games,/playCue\("fire"\)/);
+  assert.match(engine,/nu:audio-caption/);
+  assert.match(engine,/createDynamicsCompressor/);
+  assert.match(engine,/assistive/);
+});
+
+test('Settings exposes contrast, large text and caption preferences', () => {
+  const runtime = fs.readFileSync(path.join(__dirname,'../nu-player-ui.js'),'utf8');
+  assert.match(runtime,/nu-high-contrast/);
+  assert.match(runtime,/nu-large-text/);
+  assert.match(runtime,/nu-audio-caption/);
+  assert.match(runtime,/nu-wallet-history/);
+});
+
+test('Pixel Art Studio uses shared audio buses and saved accessibility preferences', () => {
+  const studio = fs.readFileSync(path.join(__dirname,'../nu-pixel-art-studio.js'),'utf8');
+  assert.match(studio,/NUAudioMixer\.activate/);
+  assert.match(studio,/NUAudioMixer\.connect\("assistive"/);
+  assert.match(studio,/prefs\.highContrast/);
+  assert.match(studio,/prefs\.reducedMotion/);
+});
