@@ -478,9 +478,8 @@ function applySettingsLocale(lang){
  const values=localeCopy[lang]||localeCopy.en,map={};
  localeKeys.forEach((key,index)=>{if(key!=="Accessibility"||!map[key])map[key]=values[index];});
  const walker=document.createTreeWalker(dialog,4);let node;
- while((node=walker.nextNode())){const raw=node.nodeValue,trimmed=raw.trim();if(Object.prototype.hasOwnProperty.call(map,trimmed)){const start=raw.match(/^\\s*/)?.[0]||"",end=raw.match(/\\s*$/)?.[0]||"";node.nodeValue=start+map[trimmed]+end;}}
- const attrs={"aria-label":"Close settings","placeholder":"e.g. 12 * 4 + 3"};
- dialog.querySelectorAll("[aria-label],[placeholder]").forEach(node=>{for(const [attr,value] of Object.entries(attrs)){if(node.getAttribute(attr)===value){const ix=attr==="aria-label"?18:9;node.setAttribute(attr,values[ix]);}}});
+ while((node=walker.nextNode())){if(node.__nuLocaleSource===undefined)node.__nuLocaleSource=node.nodeValue;const raw=node.__nuLocaleSource,trimmed=raw.trim();if(Object.prototype.hasOwnProperty.call(map,trimmed)){const start=raw.match(/^\\s*/)?.[0]||"",end=raw.match(/\\s*$/)?.[0]||"";node.nodeValue=start+map[trimmed]+end;}}
+ dialog.querySelectorAll("[aria-label]").forEach(node=>{if(node.getAttribute("aria-label")==="Close settings")node.setAttribute("aria-label",values[18]);});
  const homeLabel=document.querySelector(".nu-home-language");if(homeLabel&&homeLabel.firstChild)homeLabel.firstChild.nodeValue=lang==="en"?"Language ":lang==="fa"?"زبان ":lang==="ar"?"اللغة ":"Language ";
 }
 
