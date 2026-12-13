@@ -539,7 +539,7 @@ window.NUSettings={read,save};
  const defaults={species:"human",body:"average",hair:"short",beard:"none",glasses:"none",outfit:"hoodie",skin:"#c98e69",hairColor:"#34283a",outfitColor:"#386f91",turn:0,voiceStyle:"Neutral",voiceRange:"Mid",voiceKind:"Androgynous",frequency:220,volume:35,accessory:null};
  const validColor=v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)?v:"#ffffff";
  const safePath=p=>p&&typeof p.d==="string"&&/^[ML0-9.,\s-]+$/.test(p.d)?{d:p.d.slice(0,6000),color:validColor(p.color),width:Math.max(1,Math.min(10,Number(p.width)||3))}:null;
- let state={...defaults},paths=[],current=null,currentElement=null;
+ let state={...defaults},paths=state.accessory&&Array.isArray(state.accessory.paths)?state.accessory.paths.map(safePath).filter(Boolean):[],current=null,currentElement=null;
  try{const saved=JSON.parse(localStorage.getItem(KEY)||"{}");state={...state,...saved};if(state.accessory&&Array.isArray(state.accessory.paths))state.accessory.paths=state.accessory.paths.map(safePath).filter(Boolean);}catch(_){}
  const fields={species:"nu-avatar-species",body:"nu-avatar-body",hair:"nu-avatar-hair",beard:"nu-avatar-beard",glasses:"nu-avatar-glasses",outfit:"nu-avatar-outfit",skin:"nu-avatar-skin",hairColor:"nu-avatar-hair-color",outfitColor:"nu-avatar-outfit-color",voiceStyle:"nu-avatar-voice-style",voiceRange:"nu-avatar-voice-range",voiceKind:"nu-avatar-voice-kind",frequency:"nu-avatar-frequency",volume:"nu-avatar-volume"};
  Object.entries(fields).forEach(([key,id])=>{const el=$(id);if(el){el.value=state[key]??defaults[key];el.addEventListener("input",()=>{state[key]=el.type==="range"?Number(el.value):el.value;save();render();});el.addEventListener("change",()=>{state[key]=el.type==="range"?Number(el.value):el.value;save();render();});}});
@@ -598,5 +598,5 @@ window.NUSettings={read,save};
  $("nu-accessory-rotation").addEventListener("input",render);
  $("nu-avatar-voice-test").addEventListener("click",()=>{if(window.NUAudioMixer&&typeof window.NUAudioMixer.previewTone==="function")window.NUAudioMixer.previewTone(Number(state.frequency)||220,(Number(state.volume)||0)/100,"triangle");else status("Audio preview is unavailable.");});
  $("nu-avatar-export").addEventListener("click",()=>{const source='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 160" shape-rendering="crispEdges">'+$("nu-avatar-preview").innerHTML+'</svg>';const blob=new Blob([source],{type:"image/svg+xml"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="nu-pixel-avatar.svg";a.click();URL.revokeObjectURL(url);status("Avatar SVG exported locally.");});
- render();status("Avatar editor ready. Changes are saved locally.");
+ $("nu-avatar-turn").value=state.turn;$("nu-accessory-anchor").value=state.accessory?.anchor||"torso";$("nu-accessory-depth").value=state.accessory?.depth||"front";$("nu-accessory-rotation").value=state.accessory?.rotation||0;render();status("Avatar editor ready. Changes are saved locally.");
 })();
