@@ -95,6 +95,12 @@
 
 /* Horizontal, nested tool drawers: top-level modules contain collapsible sub-panels. */
 .tool-subdrawer{border:1px solid var(--line);border-radius:9px;margin:8px 0;padding:8px;background:#08152288}.tool-subdrawer>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;cursor:pointer;list-style:none;color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.1em}.tool-subdrawer>summary::-webkit-details-marker{display:none}.tool-subdrawer>summary::after{content:"＋";color:var(--gold);font-size:15px}.tool-subdrawer[open]>summary::after{content:"−"}.tool-subdrawer[open]>.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:7px;padding-top:8px}.tool-subdrawer[open]>.field,.tool-subdrawer[open]>.row{margin-top:9px}.tool-subdrawer:focus-within{border-color:var(--cyan)}
+
+body.nu-high-contrast{background:#000!important;color:#fff!important;--line:rgba(255,255,255,.9);--muted:#fff}
+body.nu-high-contrast .panel,body.nu-high-contrast .stage,body.nu-high-contrast .tool,body.nu-high-contrast .btn{border-color:#fff!important;background:#000!important;color:#fff!important}
+body.nu-high-contrast :focus-visible{outline:3px solid #fff!important;outline-offset:3px}
+body.nu-large-text{font-size:112.5%}
+body.nu-reduced-motion *,body.nu-reduced-motion *::before,body.nu-reduced-motion *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 </style>
 <link rel="stylesheet" href="./nu-hex-gateway.css?v=20261118-directional-r2">
 </head>
