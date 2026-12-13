@@ -46,6 +46,7 @@ const { chromium } = require('playwright');
   assert.ok(avatar.accessory && avatar.accessory.paths.length > 0);
 
   mark('wallet isolation');
+  await page.locator('#demo-profile-close').click();
   await page.click('#menu-open');
   await page.click('#menu-settings');
   await page.waitForSelector('#nu-settings-dialog[open]');
