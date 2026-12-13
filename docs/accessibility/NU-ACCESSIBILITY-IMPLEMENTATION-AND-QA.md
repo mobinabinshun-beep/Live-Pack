@@ -2,8 +2,8 @@
 
 ## Current implemented foundations
 
-- Main-world settings include a persistent locale selector for English (default), Chinese, Hindi, Spanish, Portuguese, French, Japanese, Persian and Arabic.
-- Persian and Arabic set document direction to RTL. The language picker always displays a language name; a flag is only an additional cue.
+- Main-world settings include a persistent locale selector for English (default), Chinese, Hindi, Spanish, Portuguese, French, Japanese, Persian and Arabic. Settings navigation, key controls, accessibility preferences, wallet-tool labels and the home language label have localized copy in all nine locales.
+- Persian and Arabic set document direction to RTL. The language picker always displays a language name; a flag is only an additional cue. Playwright smoke coverage switches through all nine locales, checks translated Settings and accessibility labels, verifies reversible language switching and checks LTR/RTL direction.
 - Reduced-motion, high-contrast and large-text preferences are stored locally and applied in the main world and Pixel Art Studio.
 - Pixel Art Studio exposes an opt-in artwork-to-tone action. It is user-triggered, bounded to 96 sampled notes, routed through the assistive bus and stopped on request; artwork is not uploaded.
 - The shared audio graph has master gain, a compressor limiter and named ambience, music, UI, gameplay, narration and assistive buses. Bubble Hunt, Mana Collector and Chaos Attack have low-volume, opt-in sound cues with text captions.
@@ -58,4 +58,4 @@ For every human session, record: date, build SHA, browser/device, assistive tech
 
 ## Not yet certified
 
-The current code, Node tests and Playwright browser smoke do not establish WCAG conformance or usability for blind/low-vision users. Human sessions with blind, low-vision and color-vision participants, plus independent keyboard/screen-reader review, remain release gates. Full localization is also incomplete: the locale preference and RTL direction exist, but every page and game string has not yet been translated.
+The current code, Node tests and Playwright browser smoke do not establish WCAG conformance or usability for blind/low-vision users. Human sessions with blind, low-vision and color-vision participants, plus independent keyboard/screen-reader review, remain release gates. Full localization is still incomplete: the Settings surfaces listed above are translated, but home-page publications, game HUDs and messages, player profile, launcher and all Pixel Art Studio strings have not yet been fully translated.
