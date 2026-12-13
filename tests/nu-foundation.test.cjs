@@ -52,3 +52,21 @@ test('The main world loads only the canonical SVG background layer', () => {
   assert.match(styles,/\.world>#pixel-world.*display:none!important/s);
   assert.match(styles,/\.world>\.nu-world-background>img\{object-fit:cover!important/);
 });
+
+test('Requested visual tier is capped by calibration and device limits', async () => {
+  const events=[];
+  const sandbox={
+    navigator:{userAgent:'test',deviceMemory:4,hardwareConcurrency:8,connection:{saveData:false}},
+    localStorage:{getItem:()=>JSON.stringify({quality:'ultra'})},
+    CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail;}},
+    dispatchEvent:event=>events.push(event),
+    addEventListener(){},
+    Math, Number, Object, String, Date
+  };
+  sandbox.window=sandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../nu-graphics-core.js'),'utf8'),sandbox);
+  const profile=await sandbox.NUGraphicsCore.start({level:10});
+  assert.equal(profile.level,5);
+  assert.equal(profile.budget.level,5);
+  assert.equal(events[0].type,'nu:graphics-profile');
+});
