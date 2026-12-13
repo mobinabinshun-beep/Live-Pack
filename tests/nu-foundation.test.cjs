@@ -1,0 +1,41 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+
+test('Wallet history is a read-only projection', () => {
+  const wallet = require('../nu-wallet.js');
+  const raw = { xp: 40, level: 2, mana: 3, hp: 8, transactions: [
+    { id: 'a', at: '2026-01-01T00:00:00Z', title: 'Reward', deltas: { xp: 5 } }
+  ] };
+  const before = JSON.stringify(raw);
+  const rows = wallet.assetHistory(raw, 'xp');
+  assert.equal(rows.at(-1).balance, 40);
+  assert.equal(JSON.stringify(raw), before);
+});
+
+test('Sonification maps valid colors and rejects malformed artwork', async () => {
+  class FakeNode {
+    constructor(){ this.frequency={setValueAtTime(){}}; this.gain={setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){}}; this.pan={value:0}; }
+    connect(){} start(){} stop(){}
+  }
+  class FakeAudioContext {
+    constructor(){ this.currentTime=0; this.state='running'; this.destination={}; }
+    createOscillator(){ return new FakeNode(); }
+    createGain(){ return new FakeNode(); }
+    createStereoPanner(){ return new FakeNode(); }
+    resume(){ return Promise.resolve(); }
+  }
+  const sandbox={AudioContext:FakeAudioContext, window:null, Math, Number, Array, TypeError};
+  sandbox.window=sandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../nu-sonification.js'),'utf8'),sandbox);
+  const api=sandbox.NUSonification;
+  assert.ok(api.colorToTone('#ffffff') > api.colorToTone('#000000'));
+  assert.throws(()=>api.playPixels(['bad'],1,1),/Invalid pixel artwork/);
+  const pixels=Array.from({length:400},(_,i)=>i%3?'#336699':null);
+  const result=await api.playPixels(pixels,20,20,{volume:.2});
+  assert.ok(result.events>0 && result.events<=96);
+  assert.ok(result.duration>0);
+  api.stop();
+});
