@@ -76,6 +76,13 @@ global.NU={defaults,load:safeLoad,save:safeSave,clamp,samplePerformance,sampleNe
  function connect(name,node){const c=ensure(),bus=buses[names.includes(name)?name:"ui"];node.connect(bus);return bus;}
  function previewTone(frequency=220,volume=.25,wave="sine"){return activate().then(c=>{const o=c.createOscillator(),gain=c.createGain();o.type=["sine","triangle","square","sawtooth"].includes(wave)?wave:"sine";o.frequency.value=Math.max(80,Math.min(520,Number(frequency)||220));gain.gain.value=.07*clamp(volume);o.connect(gain);connect("assistive",gain);active.add(o);o.onended=()=>{active.delete(o);try{o.disconnect();gain.disconnect()}catch(_){}};o.start();o.stop(c.currentTime+.3);});}
  function testTone(level=.5){return previewTone(440,level,"sine");}
+
+ function playCue(kind){
+  const cues={click:[620,.055,"square"],pop:[540,.09,"sine"],collect:[760,.14,"triangle"],fire:[155,.19,"sawtooth"],miss:[210,.08,"sine"],warning:[270,.16,"square"],complete:[880,.22,"triangle"]};
+  const cue=cues[kind]||cues.click;
+  return activate().then(c=>{const o=c.createOscillator(),gain=c.createGain();o.type=cue[2];o.frequency.value=cue[0];gain.gain.setValueAtTime(0,c.currentTime);gain.gain.linearRampToValueAtTime(.055,c.currentTime+.012);gain.gain.setTargetAtTime(0,c.currentTime+cue[1]*.55,.04);o.connect(gain);connect(kind==="click"?"ui":"gameplay",gain);track(o);o.onended=()=>{active.delete(o);try{o.disconnect();gain.disconnect()}catch(_){}};o.start();o.stop(c.currentTime+cue[1]);});
+ }
+
  function track(source){if(source&&typeof source.stop==="function")active.add(source);return source;}
  function stopAll(){active.forEach(source=>{try{source.stop()}catch(_){}});active.clear();}
  g.NUAudioMixer={activate,connect,testTone,apply:()=>apply(prefs()),stopAll,getContext:()=>ctx};
