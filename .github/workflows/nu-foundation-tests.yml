@@ -1,0 +1,28 @@
+name: N.U foundation tests
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax-check changed runtime files
+        run: |
+          node --check nu-settings.js
+          node --check nu-sonification.js
+          node --check nu-pixel-art-studio.js
+          node --check nu-background-engine.js
+          node --check nu-graphics-runtime.js
+          node --check nu-graphics-core.js
+          node --check nu-wallet.js
+      - name: Run foundation tests
+        run: node --test tests/nu-foundation.test.cjs
