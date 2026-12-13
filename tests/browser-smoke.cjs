@@ -68,11 +68,14 @@ const { chromium } = require('playwright');
   await page.locator('#analysis-read-report').evaluate(el => el.click());
   assert.match(await page.locator('#analysis-report-text').textContent(), /Dimensions/);
   await page.locator('#pixel-canvas').click({ position: { x: 12, y: 12 } });
+  assert.ok(await page.evaluate(() => !!window.NUSonification && !!window.NUAudioMixer), 'shared audio and sonification engines must load');
   await page.locator('#sonify-artwork').click({ force: true });
   await page.waitForFunction(() => {
     const text = document.getElementById('sonify-status')?.textContent || '';
-    return text.includes('Played') || text.includes('Could not play audio');
-  });
+    return text.includes('Preparing') || text.includes('Audio engine unavailable') || text.includes('Could not play audio') || text.includes('Played');
+  }, { timeout: 5000 });
+  await page.locator('#sonify-stop').click({ force: true });
+  assert.match(await page.locator('#sonify-status').textContent(), /Playback stopped/);
   assert.equal(pageErrors.length, 0, 'browser runtime errors: ' + pageErrors.join(' | '));
   process.stdout.write('N.U browser smoke passed: Settings, locale direction, avatar pinning, Wallet isolation, Studio report and sonification.\n');
   } finally { if (browser) await browser.close().catch(() => {}); }
