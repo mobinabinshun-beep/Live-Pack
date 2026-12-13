@@ -438,18 +438,18 @@ function interact(e){if(!state.active||state.paused||state.turn>=10)return;
   if(d<hitRadius&&d<best){best=d;target=o;}
  });
  const source=interactionSource(e);
- if(!target){recordGameObjectEvent(null,"hit-test","miss",source,{x,y});return;}
+ if(!target){recordGameObjectEvent(null,"hit-test","miss",source,{x,y});window.NUAudioMixer?.playCue("miss");return;}
  lastGameObjectHoverId=target.id;
  recordGameObjectEvent(target,"hit-test","hit",source,{x,y});
  recordGameObjectEvent(target,"activate","attempted",source,{x,y});
  if(!e.keyboard)state.keyboardMode=false;
- if(state.game==="mana"&&state.save.mana>=state.save.manaCapsules*10){
+ if(state.game==="mana"&&state.save.mana>=state.save.manaCapsules*10){window.NUAudioMixer?.playCue("warning");
   $("game-info").textContent="Mana storage is full. Upgrade or spend a capsule first.";
   announceTransaction("MANA STORAGE FULL · UPGRADE OR SPEND A CAPSULE","warning");
   recordGameObjectEvent(target,"collect","blocked",source,{reason:"MANA_STORAGE_FULL",mana:state.save.mana});
   return;
  }
- if(state.game==="chaos"&&state.save.mana<10){
+ if(state.game==="chaos"&&state.save.mana<10){window.NUAudioMixer?.playCue("warning");
   $("game-info").textContent="N-BI cannot fire: one complete Mana Capsule (10 Mana) is required.";
   announceTransaction("N-BI UNAVAILABLE · NEED 10 MANA","warning");
   recordGameObjectEvent(target,"fire","blocked",source,{reason:"INSUFFICIENT_MANA",mana:state.save.mana});
@@ -461,7 +461,7 @@ function interact(e){if(!state.active||state.paused||state.turn>=10)return;
   const awarded=awardXP(1,"Bubble Hunt reward");
   recordGameObjectEvent(target,"pop",awarded?"rewarded":"reward-persist-failed",source,{asset:"xp",delta:awarded?1:0});
   recordGameObjectEvent(target,"despawn","popped",source,{x:target.x,y:target.y});
-  if(awarded){showCapsuleGain("+1","xp");announceTransaction("BUBBLE HUNT · XP COLLECTED","success");}
+  if(awarded){window.NUAudioMixer?.playCue("pop");showCapsuleGain("+1","xp");announceTransaction("BUBBLE HUNT · XP COLLECTED","success");}
   $("game-info").textContent="";
  }else if(state.game==="mana"){
   target.alive=false;
@@ -469,7 +469,7 @@ function interact(e){if(!state.active||state.paused||state.turn>=10)return;
   const collected=recordGameDelta("mana",1,"GAME_REWARD",true,1);
   recordGameObjectEvent(target,"collect",collected?"collected":"persist-failed",source,{asset:"mana",delta:collected?1:0});
   recordGameObjectEvent(target,"despawn","collected",source,{x:target.x,y:target.y});
-  if(collected){showCapsuleGain("+1","mana");announceTransaction("MANA COLLECTED","success");}
+  if(collected){window.NUAudioMixer?.playCue("collect");showCapsuleGain("+1","mana");announceTransaction("MANA COLLECTED","success");}
   $("game-info").textContent="";
  }else{
   const shot=NUWallet.fireNbiShot(state.save,target.id);
@@ -484,7 +484,7 @@ function interact(e){if(!state.active||state.paused||state.turn>=10)return;
    recordGameObjectEvent(target,"fire","persist-failed",source,{reason:"SAVE_FAILED"});
    $("game-info").textContent="N-BI shot could not be saved. Try again.";return;
   }
-  animateManaContainerDrain();state.shots++;target.alive=false;$("game-info").textContent="";
+  window.NUAudioMixer?.playCue("fire");animateManaContainerDrain();state.shots++;target.alive=false;$("game-info").textContent="";
   recordGameObjectEvent(target,"fire","fired",source,{asset:"mana",delta:-10,shotId:shot.shotId||null});
   recordGameObjectEvent(target,"despawn","destroyed-by-nbi",source,{x:target.x,y:target.y});
   announceTransaction("N-BI FIRED","success");
@@ -494,7 +494,7 @@ function interact(e){if(!state.active||state.paused||state.turn>=10)return;
  if(state.turn>=10){
   state.active=false;state.paused=false;cancelAnimationFrame(state.raf);
   if(state.save.hp<10){const healed=recordGameDelta("hp",1,"WAVE_HP_COMPLETION",false,1);if(healed&&window.NUHealth)window.NUHealth.recordHealing({gameId:state.game,amount:1,hpAfter:state.save.hp,source:"Wave completion reward"});}
-  settleActiveWave("completed_10_successful_interactions");$("game-info").textContent="Round complete.";renderWallet();
+  settleActiveWave("completed_10_successful_interactions");window.NUAudioMixer?.playCue("complete");$("game-info").textContent="Round complete.";renderWallet();
  }
 }
 function syncWorldTime(){const hour=new Date().getHours();const phase=hour>=6&&hour<10?"dawn":hour>=10&&hour<17?"day":hour>=17&&hour<20?"dusk":"night";document.documentElement.dataset.worldTime=phase;}
