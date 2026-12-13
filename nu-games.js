@@ -271,7 +271,7 @@ function chargeArcaneShieldInGame(){
  if(!persistWalletState(result.state))return;
  animateManaContainerDrain();
  $("game-info").textContent="ARCANE SHIELD ACTIVE · 10 DEFENSE";
- announceTransaction("ARCANE SHIELD CHARGED · −10 MANA","success");
+ announceTransaction("ARCANE SHIELD CHARGED","success");
  renderArcaneShield();
 }
 function resolveChaosMasses(targetIds,reason){
@@ -309,9 +309,9 @@ function resolveRemainingChaosMasses(reason){
 }
 function showFloat(){} // N.U policy: no floating XP/Mana/reward text on interactive objects.
 function announceTransaction(message,tone="success"){const el=$("transaction-toast");if(!el)return;el.textContent=message;el.className="transaction-toast "+tone+" visible";clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.classList.remove("visible"),2200);}function showFloatingChange(message,tone="gain"){const root=$("floating-notifications");if(!root)return;const item=document.createElement("div");item.className="floating-change "+tone;item.textContent=message;root.appendChild(item);setTimeout(()=>item.remove(),1800);}
-function showHpGain(amount){const track=$("hp-fill").parentElement;track.classList.remove("hp-restored");void track.offsetWidth;track.classList.add("hp-restored");const el=document.createElement("span");el.className="hp-gain";el.textContent="+"+amount+" HP";track.appendChild(el);setTimeout(()=>{el.remove();track.classList.remove("hp-restored");},1100);}
-function showHpPillInteraction(anchor,amount){if(!anchor)return;const el=document.createElement("span");el.className="hp-pill-interaction-burst";el.setAttribute("aria-hidden","true");el.style.left=(anchor.left+anchor.width/2)+"px";el.style.top=(anchor.top+anchor.height/2)+"px";const ring=document.createElement("span");ring.className="hp-pill-burst-ring";el.appendChild(ring);for(let i=0;i<8;i++){const particle=document.createElement("span");const angle=(Math.PI*2*i)/8-Math.PI/2;particle.className="hp-pill-burst-particle";particle.style.setProperty("--burst-x",(Math.cos(angle)*34)+"px");particle.style.setProperty("--burst-y",(Math.sin(angle)*34)+"px");el.appendChild(particle);}const label=document.createElement("span");label.className="hp-pill-burst-label";label.textContent="+"+amount+" HP";el.appendChild(label);document.body.appendChild(el);setTimeout(()=>el.remove(),1050);}
-function useHpPill(source){const event=source&&typeof source.preventDefault==="function"?source:null;const button=source&&source.nodeType===1?source:(event?source.currentTarget:null);if(event){event.preventDefault();event.stopPropagation();}const anchor=button&&button.id==="hp-pill-use"?button.getBoundingClientRect():null;const isStoreUse=!!(button&&button.matches("[data-use-hp-pill]"));const result=NUWallet.useHpPill(state.save);if(!result.ok){const message=result.reason==="HP_FULL"?"HP is already full · no capsule consumed.":result.reason==="NO_HP_CAPSULE"?(state.save.xp>=NUWallet.HP_PILL_COST?"0 HP Capsules · open Store to buy one.":"0 HP Capsules · earn 10 XP to unlock Store purchase."):"HP Capsule unavailable.";announceTransaction(message,"warning");return;}if(!persistWalletState(result.state))return;if(window.NUHealth){const gameId=state.active?state.game:"store";window.NUHealth.recordMedicationUse({gameId,waveId:state.save.activeWave&&state.save.activeWave.id,itemName:"Golden HP Capsule",itemType:"medicine",effect:"healing",effectAmount:result.restored});window.NUHealth.recordHealing({gameId,waveId:state.save.activeWave&&state.save.activeWave.id,amount:result.restored,hpAfter:result.state.hp,source:"Golden HP Capsule"});}if(isStoreUse)renderShop("−1 HP Capsule · +"+result.restored+" HP restored.");hideGameAssetProfile();showHpGain(result.restored);if(anchor)showHpPillInteraction(anchor,result.restored);showFloatingChange("+"+result.restored+" HP","hp");showFloatingChange("−1 Capsule","loss");announceTransaction("HP CAPSULE USED · +"+result.restored+" HP · −1 CAPSULE","success");}
+function showHpGain(){const track=$("hp-fill").parentElement;track.classList.remove("hp-restored");void track.offsetWidth;track.classList.add("hp-restored");setTimeout(()=>track.classList.remove("hp-restored"),1100);}
+function showHpPillInteraction(anchor){if(!anchor)return;const el=document.createElement("span");el.className="hp-pill-interaction-burst";el.setAttribute("aria-hidden","true");el.style.left=(anchor.left+anchor.width/2)+"px";el.style.top=(anchor.top+anchor.height/2)+"px";const ring=document.createElement("span");ring.className="hp-pill-burst-ring";el.appendChild(ring);for(let i=0;i<8;i++){const particle=document.createElement("span");const angle=(Math.PI*2*i)/8-Math.PI/2;particle.className="hp-pill-burst-particle";particle.style.setProperty("--burst-x",(Math.cos(angle)*34)+"px");particle.style.setProperty("--burst-y",(Math.sin(angle)*34)+"px");el.appendChild(particle);}document.body.appendChild(el);setTimeout(()=>el.remove(),1050);}
+function useHpPill(source){const event=source&&typeof source.preventDefault==="function"?source:null;const button=source&&source.nodeType===1?source:(event?source.currentTarget:null);if(event){event.preventDefault();event.stopPropagation();}const anchor=button&&button.id==="hp-pill-use"?button.getBoundingClientRect():null;const isStoreUse=!!(button&&button.matches("[data-use-hp-pill]"));const result=NUWallet.useHpPill(state.save);if(!result.ok){const message=result.reason==="HP_FULL"?"HP is already full · no capsule consumed.":result.reason==="NO_HP_CAPSULE"?(state.save.xp>=NUWallet.HP_PILL_COST?"0 HP Capsules · open Store to buy one.":"0 HP Capsules · earn 10 XP to unlock Store purchase."):"HP Capsule unavailable.";announceTransaction(message,"warning");return;}if(!persistWalletState(result.state))return;if(window.NUHealth){const gameId=state.active?state.game:"store";window.NUHealth.recordMedicationUse({gameId,waveId:state.save.activeWave&&state.save.activeWave.id,itemName:"Golden HP Capsule",itemType:"medicine",effect:"healing",effectAmount:result.restored});window.NUHealth.recordHealing({gameId,waveId:state.save.activeWave&&state.save.activeWave.id,amount:result.restored,hpAfter:result.state.hp,source:"Golden HP Capsule"});}if(isStoreUse)renderShop();hideGameAssetProfile();showHpGain();if(anchor)showHpPillInteraction(anchor);showFloatingChange("+"+result.restored+" HP","hp");showFloatingChange("−1 Capsule","loss");announceTransaction("HP CAPSULE USED","success");}
 function showCapsuleGain(text,type){const fill=type==="xp"?$("xp-fill"):$("mana-fill");const bar=fill.parentElement;const el=document.createElement("span");el.className="capsule-gain "+type;el.textContent=text;el.style.left=Math.max(1,Math.min(99,(parseFloat(fill.style.width)||0)+1.5))+"%";el.style.transform="translateX(-50%)";bar.appendChild(el);setTimeout(()=>el.remove(),1100);}
 function showHitProgress(x,y){const el=document.createElement("span");el.className="hit-progress";el.textContent=state.turn+"/10";el.style.left=x+"px";el.style.top=y+"px";$("game-stage").appendChild(el);setTimeout(()=>el.remove(),850);}
 function renderRoundProgress(){} // Round count is shown only on the interacted object.
@@ -396,7 +396,7 @@ function interact(e){if(!state.active||state.paused||state.turn>=10)return;
   const awarded=awardXP(1,"Bubble Hunt reward");
   recordGameObjectEvent(target,"pop",awarded?"rewarded":"reward-persist-failed",source,{asset:"xp",delta:awarded?1:0});
   recordGameObjectEvent(target,"despawn","popped",source,{x:target.x,y:target.y});
-  if(awarded){showCapsuleGain("+1","xp");announceTransaction("BUBBLE HUNT · +1 XP","success");}
+  if(awarded){showCapsuleGain("+1","xp");announceTransaction("BUBBLE HUNT · XP COLLECTED","success");}
   $("game-info").textContent="";
  }else if(state.game==="mana"){
   target.alive=false;
@@ -404,7 +404,7 @@ function interact(e){if(!state.active||state.paused||state.turn>=10)return;
   const collected=recordGameDelta("mana",1,"GAME_REWARD",true,1);
   recordGameObjectEvent(target,"collect",collected?"collected":"persist-failed",source,{asset:"mana",delta:collected?1:0});
   recordGameObjectEvent(target,"despawn","collected",source,{x:target.x,y:target.y});
-  if(collected){showCapsuleGain("+1","mana");announceTransaction("MANA COLLECTED · +1","success");}
+  if(collected){showCapsuleGain("+1","mana");announceTransaction("MANA COLLECTED","success");}
   $("game-info").textContent="";
  }else{
   const shot=NUWallet.fireNbiShot(state.save,target.id);
@@ -422,7 +422,7 @@ function interact(e){if(!state.active||state.paused||state.turn>=10)return;
   animateManaContainerDrain();state.shots++;target.alive=false;$("game-info").textContent="";
   recordGameObjectEvent(target,"fire","fired",source,{asset:"mana",delta:-10,shotId:shot.shotId||null});
   recordGameObjectEvent(target,"despawn","destroyed-by-nbi",source,{x:target.x,y:target.y});
-  announceTransaction("N-BI FIRED · −10 MANA","success");
+  announceTransaction("N-BI FIRED","success");
  }
  if(state.keyboardMode)state.keyboardTargetIndex=state.targets.findIndex(o=>o.alive);
  drawGame();
@@ -516,16 +516,17 @@ function renderShop(feedback=""){
   const result=NUWallet.buyHpPill(state.save);
   if(!result.ok){renderShop("Purchase unavailable: "+(result.reason==="INSUFFICIENT_XP"?"not enough XP.":"please try again."));announceTransaction("PURCHASE FAILED · NOT ENOUGH XP","warning");return;}
   if(!persistWalletState(result.state))return;
-  renderShop("−10 XP · +1 HP Capsule added to your wallet.");
+  renderShop();
   showFloatingChange("−10 XP","loss");showFloatingChange("+1 Capsule","gain");
-  announceTransaction("PURCHASE COMPLETE · −10 XP · +1 CAPSULE","success");
+  announceTransaction("PURCHASE COMPLETE","success");
  }));
  $("shop-items").querySelectorAll("[data-charge-arcane-shield]").forEach(b=>b.addEventListener("click",()=>{
   const result=NUWallet.chargeArcaneShield(state.save,"store");
   if(!result.ok){renderShop(result.reason==="INSUFFICIENT_MANA"?"A full 10-Mana container is required.":"Shield charging is unavailable while charge remains.");announceTransaction("ARCANE SHIELD CHARGE FAILED","warning");return;}
   if(!persistWalletState(result.state))return;
-  renderShop("Arcane Shield charged · −10 Mana · 10 defense ready for Chaos Attack.");
-  announceTransaction("ARCANE SHIELD CHARGED · −10 MANA","success");
+  showFloatingChange("−10 Mana","loss");showFloatingChange("+10 Defense","gain");
+  renderShop();
+  announceTransaction("ARCANE SHIELD CHARGED","success");
  }));
  $("shop-items").querySelectorAll("[data-upgrade-mana-capacity]").forEach(b=>b.addEventListener("click",()=>{
   const result=NUWallet.upgradeManaCapacity(state.save,{id:"mana-capacity-upgrade-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)});
@@ -534,9 +535,9 @@ function renderShop(feedback=""){
    renderShop(message);announceTransaction("MANA CAPACITY UPGRADE FAILED","warning");return;
   }
   if(!persistWalletState(result.state))return;
-  renderShop("Capacity upgraded · +1 permanent container · +10 Mana grant · −1 X Credit.");
+  renderShop();
   showFloatingChange("−1 X Credit","loss");showFloatingChange("+10 Mana","gain");
-  announceTransaction("CAPACITY UPGRADED · +10 MANA GRANT","success");
+  announceTransaction("CAPACITY UPGRADED","success");
  }));
  $("shop-items").querySelectorAll("[data-use-hp-pill]").forEach(b=>b.addEventListener("click",e=>{
   e.preventDefault();e.stopPropagation();
