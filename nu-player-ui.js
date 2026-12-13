@@ -462,6 +462,28 @@
 const KEY="nu-settings-v1";
 const defaults={language:"en",master:65,music:35,ambience:30,effects:55,narration:70,quality:"auto",captions:true,reducedMotion:false,highContrast:false,largeText:false};
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,Number(v)||0));
+const localeCopy={
+ en:["Settings","Options","Launcher","Identity","Audio","Visuals","Accessibility","Wallet tools","Language","Interface language","Open Launcher →","Open Player Profile","Audio mixer","Play test tone","Stop audio","Visual quality","Accessibility","Wallet desk · read only","Close","Language preference saved.","Saved on this device."],
+ zh:["设置","选项","启动器","身份","音频","视觉效果","无障碍","钱包工具","语言","界面语言","打开启动器 →","打开玩家档案","音频混音器","播放测试音","停止音频","视觉质量","无障碍","钱包面板 · 只读","关闭","语言偏好已保存。","已保存在此设备。"],
+ hi:["सेटिंग्स","विकल्प","लॉन्चर","पहचान","ऑडियो","दृश्य","सुलभता","वॉलेट टूल","भाषा","इंटरफ़ेस भाषा","लॉन्चर खोलें →","प्लेयर प्रोफ़ाइल खोलें","ऑडियो मिक्सर","टेस्ट टोन चलाएँ","ऑडियो रोकें","दृश्य गुणवत्ता","सुलभता","वॉलेट डेस्क · केवल पढ़ने के लिए","बंद करें","भाषा प्राथमिकता सहेजी गई।","इस डिवाइस पर सहेजा गया।"],
+ es:["Ajustes","Opciones","Lanzador","Identidad","Audio","Visuales","Accesibilidad","Herramientas de cartera","Idioma","Idioma de la interfaz","Abrir lanzador →","Abrir perfil del jugador","Mezclador de audio","Reproducir tono de prueba","Detener audio","Calidad visual","Accesibilidad","Cartera · solo lectura","Cerrar","Preferencia de idioma guardada.","Guardado en este dispositivo."],
+ pt:["Configurações","Opções","Inicializador","Identidade","Áudio","Visuais","Acessibilidade","Ferramentas da carteira","Idioma","Idioma da interface","Abrir inicializador →","Abrir perfil do jogador","Mixer de áudio","Reproduzir tom de teste","Parar áudio","Qualidade visual","Acessibilidade","Carteira · somente leitura","Fechar","Preferência de idioma salva.","Salvo neste dispositivo."],
+ fr:["Paramètres","Options","Lanceur","Identité","Audio","Visuels","Accessibilité","Outils du portefeuille","Langue","Langue de l’interface","Ouvrir le lanceur →","Ouvrir le profil du joueur","Mixeur audio","Lire le son de test","Arrêter l’audio","Qualité visuelle","Accessibilité","Portefeuille · lecture seule","Fermer","Préférence de langue enregistrée.","Enregistré sur cet appareil."],
+ ja:["設定","オプション","ランチャー","プロフィール","オーディオ","ビジュアル","アクセシビリティ","ウォレットツール","言語","表示言語","ランチャーを開く →","プレイヤープロフィールを開く","オーディオミキサー","テスト音を再生","音声を停止","画質","アクセシビリティ","ウォレット · 読み取り専用","閉じる","言語設定を保存しました。","このデバイスに保存しました。"],
+ fa:["تنظیمات","گزینه‌ها","راه‌انداز","هویت","صدا","نمایش","دسترس‌پذیری","ابزارهای کیف پول","زبان","زبان رابط","باز کردن راه‌انداز ←","باز کردن نمایهٔ بازیکن","میکسر صدا","پخش صدای آزمایشی","توقف صدا","کیفیت بصری","دسترس‌پذیری","کیف پول · فقط خواندنی","بستن","تنظیم زبان ذخیره شد.","در این دستگاه ذخیره شد."],
+ ar:["الإعدادات","الخيارات","المشغّل","الهوية","الصوت","العرض","إمكانية الوصول","أدوات المحفظة","اللغة","لغة الواجهة","فتح المشغّل ←","فتح ملف اللاعب","مزج الصوت","تشغيل نغمة اختبار","إيقاف الصوت","الجودة المرئية","إمكانية الوصول","المحفظة · للقراءة فقط","إغلاق","تم حفظ تفضيل اللغة.","تم الحفظ على هذا الجهاز."]
+};
+const localeKeys=["Settings","Options","Launcher","Identity","Audio","Visuals","Accessibility","Wallet tools","Language","Interface language","Open Launcher →","Open Player Profile","Audio mixer","Play test tone","Stop audio","Visual quality","Accessibility","Wallet desk · read only","Close","Language preference saved.","Saved on this device."];
+function applySettingsLocale(lang){
+ const values=localeCopy[lang]||localeCopy.en,map={};
+ localeKeys.forEach((key,index)=>{if(key!=="Accessibility"||!map[key])map[key]=values[index];});
+ const walker=document.createTreeWalker(dialog,4);let node;
+ while((node=walker.nextNode())){const raw=node.nodeValue,trimmed=raw.trim();if(Object.prototype.hasOwnProperty.call(map,trimmed)){const start=raw.match(/^\\s*/)?.[0]||"",end=raw.match(/\\s*$/)?.[0]||"";node.nodeValue=start+map[trimmed]+end;}}
+ const attrs={"aria-label":"Close settings","placeholder":"e.g. 12 * 4 + 3"};
+ dialog.querySelectorAll("[aria-label],[placeholder]").forEach(node=>{for(const [attr,value] of Object.entries(attrs)){if(node.getAttribute(attr)===value){const ix=attr==="aria-label"?18:9;node.setAttribute(attr,values[ix]);}}});
+ const homeLabel=document.querySelector(".nu-home-language");if(homeLabel&&homeLabel.firstChild)homeLabel.firstChild.nodeValue=lang==="en"?"Language ":lang==="fa"?"زبان ":lang==="ar"?"اللغة ":"Language ";
+}
+
 function read(){try{return Object.assign({},defaults,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(_){return {...defaults}}}
 function save(p){try{localStorage.setItem(KEY,JSON.stringify(p));window.dispatchEvent(new CustomEvent("nu:settings-change",{detail:p}));return true}catch(_){return false}}
 function el(tag,attrs,text){const n=document.createElement(tag);Object.entries(attrs||{}).forEach(([k,v])=>k==="class"?n.className=v:n.setAttribute(k,v));if(text!==undefined)n.textContent=text;return n}
@@ -488,20 +510,21 @@ function init(){
  document.body.append(dialog);
 
  const state=read();document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";document.body.classList.toggle("nu-reduced-motion",!!state.reducedMotion);document.body.classList.toggle("nu-high-contrast",!!state.highContrast);document.body.classList.toggle("nu-large-text",!!state.largeText);
+ applySettingsLocale(state.language);
  const header=document.querySelector(".topbar");
  if(header&&!document.getElementById("nu-home-language")){
   const wrap=el("label",{class:"nu-home-language"},"Language ");
   const picker=el("select",{id:"nu-home-language","aria-label":"Interface language"});
   [["en","🇬🇧 English"],["zh","🇨🇳 中文"],["hi","🇮🇳 हिन्दी"],["es","🇪🇸 Español"],["pt","🇵🇹 Português"],["fr","🇫🇷 Français"],["ja","🇯🇵 日本語"],["fa","🇮🇷 فارسی"],["ar","🇸🇦 العربية"]].forEach(([v,n])=>{const o=el("option",{value:v},n);picker.append(o);});
   picker.value=state.language;wrap.append(picker);header.insertBefore(wrap,header.querySelector("#menu-open"));
-  picker.addEventListener("change",()=>{state.language=picker.value;document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";const inDialog=document.getElementById("nu-language");if(inDialog)inDialog.value=state.language;save(state);});
+  picker.addEventListener("change",()=>{state.language=picker.value;document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";const inDialog=document.getElementById("nu-language");if(inDialog)inDialog.value=state.language;save(state);applySettingsLocale(state.language);});
  }
 
  const tabs=[...dialog.querySelectorAll("[data-tab]")],panels=[...dialog.querySelectorAll("[data-panel]")];
  function activate(name){tabs.forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===name)));panels.forEach(p=>p.hidden=p.dataset.panel!==name);if(name==="wallet")renderWallet();}
  tabs.forEach(b=>b.addEventListener("click",()=>activate(b.dataset.tab)));
  dialog.querySelector("#nu-language").value=state.language;
- dialog.querySelector("#nu-language").addEventListener("change",e=>{state.language=e.target.value;document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";const homePicker=document.getElementById("nu-home-language");if(homePicker)homePicker.value=state.language;save(state);dialog.querySelector("#nu-settings-status").textContent="Language preference saved.";});
+ dialog.querySelector("#nu-language").addEventListener("change",e=>{state.language=e.target.value;document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";const homePicker=document.getElementById("nu-home-language");if(homePicker)homePicker.value=state.language;save(state);applySettingsLocale(state.language);dialog.querySelector("#nu-settings-status").textContent=localeCopy[state.language]?.[19]||"Language preference saved.";});
  const audioRoot=dialog.querySelector("#nu-audio-controls");
  for(const [key,label] of [["master","Master"],["music","Music"],["ambience","Ambience"],["effects","Game / UI effects"],["narration","Narration / assistive"]]){
   const wrap=el("label",{class:"nu-setting-field"},label+" · "+state[key]+"%"),range=el("input",{type:"range",min:"0",max:"100",value:String(state[key]),"aria-label":label+" volume"});range.addEventListener("input",()=>{state[key]=clamp(range.value,0,100);wrap.firstChild.textContent=label+" · "+state[key]+"%";save(state);});wrap.append(range);audioRoot.append(wrap);
