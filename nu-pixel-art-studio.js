@@ -4,7 +4,7 @@
 "use strict";
 let context=null,active=[];
 function stop(){active.forEach(o=>{try{o.stop()}catch(_){}});active=[];}
-function audio(){const C=g.AudioContext||g.webkitAudioContext;if(!C)throw new Error("Web Audio is unavailable.");if(!context)context=new C();if(context.state==="suspended")return context.resume().then(()=>context);return Promise.resolve(context);}
+function audio(){if(g.NUAudioMixer)return g.NUAudioMixer.activate().then(c=>(context=c,c));const C=g.AudioContext||g.webkitAudioContext;if(!C)throw new Error("Web Audio is unavailable.");if(!context)context=new C();if(context.state==="suspended")return context.resume().then(()=>context);return Promise.resolve(context);}
 function tone(freq,duration,volume,wave="sine",when){const o=context.createOscillator(),gain=context.createGain();o.type=wave;o.frequency.setValueAtTime(Math.max(80,Math.min(1600,freq)),when);gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(Math.min(.12,Math.max(0,volume)),when+.025);gain.gain.setTargetAtTime(0,when+duration*.65,.06);o.connect(gain);if(g.NUAudioMixer)g.NUAudioMixer.connect("assistive",gain);else gain.connect(context.destination);o.start(when);o.stop(when+duration);active.push(o);}
 function testTone(level=.5){stop();return audio().then(c=>tone(440,.35,.08*level,"sine",c.currentTime+.02));}
 function colorToTone(hex){const m=/^#([0-9a-f]{6})$/i.exec(hex||"");if(!m)return 440;const n=parseInt(m[1],16),r=n>>16&255,gg=n>>8&255,b=n&255;return 220+(r*.30+gg*.59+b*.11)/255*660;}
