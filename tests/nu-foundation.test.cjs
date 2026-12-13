@@ -140,6 +140,14 @@ test('Gameplay events are connected to opt-in audio cues and captions', () => {
   assert.match(engine,/assistive/);
 });
 
+test('Settings locale catalog covers all nine supported languages and switches visible labels', () => {
+  const runtime = fs.readFileSync(path.join(__dirname,'../nu-player-ui.js'),'utf8');
+  for (const locale of ['en','zh','hi','es','pt','fr','ja','fa','ar']) assert.match(runtime,new RegExp('^  '+locale+':', 'm'));
+  assert.match(runtime,/function applySettingsLocale\\(lang\\)/);
+  assert.match(runtime,/applySettingsLocale\\(state.language\\)/);
+  assert.match(runtime,/localeCopy\\[state.language\\]/);
+});
+
 test('Settings exposes contrast, large text and caption preferences', () => {
   const runtime = fs.readFileSync(path.join(__dirname,'../nu-player-ui.js'),'utf8');
   assert.match(runtime,/nu-high-contrast/);
