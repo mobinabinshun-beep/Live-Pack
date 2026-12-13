@@ -1,8 +1,8 @@
-/* N.U Generation 1 game prototypes. Each selected round is fixed for 10 interactions. */
+/* N.U Generation 1 game prototypes. Bubble/Mana use 10 interactions; Chaos scales to available full 10-Mana capsules (max 9). */
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const state={save:NUWallet.normalizeSave(NU.load()),game:null,turn:0,active:false,paused:false,quality:5,engine:null,roundSeed:0,targets:[],targetSequence:0,shots:0,raf:0,lastFrame:0,keyboardTargetIndex:-1,keyboardMode:false};
+const state={save:NUWallet.normalizeSave(NU.load()),game:null,turn:0,roundLimit:10,active:false,paused:false,quality:5,engine:null,roundSeed:0,targets:[],targetSequence:0,shots:0,raf:0,lastFrame:0,keyboardTargetIndex:-1,keyboardMode:false};
 const gatewayPause=window.NUGatewayPause.create();
 
 function syncGatewayBackgrounds(frozen){
@@ -42,7 +42,7 @@ window.addEventListener("nu:simulated-pointer-move",()=>{if(gatewayPause.isAwait
 const games=[
  {id:"bubble",name:"Bubble Hunt",desc:"Find the rain-glass droplets and collect XP.",status:"PLAYABLE"},
  {id:"mana",name:"Mana Collector",desc:"Collect luminous hexagonal Mana particles.",status:"PLAYABLE"},
- {id:"chaos",name:"Chaos Attack",desc:"Spot Chaos masses; the N-BI cannon fires from outside your view.",status:"PLAYABLE"}
+ {id:"chaos",name:"Chaos Attack",desc:"Clear up to 9 Chaos masses; each N-BI shot costs one full 10-Mana capsule. Collect Mana first.",status:"PLAYABLE"}
 ];
 let exchangeInstalledIds=games.map(game=>game.id);
 const exchangeManifests=[
@@ -378,13 +378,13 @@ function showHpGain(){const track=$("hp-fill").parentElement;track.classList.rem
 function showHpPillInteraction(anchor){if(!anchor)return;const el=document.createElement("span");el.className="hp-pill-interaction-burst";el.setAttribute("aria-hidden","true");el.style.left=(anchor.left+anchor.width/2)+"px";el.style.top=(anchor.top+anchor.height/2)+"px";const ring=document.createElement("span");ring.className="hp-pill-burst-ring";el.appendChild(ring);for(let i=0;i<8;i++){const particle=document.createElement("span");const angle=(Math.PI*2*i)/8-Math.PI/2;particle.className="hp-pill-burst-particle";particle.style.setProperty("--burst-x",(Math.cos(angle)*34)+"px");particle.style.setProperty("--burst-y",(Math.sin(angle)*34)+"px");el.appendChild(particle);}document.body.appendChild(el);setTimeout(()=>el.remove(),1050);}
 function useHpPill(source){const event=source&&typeof source.preventDefault==="function"?source:null;const button=source&&source.nodeType===1?source:(event?source.currentTarget:null);if(event){event.preventDefault();event.stopPropagation();}const anchor=button&&button.id==="hp-pill-use"?button.getBoundingClientRect():null;const isStoreUse=!!(button&&button.matches("[data-use-hp-pill]"));const result=NUWallet.useHpPill(state.save);if(!result.ok){const message=result.reason==="HP_FULL"?"HP is already full · no capsule consumed.":result.reason==="NO_HP_CAPSULE"?(state.save.xp>=NUWallet.HP_PILL_COST?"0 HP Capsules · open Store to buy one.":"0 HP Capsules · earn 10 XP to unlock Store purchase."):"HP Capsule unavailable.";announceTransaction(message,"warning");return;}if(!persistWalletState(result.state))return;if(window.NUHealth){const gameId=state.active?state.game:"store";window.NUHealth.recordMedicationUse({gameId,waveId:state.save.activeWave&&state.save.activeWave.id,itemName:"Golden HP Capsule",itemType:"medicine",effect:"healing",effectAmount:result.restored});window.NUHealth.recordHealing({gameId,waveId:state.save.activeWave&&state.save.activeWave.id,amount:result.restored,hpAfter:result.state.hp,source:"Golden HP Capsule"});}if(isStoreUse)renderShop();hideGameAssetProfile();showHpGain();if(anchor)showHpPillInteraction(anchor);showFloatingChange("+"+result.restored+" HP","hp");showFloatingChange("−1 Capsule","loss");announceTransaction("HP CAPSULE USED","success");}
 function showCapsuleGain(text,type){const fill=type==="xp"?$("xp-fill"):$("mana-fill");const bar=fill.parentElement;const el=document.createElement("span");el.className="capsule-gain "+type;el.textContent=text;el.style.left=Math.max(1,Math.min(99,(parseFloat(fill.style.width)||0)+1.5))+"%";el.style.transform="translateX(-50%)";bar.appendChild(el);setTimeout(()=>el.remove(),1100);}
-function showHitProgress(x,y){const el=document.createElement("span");el.className="hit-progress";el.textContent=state.turn+"/10";el.style.left=x+"px";el.style.top=y+"px";$("game-stage").appendChild(el);setTimeout(()=>el.remove(),850);}
+function showHitProgress(x,y){const el=document.createElement("span");el.className="hit-progress";el.textContent=state.turn+"/"+state.roundLimit;el.style.left=x+"px";el.style.top=y+"px";$("game-stage").appendChild(el);setTimeout(()=>el.remove(),850);}
 function renderRoundProgress(){} // Round count is shown only on the interacted object.
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,state.quality>=8?1.5:1);canvas.width=Math.floor(r.width*d);canvas.height=Math.floor(r.height*d);ctx.setTransform(d,0,0,d,0,0);}
 function rnd(min,max){return min+Math.random()*(max-min);}
 function initTargets(){
  const w=canvas.clientWidth,h=canvas.clientHeight;if(w<80||h<120)return;
- const count=10,points=[],reading=document.querySelector("#article-view.active"),readingRect=reading?reading.getBoundingClientRect():null;
+ const count=state.roundLimit,points=[],reading=document.querySelector("#article-view.active"),readingRect=reading?reading.getBoundingClientRect():null;
  const download=document.documentElement.dataset.delivery==="download",targetBatch=++state.targetSequence;
  const minGap=Math.max(26,Math.min(54,w*.075));
  let attempts=0;
@@ -421,10 +421,31 @@ function initTargets(){
 function animateGame(t){if(!state.active)return;const minFrame=state.quality<=3?70:state.quality<=6?45:30;if(t-state.lastFrame>=minFrame){state.lastFrame=t;const w=canvas.clientWidth,h=canvas.clientHeight;state.targets.forEach(o=>{if(!state.active||!o.alive)return;o.x+=o.vx;if(state.game==="chaos"){o.y+=o.speed;if(o.x<o.r+8||o.x>w-o.r-8)o.vx*=-1;if(!o.damaged&&o.y>h-92){const hit=resolveChaosMasses([o.id],"CHAOS_BREACH_DAMAGE");if(!hit||!hit.ok)return;
  recordGameObjectEvent(o,"collision",hit.hpDamage>0?"hp-damage":hit.absorbed>0?"shield-absorbed":"resolved","chaos-engine",{hpDamage:hit.hpDamage||0,shieldAbsorbed:hit.absorbed||0});
  o.damaged=true;o.alive=false;recordGameObjectEvent(o,"despawn","breached","chaos-engine",{x:o.x,y:o.y});if(hit.died)return;}}else{o.y+=o.vy;if(o.y<55||o.y>h-o.r-40)o.vy*=-1;}});drawGame();}state.raf=requestAnimationFrame(animateGame);}
-function chooseGame(id){window.dispatchEvent(new Event("nu:gateway-close"));if(window.NUPixelWorld)window.NUPixelWorld.setWeatherMode("game");if(state.raf)cancelAnimationFrame(state.raf);const exitResolution=resolveRemainingChaosMasses("CHAOS_NEW_ROUND_EXIT");if(exitResolution&&exitResolution.ok===false){$("game-info").textContent="Unable to save remaining Chaos damage. Please retry.";return;}settleActiveWave("new_round");state.game=id||games[Math.floor(Math.random()*games.length)].id;const started=NUWallet.beginWave(state.save,state.game);if(started.ok)persistWalletState(started.state);state.turn=0;state.active=true;state.paused=false;state.shots=0;initTargets();$("home-view").classList.remove("active");$("article-view").classList.remove("active");$("game-view").classList.add("active");state.keyboardTargetIndex=state.targets.findIndex(target=>target.alive);state.keyboardMode=false;canvas.focus({preventScroll:true});$("game-title").textContent=games.find(g=>g.id===state.game).name;renderRoundProgress();$("game-info").textContent=state.game==="chaos"?"Tap a Chaos mass to mark it. N-BI fires automatically and consumes one full 10-Mana capsule per mass." :"Tap a target to interact.";renderWallet();requestAnimationFrame(()=>{resize();initTargets();drawGame();state.lastFrame=0;state.raf=requestAnimationFrame(animateGame);});}
+function chooseGame(id){
+ const availableGames=games.filter(game=>game.id!=="chaos"||state.save.mana>=10);
+ const selectedGame=id||availableGames[Math.floor(Math.random()*availableGames.length)].id;
+ if(selectedGame==="chaos"&&state.save.mana<10){
+  announceTransaction("CHAOS ATTACK LOCKED · COLLECT AT LEAST 10 MANA IN MANA COLLECTOR FIRST","warning");
+  return;
+ }
+ const nextRoundLimit=selectedGame==="chaos"?Math.min(9,Math.floor(state.save.mana/10)):10;
+ window.dispatchEvent(new Event("nu:gateway-close"));
+ if(window.NUPixelWorld)window.NUPixelWorld.setWeatherMode("game");
+ if(state.raf)cancelAnimationFrame(state.raf);
+ const exitResolution=resolveRemainingChaosMasses("CHAOS_NEW_ROUND_EXIT");
+ if(exitResolution&&exitResolution.ok===false){$("game-info").textContent="Unable to save remaining Chaos damage. Please retry.";return;}
+ settleActiveWave("new_round");
+ state.game=selectedGame;state.roundLimit=nextRoundLimit;state.turn=0;state.active=true;state.paused=false;state.shots=0;
+ const started=NUWallet.beginWave(state.save,state.game);if(started.ok)persistWalletState(started.state);
+ initTargets();$("home-view").classList.remove("active");$("article-view").classList.remove("active");$("game-view").classList.add("active");
+ state.keyboardTargetIndex=state.targets.findIndex(target=>target.alive);state.keyboardMode=false;canvas.focus({preventScroll:true});
+ $("game-title").textContent=games.find(g=>g.id===state.game).name;renderRoundProgress();
+ $("game-info").textContent=state.game==="chaos"?"Tap a Chaos mass to mark it. N-BI fires automatically; each shot consumes one full 10-Mana capsule. This round has "+state.roundLimit+" target(s).":"Tap a target to interact.";
+ renderWallet();requestAnimationFrame(()=>{resize();initTargets();drawGame();state.lastFrame=0;state.raf=requestAnimationFrame(animateGame);});
+}
 function closeGame(){const exitResolution=resolveRemainingChaosMasses("CHAOS_PLAYER_EXIT");if(exitResolution&&exitResolution.ok===false){$("game-info").textContent="Unable to save remaining Chaos damage. Please retry.";return;}settleActiveWave("player_exit");window.dispatchEvent(new Event("nu:gateway-close"));window.dispatchEvent(new Event("nu:game-view-exit"));gatewayPause.reset();if(window.NUPixelWorld)window.NUPixelWorld.setWeatherMode("sleep");state.active=false;state.paused=false;if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;$("game-view").classList.remove("active");$("home-view").classList.add("active");document.body.classList.remove("article-mode");}
 function drawGame(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;ctx.clearRect(0,0,w,h);ctx.save();ctx.globalAlpha=.22;for(let i=0;i<30;i++){let x=(i*97+Date.now()*.004)%w,y=(i*61)%h;ctx.fillStyle="#9cddff";ctx.fillRect(x,y,1,1);}ctx.restore();state.targets.forEach((o,i)=>{if(!o.alive)return;o.phase+=.015;const bob=Math.sin(o.phase)*2;ctx.save();if(state.game==="bubble"){const g=ctx.createRadialGradient(o.x-o.r*.3,o.y-o.r*.4,1,o.x,o.y,o.r*1.4);g.addColorStop(0,"rgba(255,255,255,.7)");g.addColorStop(.3,"rgba(255,180,210,.18)");g.addColorStop(.75,"rgba(96,185,255,.13)");g.addColorStop(1,"rgba(255,196,95,.03)");ctx.fillStyle=g;ctx.strokeStyle="rgba(255,202,111,.85)";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(o.x,o.y+bob,o.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.strokeStyle="rgba(255,255,255,.52)";ctx.lineWidth=Math.max(1,o.r*.035);ctx.arc(o.x-o.r*.22,o.y-o.r*.24+bob,o.r*.22,-Math.PI*.78,Math.PI*.18);ctx.stroke();}else if(state.game==="mana"){ctx.translate(o.x,o.y+bob);ctx.rotate(Math.PI/6);ctx.fillStyle="rgba(64,190,255,.16)";ctx.strokeStyle="#68dfff";ctx.lineWidth=1.5;ctx.shadowBlur=5;ctx.shadowColor="#43cfff";ctx.beginPath();ctx.moveTo(0,-o.r);for(let j=1;j<6;j++)ctx.lineTo(Math.cos(j*Math.PI/3)*o.r,Math.sin(j*Math.PI/3)*o.r);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle="#d9faff";ctx.fillRect(-1,-2,2,4);if(window.NUMaterials)window.NUMaterials.drawMana(ctx,0,0,o.r,o.phase);}else{ctx.translate(o.x,o.y+bob);ctx.fillStyle="rgba(255,54,85,.16)";ctx.strokeStyle="#ff526c";ctx.lineWidth=1.5;ctx.shadowBlur=13;ctx.shadowColor="#ff3658";ctx.beginPath();for(let j=0;j<9;j++){const a=j*Math.PI*2/9,rr=o.r*(j%2?.78:1);if(!j)ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);else ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle="#ffd6df";ctx.font="10px sans-serif";ctx.textAlign="center";}ctx.restore();});if(window.NUMaterials)window.NUMaterials.drawEffects(ctx);if(state.game==="chaos"){ctx.save();ctx.strokeStyle="rgba(255,174,96,.5)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w-18,h-18);ctx.lineTo(w-90,h-75);ctx.stroke();ctx.fillStyle="#ffca75";ctx.shadowBlur=12;ctx.shadowColor="#ffb44e";ctx.beginPath();ctx.arc(w-18,h-18,4,0,Math.PI*2);ctx.fill();ctx.restore();}if(state.keyboardMode&&document.activeElement===canvas)drawKeyboardTarget();}
-function interact(e){if(!state.active||state.paused||state.turn>=10)return;
+function interact(e){if(!state.active||state.paused||state.turn>=state.roundLimit)return;
 
  const rect=canvas.getBoundingClientRect();
  const scaleX=rect.width>0?canvas.clientWidth/rect.width:1;
@@ -443,13 +464,15 @@ function interact(e){if(!state.active||state.paused||state.turn>=10)return;
  recordGameObjectEvent(target,"hit-test","hit",source,{x,y});
  recordGameObjectEvent(target,"activate","attempted",source,{x,y});
  if(!e.keyboard)state.keyboardMode=false;
- if(state.game==="mana"&&state.save.mana>=state.save.manaCapsules*10){window.NUAudioMixer?.playCue("warning");
+ if(state.game==="mana"&&state.save.mana>=state.save.manaCapsules*10){
+  window.NUAudioMixer?.playCue("warning");
   $("game-info").textContent="Mana storage is full. Upgrade or spend a capsule first.";
   announceTransaction("MANA STORAGE FULL · UPGRADE OR SPEND A CAPSULE","warning");
   recordGameObjectEvent(target,"collect","blocked",source,{reason:"MANA_STORAGE_FULL",mana:state.save.mana});
   return;
  }
- if(state.game==="chaos"&&state.save.mana<10){window.NUAudioMixer?.playCue("warning");
+ if(state.game==="chaos"&&state.save.mana<10){
+  window.NUAudioMixer?.playCue("warning");
   $("game-info").textContent="N-BI cannot fire: one complete Mana Capsule (10 Mana) is required.";
   announceTransaction("N-BI UNAVAILABLE · NEED 10 MANA","warning");
   recordGameObjectEvent(target,"fire","blocked",source,{reason:"INSUFFICIENT_MANA",mana:state.save.mana});
@@ -491,7 +514,7 @@ function interact(e){if(!state.active||state.paused||state.turn>=10)return;
  }
  if(state.keyboardMode)state.keyboardTargetIndex=state.targets.findIndex(o=>o.alive);
  drawGame();
- if(state.turn>=10){
+ if(state.turn>=state.roundLimit){
   state.active=false;state.paused=false;cancelAnimationFrame(state.raf);
   if(state.save.hp<10){const healed=recordGameDelta("hp",1,"WAVE_HP_COMPLETION",false,1);if(healed&&window.NUHealth)window.NUHealth.recordHealing({gameId:state.game,amount:1,hpAfter:state.save.hp,source:"Wave completion reward"});}
   settleActiveWave("completed_10_successful_interactions");window.NUAudioMixer?.playCue("complete");$("game-info").textContent="Round complete.";renderWallet();
