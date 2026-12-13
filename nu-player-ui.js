@@ -528,6 +528,7 @@ function applySettingsLocale(lang,dialog){
  const walker=document.createTreeWalker(dialog,4);let node;
  while((node=walker.nextNode())){if(node.__nuLocaleSource===undefined)node.__nuLocaleSource=node.nodeValue;const raw=node.__nuLocaleSource,trimmed=raw.trim();if(Object.prototype.hasOwnProperty.call(map,trimmed)){const start=raw.match(/^\\s*/)?.[0]||"",end=raw.match(/\\s*$/)?.[0]||"";node.nodeValue=start+map[trimmed]+end;}}
  dialog.querySelectorAll("[aria-label]").forEach(node=>{if(node.getAttribute("aria-label")==="Close settings")node.setAttribute("aria-label",values[18]);});
+ dialog.querySelectorAll("#nu-audio-controls label").forEach((wrap,index)=>{const label=(volumeLabels[lang]||volumeLabels.en)[index];const range=wrap.querySelector("input");if(label&&wrap.firstChild)wrap.firstChild.nodeValue=label+" · "+(range?range.value:"0")+"%";if(label&&range)range.setAttribute("aria-label",label+" volume");});
  const homeLabel=document.querySelector(".nu-home-language");if(homeLabel&&homeLabel.firstChild)homeLabel.firstChild.nodeValue=values[8]+" ";
 }
 
@@ -575,7 +576,7 @@ function init(){
  const audioRoot=dialog.querySelector("#nu-audio-controls");
  for(const [index,[key,label]] of [["master","Master"],["music","Music"],["ambience","Ambience"],["effects","Game / UI effects"],["narration","Narration / assistive"]].entries()){
   const displayLabel=(volumeLabels[state.language]||volumeLabels.en)[index]||label;
-  const wrap=el("label",{class:"nu-setting-field"},displayLabel+" · "+state[key]+"%"),range=el("input",{type:"range",min:"0",max:"100",value:String(state[key]),"aria-label":displayLabel+" volume"});range.addEventListener("input",()=>{state[key]=clamp(range.value,0,100);wrap.firstChild.textContent=displayLabel+" · "+state[key]+"%";save(state);});wrap.append(range);audioRoot.append(wrap);
+  const wrap=el("label",{class:"nu-setting-field"},displayLabel+" · "+state[key]+"%"),range=el("input",{type:"range",min:"0",max:"100",value:String(state[key]),"aria-label":displayLabel+" volume"});range.addEventListener("input",()=>{state[key]=clamp(range.value,0,100);const currentLabel=(volumeLabels[state.language]||volumeLabels.en)[index]||label;wrap.firstChild.textContent=currentLabel+" · "+state[key]+"%";range.setAttribute("aria-label",currentLabel+" volume");save(state);});wrap.append(range);audioRoot.append(wrap);
  }
  applySettingsLocale(state.language,dialog);
  dialog.querySelector("#nu-quality").value=state.quality;
