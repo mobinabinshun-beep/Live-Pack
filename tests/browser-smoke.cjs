@@ -28,8 +28,7 @@ const { chromium } = require('playwright');
     assert.equal(profileFileInputs, 0, 'profile preview must not expose file upload');
     await page.locator('#demo-profile-close').click();
 
-    await page.locator('#menu-open').click();
-    await page.locator('#menu-bubble').click();
+    await page.locator('#game-library [data-game="bubble"]').click();
     await page.waitForSelector('#game-view', { state: 'visible' });
     assert.match((await page.locator('#game-title').textContent()) || '', /Bubble/i);
     await page.locator('#back-home').click();
