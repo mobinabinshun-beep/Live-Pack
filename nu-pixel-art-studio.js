@@ -233,6 +233,8 @@ function showAnalysisSummary(analysis,pathCount){
  const m=analysis.metrics;
  $("analysis-summary").textContent="ANALYSIS · "+m.paintedPixels.toLocaleString()+" pixels · "+m.colorCount+" colors · "+m.regionCount+" regions · "+m.edgePixels.toLocaleString()+" edge pixels · "+m.tileCount+" tiles · "+m.runCount+" runs · "+pathCount+" geometry units";
 }
+$("analysis-read-report")?.addEventListener("click",()=>{try{const report=window.NUGraphicsAnalysis.createHumanReport(analyzeArtwork(),{name:$("export-name").value||"Untitled artwork"});$("analysis-report-text").textContent=report;$("analysis-report-text").focus();announce("Accessible text report is ready. It describes the image without relying on color alone.");}catch(error){announce("Could not create image report: "+error.message);}});
+$("analysis-download-report")?.addEventListener("click",()=>{try{const report=window.NUGraphicsAnalysis.createHumanReport(analyzeArtwork(),{name:$("export-name").value||"Untitled artwork"});const blob=new Blob([report],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename("txt");a.click();URL.revokeObjectURL(url);announce("Accessible text report downloaded.");}catch(error){announce("Could not download report: "+error.message);}});
 function reportDownloadedOutput(analysis,pathCount){
  showAnalysisSummary(analysis,pathCount);
  let message="File ready · if automatic download did not start, tap the download link below.";
@@ -340,7 +342,7 @@ $("export-png").addEventListener("click",()=>{
 $("show-grid")?.addEventListener("change",render);
 renderPalette();updateCanvasDisplay();render();setTool("pencil");historyButtons();initAdaptive();
  const sonifyButton=$("sonify-artwork"),sonifyStop=$("sonify-stop"),sonifyStatus=$("sonify-status");
- sonifyButton?.addEventListener("click",async()=>{if(!window.NUSonification){if(sonifyStatus)sonifyStatus.textContent="Audio engine unavailable.";return;}sonifyButton.disabled=true;if(sonifyStatus)sonifyStatus.textContent="Preparing a short local sound sequence…";try{const prefs=JSON.parse(localStorage.getItem("nu-settings-v1")||"{}");const volume=(Math.max(0,Math.min(100,Number(prefs.master??65)))/100)*(Math.max(0,Math.min(100,Number(prefs.narration??70)))/100)*.7;const result=await window.NUSonification.playPixels(composite(),width,height,{volume});if(sonifyStatus)sonifyStatus.textContent="Played "+result.events+" sampled color notes. Press Play again to replay."; }catch(error){if(sonifyStatus)sonifyStatus.textContent="Could not play audio: "+error.message;}finally{sonifyButton.disabled=false;}});
+ sonifyButton?.addEventListener("click",async()=>{if(!window.NUSonification){if(sonifyStatus)sonifyStatus.textContent="Audio engine unavailable.";return;}sonifyButton.disabled=true;if(sonifyStatus)sonifyStatus.textContent="Preparing a short local sound sequence…";try{const prefs=JSON.parse(localStorage.getItem("nu-settings-v1")||"{}");const volume=(Math.max(0,Math.min(100,Number(prefs.narration??70)))/100)*.7;const result=await window.NUSonification.playPixels(composite(),width,height,{volume});if(sonifyStatus)sonifyStatus.textContent="Played "+result.events+" sampled color notes. Press Play again to replay."; }catch(error){if(sonifyStatus)sonifyStatus.textContent="Could not play audio: "+error.message;}finally{sonifyButton.disabled=false;}});
  sonifyStop?.addEventListener("click",()=>{window.NUSonification?.stop();if(sonifyStatus)sonifyStatus.textContent="Playback stopped.";});
 
 document.addEventListener("keydown",e=>{
