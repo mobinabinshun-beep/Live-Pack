@@ -73,7 +73,11 @@ const { chromium } = require('playwright');
   await page.waitForFunction(() => {
     const text = document.getElementById('sonify-status')?.textContent || '';
     return text.includes('Preparing') || text.includes('Audio engine unavailable') || text.includes('Could not play audio') || text.includes('Played');
-  }, { timeout: 5000 });
+  }, null, { timeout: 5000 }).catch(async error => {
+    console.error('Sonification status:', await page.locator('#sonify-status').textContent());
+    console.error('Browser page errors:', pageErrors);
+    throw error;
+  });
   await page.locator('#sonify-stop').evaluate(el => el.click());
   assert.match(await page.locator('#sonify-status').textContent(), /Playback stopped/);
   assert.equal(pageErrors.length, 0, 'browser runtime errors: ' + pageErrors.join(' | '));
