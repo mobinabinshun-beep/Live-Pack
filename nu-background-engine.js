@@ -1,10 +1,10 @@
 /* N.U Background Engine v0.4 — exact-reference-first scene.
- * Material/Background.svg is the canonical visual base on every tier.
+ * assets/nu-world-background.svg is the sole active world visual base on every tier.
  * Legacy procedural depth/motion is quarantined; failure keeps a neutral fallback.
  */
 (function(g){
 "use strict";
-const ASSET="./assets/nu-celestial-city.png";
+const ASSET="./assets/nu-world-background.svg";
 let node=null,img=null,loaded=false,mode="ambient",frozen=false,cameraZoom=1;
 function mount(){
  if(node)return node;
@@ -39,7 +39,7 @@ function setCamera(x,y,zoom=cameraZoom){
  node.style.setProperty("--camera-x",px+"px");node.style.setProperty("--camera-y",py+"px");
  node.style.setProperty("--nu-camera-zoom",String(cameraZoom));
 }
-function getStatus(){return {mounted:!!node,loaded,mode,frozen,cameraZoom,fit:"contain",asset:ASSET,source:"assets/nu-celestial-city.png",layer:"world-background",stacking:"bottom-of-world",state:node?.dataset.state||"not-mounted",naturalWidth:img?.naturalWidth||0,naturalHeight:img?.naturalHeight||0};}
+function getStatus(){return {mounted:!!node,loaded,mode,frozen,cameraZoom,fit:"contain",asset:ASSET,source:"assets/nu-world-background.svg",layer:"world-background",stacking:"bottom-of-world",state:node?.dataset.state||"not-mounted",naturalWidth:img?.naturalWidth||0,naturalHeight:img?.naturalHeight||0};}
 g.NUBackgroundEngine={mount,setQuality,setMode,setFrozen,setCamera,getStatus};
 document.addEventListener("DOMContentLoaded",mount,{once:true});
 if(document.readyState!=="loading")mount();
