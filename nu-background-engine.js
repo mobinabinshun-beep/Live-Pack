@@ -1,5 +1,5 @@
 /* N.U Background Engine v0.4 — exact-reference-first scene.
- * Material/Background.svg is the canonical visual base on every tier.
+ * assets/nu-world-background.svg is the sole active world visual base on every tier.
  * Legacy procedural depth/motion is quarantined; failure keeps a neutral fallback.
  */
 (function(g){
