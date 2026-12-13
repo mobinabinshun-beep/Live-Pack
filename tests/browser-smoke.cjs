@@ -2,7 +2,9 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
 (async () => {
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  let browser;
+  try {
+  browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   page.setDefaultTimeout(10000);
   page.setDefaultNavigationTimeout(15000);
@@ -68,8 +70,8 @@ const { chromium } = require('playwright');
     return text.includes('Played') || text.includes('Could not play audio');
   });
   assert.equal(pageErrors.length, 0, 'browser runtime errors: ' + pageErrors.join(' | '));
-  await browser.close();
   process.stdout.write('N.U browser smoke passed: Settings, locale direction, avatar pinning, Wallet isolation, Studio report and sonification.\n');
+  } finally { if (browser) await browser.close().catch(() => {}); }
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
