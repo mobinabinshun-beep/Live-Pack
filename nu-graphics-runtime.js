@@ -37,15 +37,14 @@ async function start(sample){
   // actually loaded. A failed/empty asset must never blank the playable world.
   function applyVisualPolicy(){
    const status=g.NUBackgroundEngine.getStatus();
-   if(status.loaded){
-    g.NUDynamicLayers&&g.NUDynamicLayers.stop&&g.NUDynamicLayers.stop();
-    g.NUPixelWorld&&g.NUPixelWorld.setEnabled&&g.NUPixelWorld.setEnabled(false);
-   }else{
-    g.NUPixelWorld&&g.NUPixelWorld.setQuality&&g.NUPixelWorld.setQuality(p.quality||5);
-    g.NUPixelWorld&&g.NUPixelWorld.setEnabled&&g.NUPixelWorld.setEnabled(true);
-    g.NUDynamicLayers&&g.NUDynamicLayers.apply&&g.NUDynamicLayers.apply(p);
+   // SVG is the sole active world background. Legacy procedural layers remain quarantined.
+   if(!status.loaded){
+    const world=document.querySelector(".world");
+    if(world)world.style.background="radial-gradient(ellipse at 50% 35%,#14283a 0,#091522 48%,#050a11 100%)";
    }
-   g.dispatchEvent(new CustomEvent("nu:graphics-ready",{detail:{profile:p,background:status,visualOverlays:status.loaded?"image-first":"procedural-fallback"}}));
+   g.NUDynamicLayers&&g.NUDynamicLayers.stop&&g.NUDynamicLayers.stop();
+   g.NUPixelWorld&&g.NUPixelWorld.setEnabled&&g.NUPixelWorld.setEnabled(false);
+   g.dispatchEvent(new CustomEvent("nu:graphics-ready",{detail:{profile:p,background:status,visualOverlays:"svg-only"}}));
   }
   g.addEventListener("nu:background-ready",applyVisualPolicy,{once:true});
   g.addEventListener("nu:background-missing",applyVisualPolicy,{once:true});
