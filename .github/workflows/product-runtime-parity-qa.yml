@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: mobinabinshun-beep/mobinabinshun-beep
-          ref: fda848f2b459f06e9dbfdb65f8bf37b507e1faa7
+          ref: 9b1425bd3cf8980d1ee8e88d54ade3dc770641a5
           path: product-source
           fetch-depth: 0
       - name: Check out pinned Emergency pack
@@ -112,7 +112,7 @@ jobs:
       - name: Build exact Product + Live-Pack + Emergency candidate
         working-directory: product-source
         env:
-          PRODUCT_SHA: fda848f2b459f06e9dbfdb65f8bf37b507e1faa7
+          PRODUCT_SHA: 9b1425bd3cf8980d1ee8e88d54ade3dc770641a5
           LIVE_PACK_SHA: ${{ github.sha }}
           EMERGENCY_SHA: 13d7e2fff4f72b3796c97733a92ba1659d4101f1
           QA_RUN_ID: ${{ github.run_id }}
