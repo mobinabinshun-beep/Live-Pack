@@ -30,7 +30,7 @@ function init(){
  </form>`;
  document.body.append(dialog);
 
- const state=read();
+ const state=read();document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";document.body.classList.toggle("nu-reduced-motion",!!state.reducedMotion);
  const header=document.querySelector(".topbar");
  if(header&&!document.getElementById("nu-home-language")){
   const wrap=el("label",{class:"nu-home-language"},"Language ");
@@ -44,14 +44,14 @@ function init(){
  function activate(name){tabs.forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===name)));panels.forEach(p=>p.hidden=p.dataset.panel!==name);if(name==="wallet")renderWallet();}
  tabs.forEach(b=>b.addEventListener("click",()=>activate(b.dataset.tab)));
  dialog.querySelector("#nu-language").value=state.language;
- dialog.querySelector("#nu-language").addEventListener("change",e=>{state.language=e.target.value;document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";save(state);dialog.querySelector("#nu-settings-status").textContent="Language preference saved.";});
+ dialog.querySelector("#nu-language").addEventListener("change",e=>{state.language=e.target.value;document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";const homePicker=document.getElementById("nu-home-language");if(homePicker)homePicker.value=state.language;save(state);dialog.querySelector("#nu-settings-status").textContent="Language preference saved.";});
  const audioRoot=dialog.querySelector("#nu-audio-controls");
  for(const [key,label] of [["master","Master"],["music","Music"],["ambience","Ambience"],["effects","Game / UI effects"],["narration","Narration / assistive"]]){
   const wrap=el("label",{class:"nu-setting-field"},label+" · "+state[key]+"%"),range=el("input",{type:"range",min:"0",max:"100",value:String(state[key]),"aria-label":label+" volume"});range.addEventListener("input",()=>{state[key]=clamp(range.value,0,100);wrap.firstChild.textContent=label+" · "+state[key]+"%";save(state);});wrap.append(range);audioRoot.append(wrap);
  }
  dialog.querySelector("#nu-quality").value=state.quality;
  dialog.querySelector("#nu-quality").addEventListener("change",e=>{state.quality=e.target.value;save(state);});
- for(const [id,key] of [["nu-captions","captions"],["nu-reduced-motion","reducedMotion"]]){const c=dialog.querySelector("#"+id);c.checked=!!state[key];c.addEventListener("change",()=>{state[key]=c.checked;save(state);});}
+ for(const [id,key] of [["nu-captions","captions"],["nu-reduced-motion","reducedMotion"]]){const c=dialog.querySelector("#"+id);c.checked=!!state[key];c.addEventListener("change",()=>{state[key]=c.checked;if(key==="reducedMotion")document.body.classList.toggle("nu-reduced-motion",c.checked);save(state);});}
  dialog.querySelector("#nu-audio-test").addEventListener("click",()=>{if(window.NUSonification)window.NUSonification.testTone(state.master/100);else if(window.NUAudio)window.NUAudio.testTone(state.master/100);else dialog.querySelector("#nu-settings-status").textContent="Audio engine is not loaded on this page.";});
  dialog.querySelector("#nu-audio-stop").addEventListener("click",()=>window.NUSonification?.stop());
  dialog.querySelector("[data-open-profile]").addEventListener("click",()=>{dialog.close();document.getElementById("menu-close")?.click();document.getElementById("menu-profile")?.click();});
