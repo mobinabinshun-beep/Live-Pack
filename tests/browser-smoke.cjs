@@ -15,6 +15,7 @@ const { chromium } = require('playwright');
   mark('open main page');
   await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#menu-open');
+  if (await page.locator('#intro-close').count()) await page.locator('#intro-close').click({ force: true });
   await page.click('#menu-open');
   await page.waitForSelector('#menu-settings');
   await page.click('#menu-settings');
