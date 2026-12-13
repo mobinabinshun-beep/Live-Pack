@@ -29,7 +29,12 @@ test('Sonification maps valid colors and rejects malformed artwork', async () =>
   }
   const sandbox={AudioContext:FakeAudioContext, window:null, Math, Number, Array, TypeError};
   sandbox.window=sandbox;
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../nu-sonification.js'),'utf8'),sandbox);
+  const studioSource=fs.readFileSync(path.join(__dirname,'../nu-pixel-art-studio.js'),'utf8');
+  const begin=studioSource.indexOf('/* N.U Sonification module begin */');
+  const finish=studioSource.indexOf('/* N.U Sonification module end */');
+  assert.ok(begin>=0&&finish>begin,'embedded sonification module markers exist');
+  const moduleSource=studioSource.slice(begin+'/* N.U Sonification module begin */'.length,finish);
+  vm.runInNewContext(moduleSource,sandbox);
   const api=sandbox.NUSonification;
   assert.ok(api.colorToTone('#ffffff') > api.colorToTone('#000000'));
   assert.throws(()=>api.playPixels(['bad'],1,1),/Invalid pixel artwork/);
