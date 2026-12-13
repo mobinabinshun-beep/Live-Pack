@@ -26,6 +26,7 @@ jobs:
           node --check nu-graphics-runtime.js
           node --check nu-graphics-core.js
           node --check nu-wallet.js
+          node --check tests/browser-smoke.cjs
       - name: Run foundation tests
         run: node --test tests/nu-foundation.test.cjs
       - name: Install Playwright browser
