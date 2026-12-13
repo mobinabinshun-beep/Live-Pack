@@ -22,6 +22,7 @@ jobs:
           node --check nu-pixel-art-studio.js
           node --check nu-background-engine.js
           node --check nu-graphics-runtime.js
+          node --check nu-graphics-core.js
           node --check nu-wallet.js
       - name: Run foundation tests
         run: node --test tests/nu-foundation.test.cjs
