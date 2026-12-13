@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: mobinabinshun-beep/mobinabinshun-beep
-          ref: 9b1425bd3cf8980d1ee8e88d54ade3dc770641a5
+          ref: fc4b7776ec9e90c8d6bb0b42adb582a2866d1b23
           path: product-source
           fetch-depth: 0
       - name: Check out pinned Emergency pack
@@ -112,7 +112,7 @@ jobs:
       - name: Build exact Product + Live-Pack + Emergency candidate
         working-directory: product-source
         env:
-          PRODUCT_SHA: 9b1425bd3cf8980d1ee8e88d54ade3dc770641a5
+          PRODUCT_SHA: fc4b7776ec9e90c8d6bb0b42adb582a2866d1b23
           LIVE_PACK_SHA: ${{ github.sha }}
           EMERGENCY_SHA: 13d7e2fff4f72b3796c97733a92ba1659d4101f1
           QA_RUN_ID: ${{ github.run_id }}
@@ -148,6 +148,11 @@ jobs:
           python product-source/tests/dual_pack_hub_browser_smoke.py \
             --base-url http://127.0.0.1:8765 \
             --output-dir artifacts/dual-pack-browser
+      - name: Run real Gamepad/Gateway controller browser smoke
+        run: |
+          python product-source/tests/nu-gateway-controller-browser-smoke.py \
+            --base-url http://127.0.0.1:8765 \
+            --output-dir artifacts/gateway-controller
       - name: Run six-viewport Gate Pack geometry and dual-pack runtime identity smoke
         run: |
           python product-source/tests/gate_pack_mobile_geometry.py \
