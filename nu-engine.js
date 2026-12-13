@@ -53,7 +53,7 @@ global.NU={defaults,load:safeLoad,save:safeSave,clamp,samplePerformance,sampleNe
 /* N.U shared opt-in audio graph: named buses -> master -> safety limiter. */
 (function(g){
  "use strict";
- let ctx=null,master=null,limiter=null;
+ let ctx=null,master=null,limiter=null;const active=new Set();
  const names=["ambience","music","ui","gameplay","narration","assistive"],buses={};
  const prefs=()=>{try{return JSON.parse(g.localStorage.getItem("nu-settings-v1")||"{}")}catch(_){return {}}};
  const clamp=v=>Math.max(0,Math.min(1,Number.isFinite(Number(v))?Number(v):0));
@@ -74,9 +74,10 @@ global.NU={defaults,load:safeLoad,save:safeSave,clamp,samplePerformance,sampleNe
  }
  async function activate(){const c=ensure();if(c.state==="suspended")await c.resume();return c;}
  function connect(name,node){const c=ensure(),bus=buses[names.includes(name)?name:"ui"];node.connect(bus);return bus;}
- function previewTone(frequency=220,volume=.25,wave="sine"){return activate().then(c=>{const o=c.createOscillator(),gain=c.createGain();o.type=["sine","triangle","square","sawtooth"].includes(wave)?wave:"sine";o.frequency.value=Math.max(80,Math.min(520,Number(frequency)||220));gain.gain.value=.07*clamp(volume);o.connect(gain);connect("assistive",gain);o.onended=()=>{try{o.disconnect();gain.disconnect()}catch(_){}};o.start();o.stop(c.currentTime+.3);});}
+ function previewTone(frequency=220,volume=.25,wave="sine"){return activate().then(c=>{const o=c.createOscillator(),gain=c.createGain();o.type=["sine","triangle","square","sawtooth"].includes(wave)?wave:"sine";o.frequency.value=Math.max(80,Math.min(520,Number(frequency)||220));gain.gain.value=.07*clamp(volume);o.connect(gain);connect("assistive",gain);active.add(o);o.onended=()=>{active.delete(o);try{o.disconnect();gain.disconnect()}catch(_){}};o.start();o.stop(c.currentTime+.3);});}
  function testTone(level=.5){return previewTone(440,level,"sine");}
- function stopAll(){/* Source-specific stop controls own playback; never mute persistent buses. */}
+ function track(source){if(source&&typeof source.stop==="function")active.add(source);return source;}
+ function stopAll(){active.forEach(source=>{try{source.stop()}catch(_){}});active.clear();}
  g.NUAudioMixer={activate,connect,testTone,apply:()=>apply(prefs()),stopAll,getContext:()=>ctx};
  g.addEventListener("nu:settings-change",e=>apply(e.detail||prefs()));
 })(window);
