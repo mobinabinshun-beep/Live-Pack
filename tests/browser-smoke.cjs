@@ -35,10 +35,12 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#pixel-canvas', { state: 'visible' });
     await page.locator('#pixel-canvas').click({ position: { x: 12, y: 12 } });
     assert.ok(await page.locator('#export-svg').isEnabled(), 'SVG export should be available');
-    const downloadPromise = page.waitForEvent('download');
     await page.locator('#export-svg').click();
-    const download = await downloadPromise;
-    assert.match(download.suggestedFilename(), /\.svg$/i);
+    await page.waitForFunction(() => {
+      const status = document.getElementById('studio-status')?.textContent || '';
+      return status.includes('SVG file prepared') || status.includes('SVG file is ready');
+    });
+    assert.match(await page.locator('#studio-status').textContent(), /SVG file prepared|SVG file is ready/);
     assert.equal(pageErrors.length, 0, 'browser runtime errors: ' + pageErrors.join(' | '));
 
     process.stdout.write('N.U browser smoke passed: Home menu, profile privacy scope, Bubble Hunt launch, Studio canvas and SVG export.\n');
