@@ -59,7 +59,7 @@ test('Player profile stays in local demo-preview scope without a file upload inp
   const runtime = fs.readFileSync(path.join(__dirname,'../nu-player-ui.js'),'utf8');
   const start = html.indexOf('id="profile-view"');
   assert.ok(start >= 0);
-  const end = html.indexOf('class="view"', start + 10);
+  const end = html.indexOf('<section id="', start + 10);
   const profile = html.slice(start, end < 0 ? undefined : end);
   assert.match(profile,/DEMO PREVIEW ONLY/);
   assert.doesNotMatch(profile,/type=["']file["']/i);
@@ -69,7 +69,7 @@ test('Player profile stays in local demo-preview scope without a file upload inp
 
 test('Studio drawers are structurally balanced and bilingual labels are allowed', () => {
   const html = fs.readFileSync(path.join(__dirname,'../pixel-art-studio.html'),'utf8');
-  assert.match(html,/tool-subdrawer/);
+  assert.match(html,/id="import-resolution"/);
   assert.equal((html.match(/<details\b/g)||[]).length,(html.match(/<\/details>/g)||[]).length);
   assert.match(html,/Import size/);
   assert.doesNotMatch(html,/nu-sonification\.js/);
