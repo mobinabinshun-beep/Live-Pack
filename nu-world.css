@@ -918,3 +918,13 @@ body.nu-gateway-utility-active #menu-profile{display:none!important}
 #nu-avatar-status,#nu-accessory-status{font-size:11px;color:#a9bfce;text-align:center}
 @media(max-width:680px){.nu-avatar-layout{grid-template-columns:1fr}.nu-avatar-controls,.nu-avatar-voice-grid,.nu-accessory-grid{grid-template-columns:1fr 1fr}#nu-avatar-preview{width:180px}}
 @media(prefers-reduced-motion:reduce){#nu-avatar-preview{transition:none}}
+
+/* Accessible contrast and text-size preferences. */
+body.nu-high-contrast{--line:rgba(255,255,255,.82);color:#fff!important}
+body.nu-high-contrast .glass,body.nu-high-contrast .menu-panel,body.nu-high-contrast .wallet-panel{border-color:#fff!important;background:#05080c!important;color:#fff!important}
+body.nu-high-contrast button,body.nu-high-contrast a,body.nu-high-contrast input,body.nu-high-contrast select,body.nu-high-contrast textarea{outline-color:#fff}
+body.nu-high-contrast :focus-visible{outline:3px solid #fff!important;outline-offset:3px}
+body.nu-large-text{font-size:112.5%}
+body.nu-large-text button,body.nu-large-text input,body.nu-large-text select,body.nu-large-text textarea{font-size:1.05em}
+.nu-audio-caption{position:fixed;z-index:9999;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(90vw,640px);padding:9px 16px;border:1px solid #ffffff88;border-radius:9px;background:#06101bee;color:#fff;font-size:13px;font-weight:700;text-align:center;pointer-events:none}
+.nu-audio-caption:empty{display:none}
