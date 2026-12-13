@@ -241,7 +241,55 @@ function syncHpPillDock(){
  }
  lastRenderedHp=next;lastPillDockVisible=shouldShow;
 }
-function renderWallet(){syncHpPillDock();renderGameAssetProfile();const pill=$("hp-pill-use");if(pill){const count=pill.querySelector("#hp-pill-count");if(count)count.textContent="×"+state.save.hpPills;const empty=state.save.hpPills<1,affordable=state.save.xp>=NUWallet.HP_PILL_COST;const reason=state.save.hp>=10?"HP is already full.":empty?(affordable?"0 HP Capsules · 10 XP available · open Store to buy.":"0 HP Capsules · earn 10 XP to unlock."):"Use one HP capsule to restore up to 10 HP.";pill.setAttribute("aria-label",reason);pill.title=reason;pill.classList.toggle("unavailable",state.save.hp>=10||(empty&&!affordable));pill.classList.toggle("is-purchasable",state.save.hp<10&&empty&&affordable);}const xp=state.save.xp%100,mana=Math.min(10,state.save.mana);$("xp-fill").style.width=xp+"%";$("mana-fill").style.width=(mana*10)+"%";$("xp-fill").parentElement.hidden=false;$("mana-fill").parentElement.hidden=false;$("xp-fill").parentElement.style.setProperty("--capsule-boundary",xp+"%");$("mana-fill").parentElement.style.setProperty("--capsule-boundary",(mana*10)+"%");$("xp-fill").setAttribute("aria-valuenow",String(xp));$("mana-fill").setAttribute("aria-valuenow",String(mana));$("xp-value").textContent=state.save.xp+" / 100";$("xp-fill").parentElement.setAttribute("aria-label","Level "+state.save.level+" XP progress "+xp+" of 100");$("xp-fill").parentElement.setAttribute("aria-valuetext",xp+" of 100 XP · Level "+state.save.level);$("mana-value").textContent=mana?mana+" / 10":"";$("level-chip").textContent="LV "+state.save.level;$("hp-value").textContent=state.save.hp+"/10";$("hp-fill").style.width=(state.save.hp*10)+"%";$("mana-capsules").hidden=state.save.manaCapsules<1;$("mana-capsules").innerHTML=Array.from({length:state.save.manaCapsules},(_,i)=>{const amount=Math.max(0,Math.min(10,state.save.mana-i*10));return '<span class="mana-slot" title="Mana capsule '+(i+1)+' · '+amount+'/10"><i style="width:'+(amount*10)+'%"></i></span>';}).join("");renderArcaneShield();}
+function renderWallet(){
+ const hp=Number(state.save.hp)||0,hpMeterVisible=hp>0,hpBar=$("hp-bar");
+ const pillAvailable=hp<10&&(state.save.hpPills>0||state.save.xp>=NUWallet.HP_PILL_COST);
+ if(hpBar&&(hpMeterVisible||pillAvailable))hpBar.hidden=false;
+ syncHpPillDock();
+ renderGameAssetProfile();
+ const pill=$("hp-pill-use");
+ if(pill){
+  const count=pill.querySelector("#hp-pill-count");
+  if(count)count.textContent="×"+state.save.hpPills;
+  const empty=state.save.hpPills<1,affordable=state.save.xp>=NUWallet.HP_PILL_COST;
+  const reason=state.save.hp>=10?"HP is already full.":empty?(affordable?"0 HP Capsules · 10 XP available · open Store to buy.":"0 HP Capsules · earn 10 XP to unlock."):"Use one HP capsule to restore up to 10 HP.";
+  pill.setAttribute("aria-label",reason);pill.title=reason;
+  pill.classList.toggle("unavailable",state.save.hp>=10||(empty&&!affordable));
+  pill.classList.toggle("is-purchasable",state.save.hp<10&&empty&&affordable);
+ }
+ const xp=state.save.xp%100,mana=Math.min(10,state.save.mana);
+ const xpWrap=$("xp-fill").parentElement,manaWrap=$("mana-fill").parentElement;
+ xpWrap.hidden=xp<=0;
+ manaWrap.hidden=mana<=0;
+ $("xp-fill").style.width=xp+"%";
+ $("mana-fill").style.width=(mana*10)+"%";
+ xpWrap.style.setProperty("--capsule-boundary",xp+"%");
+ manaWrap.style.setProperty("--capsule-boundary",(mana*10)+"%");
+ $("xp-fill").setAttribute("aria-valuenow",String(xp));
+ $("mana-fill").setAttribute("aria-valuenow",String(mana));
+ $("xp-value").textContent=state.save.xp+" / 100";
+ xpWrap.setAttribute("aria-label","Level "+state.save.level+" XP progress "+xp+" of 100");
+ xpWrap.setAttribute("aria-valuetext",xp+" of 100 XP · Level "+state.save.level);
+ $("mana-value").textContent=mana?mana+" / 10":"";
+ $("level-chip").textContent="LV "+state.save.level;
+ const hpLabel=hpBar&&hpBar.children[0],hpTrack=hpBar&&hpBar.querySelector(".hp-track"),hpValue=$("hp-value");
+ if(hpLabel)hpLabel.hidden=!hpMeterVisible;
+ if(hpTrack)hpTrack.hidden=!hpMeterVisible;
+ if(hpValue){hpValue.textContent=state.save.hp+"/10";hpValue.hidden=!hpMeterVisible;}
+ $("hp-fill").style.width=(hp*10)+"%";
+ if(hpBar)hpBar.classList.toggle("hp-meter-empty",!hpMeterVisible);
+ const manaCapsules=$("mana-capsules");
+ const visibleManaCapsules=Array.from({length:Math.max(0,Number(state.save.manaCapsules)||0)},(_,i)=>({index:i+1,amount:Math.max(0,Math.min(10,(Number(state.save.mana)||0)-i*10))})).filter(slot=>slot.amount>0);
+ manaCapsules.hidden=visibleManaCapsules.length===0;
+ manaCapsules.innerHTML=visibleManaCapsules.map(slot=>'<span class="mana-slot" title="Mana capsule '+slot.index+' · '+slot.amount+'/10"><i style="width:'+(slot.amount*10)+'%"></i></span>').join("");
+ renderArcaneShield();
+ const shieldPanel=$("arcane-shield-panel");
+ const shieldChargeOnly=!!(hpBar&&!hpMeterVisible&&!pillAvailable&&shieldPanel&&!shieldPanel.hidden&&shieldPanel.classList.contains("charge-only"));
+ if(hpBar){
+  hpBar.classList.toggle("shield-charge-only",shieldChargeOnly);
+  hpBar.hidden=!hpMeterVisible&&!pillAvailable&&(!shieldPanel||shieldPanel.hidden);
+ }
+}
 
 function animateManaContainerDrain(){
  const layer=$("mana-drain-layer");if(!layer)return;
@@ -252,13 +300,30 @@ function animateManaContainerDrain(){
 function renderArcaneShield(){
  const panel=$("arcane-shield-panel");if(!panel)return;
  const active=state.game==="chaos"&&$("game-view").classList.contains("active");
- const hpBar=$("hp-bar");if(hpBar)hpBar.classList.toggle("has-arcane-shield",active);panel.hidden=!active;if(!active)return;
- const charge=Math.max(0,Math.min(10,Number(state.save.arcaneShieldCharge)||0)),fill=$("arcane-shield-fill"),value=$("arcane-shield-value"),status=$("arcane-shield-status"),button=$("arcane-shield-charge");
- if(fill)fill.style.width=(charge*10)+"%";const track=panel.querySelector('[role="progressbar"]');if(track){track.setAttribute("aria-valuenow",String(charge));track.setAttribute("aria-valuetext",charge+" of 10 shield defense");}
- if(value)value.textContent=charge+"/10";
- const waveId=state.save.activeWave&&state.save.activeWave.id,used=!!(waveId&&state.save.arcaneShieldUsedWaveIds.includes(waveId));
- if(status)status.textContent=charge>0?"ACTIVE · "+charge+" DEFENSE":used?"CHARGE USED THIS WAVE":state.save.arcaneShieldLevel>=2?"READY · MANUAL CHARGE":"CHARGE AT STORE";
- if(button){const available=charge===0&&!used&&state.save.arcaneShieldLevel>=2;button.hidden=!available;button.disabled=!available||state.save.mana<10;button.textContent=state.save.mana>=10?"CHARGE SHIELD · 10 MANA":"NEED 10 MANA";}
+ const hpBar=$("hp-bar");
+ const charge=Math.max(0,Math.min(10,Number(state.save.arcaneShieldCharge)||0));
+ const fill=$("arcane-shield-fill"),value=$("arcane-shield-value"),status=$("arcane-shield-status"),button=$("arcane-shield-charge");
+ const heading=panel.querySelector(".nu-arcane-shield-heading"),track=panel.querySelector('[role="progressbar"]');
+ const wave=state.save.activeWave,waveId=wave&&wave.id;
+ const used=!!(waveId&&(state.save.arcaneShieldUsedWaveIds||[]).includes(waveId));
+ const canCharge=!!(active&&wave&&wave.gameId==="chaos"&&charge===0&&!used&&state.save.arcaneShieldLevel>=2&&state.save.mana>=10);
+ const chargeOnly=charge===0&&canCharge;
+ const visible=active&&(charge>0||canCharge);
+ panel.hidden=!visible;
+ panel.classList.toggle("charge-only",chargeOnly);
+ if(hpBar)hpBar.classList.toggle("has-arcane-shield",visible);
+ if(!visible){
+  if(button){button.hidden=true;button.disabled=true;}
+  return;
+ }
+ if(fill)fill.style.width=(charge*10)+"%";
+ if(track){track.setAttribute("aria-valuenow",String(charge));track.setAttribute("aria-valuetext",charge+" of 10 shield defense");track.hidden=chargeOnly;}
+ if(value){value.textContent=charge+"/10";value.hidden=chargeOnly;}
+ if(status){status.textContent=charge>0?"ACTIVE · "+charge+" DEFENSE":"READY · MANUAL CHARGE";status.hidden=chargeOnly;}
+ if(heading)heading.hidden=chargeOnly;
+ const footer=panel.querySelector(".nu-arcane-shield-footer");
+ if(footer)footer.hidden=false;
+ if(button){button.hidden=!canCharge;button.disabled=!canCharge;button.textContent="CHARGE SHIELD · 10 MANA";}
 }
 function chargeArcaneShieldInGame(){
  const result=NUWallet.chargeArcaneShield(state.save,"in_game");
