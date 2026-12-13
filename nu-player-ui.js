@@ -523,6 +523,9 @@ const qualityExtra={
 };
 localeKeys.push(...qualityExtraKeys);
 for(const lang of Object.keys(localeCopy))localeCopy[lang].push(...qualityExtra[lang]);
+qualityExtraKeys.push("Quality profile");
+const qualityProfileLabels={en:"Quality profile",zh:"质量配置",hi:"गुणवत्ता प्रोफ़ाइल",es:"Perfil de calidad",pt:"Perfil de qualidade",fr:"Profil de qualité",ja:"品質プロファイル",fa:"نمایهٔ کیفیت",ar:"ملف الجودة"};
+for(const lang of Object.keys(localeCopy)){qualityExtra[lang].push(qualityProfileLabels[lang]);localeCopy[lang].push(qualityProfileLabels[lang]);}
 
 
 const volumeLabels={
