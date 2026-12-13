@@ -4,8 +4,11 @@
 
 - Main-world settings include a persistent locale selector for English (default), Chinese, Hindi, Spanish, Portuguese, French, Japanese, Persian and Arabic.
 - Persian and Arabic set document direction to RTL. The language picker always displays a language name; a flag is only an additional cue.
-- Reduced-motion preference is stored locally and applies a CSS motion reduction to the main world.
-- Pixel Art Studio exposes an opt-in artwork-to-tone action. It is user-triggered, bounded to 96 sampled notes, stops on request, and does not upload artwork.
+- Reduced-motion, high-contrast and large-text preferences are stored locally and applied in the main world and Pixel Art Studio.
+- Pixel Art Studio exposes an opt-in artwork-to-tone action. It is user-triggered, bounded to 96 sampled notes, routed through the assistive bus and stopped on request; artwork is not uploaded.
+- The shared audio graph has master gain, a compressor limiter and named ambience, music, UI, gameplay, narration and assistive buses. Bubble Hunt, Mana Collector and Chaos Attack have low-volume, opt-in sound cues with text captions.
+- The pixel avatar workshop supports keyboard-operated SVG accessory drawing, anchors, front/behind depth, rotation, local export and bounded local background import. Voice profile controls provide a safe tone preview, not generated speech.
+- Studio provides an accessible plain-language image report and English-only default UI; its nested tool drawers are keyboard-operable.
 - Graphics analysis can produce a plain-language report containing dimensions, painted/transparent pixel counts, palette, connected regions and largest-region bounds.
 - Wallet tools are read-only except for their own local notebook. Scratch abacus and calculator never call Wallet mutation functions.
 
@@ -13,7 +16,7 @@
 
 ### Blind and screen-reader users
 - Every control must have a persistent accessible name; icon-only controls need aria-label.
-- Preserve keyboard operation, visible focus, logical tab order, dialog focus containment and Escape-to-close.
+- Preserve keyboard operation, visible focus, logical tab order, dialog focus containment and Escape-to-close. The avatar SVG drawing surface supports arrow-key movement and Enter to start/finish a stroke.
 - Announce import, export, analysis, playback start/stop and errors through concise live regions.
 - Provide a text equivalent for each visual-only state and each sound-only state.
 - Ensure artwork reports can be navigated by headings and lists; never communicate meaning through color or tone alone.
@@ -27,7 +30,7 @@
 
 ### Color-vision differences
 - Never encode status or tool state using hue alone; pair color with text, shape, pattern or icon.
-- Provide a color-name/hex readout for selected and sampled colors.
+- Provide a color-name/hex readout for selected and sampled colors. Current implementation still needs dedicated color-vision simulation and human validation.
 - Test common red/green, blue/yellow and monochromacy simulations.
 
 ### Audio safety and access
@@ -55,4 +58,4 @@ For every human session, record: date, build SHA, browser/device, assistive tech
 
 ## Not yet certified
 
-The current code and automated checks do not establish WCAG conformance or usability for blind/low-vision users. Human sessions with blind, low-vision and color-vision participants, plus independent keyboard/screen-reader review, remain release gates. Full localization is also incomplete: the locale preference and RTL direction exist, but every page and game string has not yet been translated.
+The current code, Node tests and Playwright browser smoke do not establish WCAG conformance or usability for blind/low-vision users. Human sessions with blind, low-vision and color-vision participants, plus independent keyboard/screen-reader review, remain release gates. Full localization is also incomplete: the locale preference and RTL direction exist, but every page and game string has not yet been translated.
