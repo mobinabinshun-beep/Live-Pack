@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title desc">
+<title id="title">Niroo Universe — Celestial Pixel City</title>
+<desc id="desc">A calm night city beneath a luminous nebula, with layered geometric towers, stars and a central radiant gateway.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#050916"/><stop offset=".48" stop-color="#101c36"/><stop offset="1" stop-color="#182b3d"/></linearGradient>
+ <radialGradient id="nebula"><stop stop-color="#6c5a91" stop-opacity=".52"/><stop offset=".48" stop-color="#345a83" stop-opacity=".22"/><stop offset="1" stop-color="#14233d" stop-opacity="0"/></radialGradient>
+ <linearGradient id="horizon" x2="0" y2="1"><stop stop-color="#83d9e8" stop-opacity=".3"/><stop offset="1" stop-color="#14263a" stop-opacity="0"/></linearGradient>
+ <linearGradient id="portal" x2="0" y2="1"><stop stop-color="#9ceeff" stop-opacity=".95"/><stop offset=".45" stop-color="#648bd8" stop-opacity=".4"/><stop offset="1" stop-color="#d6a5ff" stop-opacity=".08"/></linearGradient>
+ <linearGradient id="tower" x2="1" y2="1"><stop stop-color="#28465f"/><stop offset="1" stop-color="#0b172a"/></linearGradient>
+ <linearGradient id="tower2" x2="0" y2="1"><stop stop-color="#3b5870"/><stop offset="1" stop-color="#101d30"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="18"/></filter>
+ <pattern id="windows" width="28" height="34" patternUnits="userSpaceOnUse"><rect x="7" y="8" width="7" height="12" rx="1" fill="#9ee9ff" opacity=".62"/><rect x="19" y="8" width="4" height="12" rx="1" fill="#ffc985" opacity=".38"/></pattern>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<ellipse cx="980" cy="300" rx="690" ry="330" fill="url(#nebula)"/>
+<g fill="#d9eaff" opacity=".8">
+ <circle cx="130" cy="110" r="2"/><circle cx="265" cy="210" r="1.5"/><circle cx="410" cy="85" r="2"/><circle cx="570" cy="180" r="1.3"/><circle cx="720" cy="70" r="2"/><circle cx="890" cy="150" r="1.5"/><circle cx="1090" cy="90" r="2"/><circle cx="1260" cy="190" r="1.3"/><circle cx="1430" cy="100" r="2"/><circle cx="1590" cy="210" r="1.5"/><circle cx="1760" cy="90" r="2"/><circle cx="1850" cy="260" r="1.4"/>
+ <circle cx="190" cy="360" r="1.2"/><circle cx="520" cy="310" r="1.4"/><circle cx="1390" cy="340" r="1.2"/><circle cx="1690" cy="390" r="1.5"/>
+</g>
+<g fill="none" stroke="#9bc7f1" opacity=".14"><path d="M0 400 Q480 280 960 400T1920 380"/><path d="M0 450 Q500 330 960 450T1920 430"/></g>
+<ellipse cx="960" cy="750" rx="760" ry="190" fill="#6cc9ed" opacity=".12" filter="url(#glow)"/>
+<path d="M0 740 Q250 690 450 730T900 720T1400 710T1920 735V1080H0Z" fill="#0c1a2c"/>
+<!-- distant skyline -->
+<g fill="#142941" opacity=".9">
+ <path d="M0 760V610h90v-60h48v210h75V650h55v-90h36v200h70V620h65v-50h40v180h80V630h52v-80h44v200h88V620h60v-70h48v210h80V650h42v-90h55v180h90V620h48v-60h44v190h80V630h56v-85h50v200h72V620h64v-55h46v185h80V640h60v-80h40v200h85V620h58v-60h42v200h90V640h50v-65h60v185h80V620h50v-55h48v200h90v-5H0Z"/>
+</g>
+<!-- illuminated central gateway -->
+<ellipse cx="960" cy="735" rx="180" ry="95" fill="#70d7f0" opacity=".18" filter="url(#glow)"/>
+<path d="M810 770V520a150 150 0 0 1 300 0v250" fill="none" stroke="url(#portal)" stroke-width="16" opacity=".8"/>
+<path d="M850 770V535a110 110 0 0 1 220 0v235" fill="none" stroke="#a8eaff" stroke-width="3" opacity=".72"/>
+<path d="M900 770V560a60 60 0 0 1 120 0v210" fill="none" stroke="#d7b6ff" stroke-width="2" opacity=".58"/>
+<path d="M960 450v290M820 650h280" stroke="#9feaff" stroke-width="1" opacity=".3"/>
+<!-- foreground towers -->
+<g>
+ <path d="M0 1080V760h110l32 55v265Z" fill="url(#tower)"/><path d="M145 1080V690h110l40 55v335Z" fill="url(#tower2)"/><path d="M300 1080V800h105V690h38v390Z" fill="url(#tower)"/>
+ <path d="M470 1080V730h95v-95h55v95h70v350Z" fill="url(#tower2)"/><path d="M700 1080V780h110V650h40v-75h45v505Z" fill="url(#tower)"/>
+ <path d="M1020 1080V700h70v-90h55v90h80v390Z" fill="url(#tower2)"/><path d="M1240 1080V770h100V640h60v-70h45v510Z" fill="url(#tower)"/>
+ <path d="M1500 1080V700h110v-80h45v80h90v380Z" fill="url(#tower2)"/><path d="M1740 1080V760h95v-95h50v415Z" fill="url(#tower)"/>
+</g>
+<g opacity=".8">
+ <path d="M0 760h110v320H0Z" fill="url(#windows)"/><path d="M145 690h110v390H145Z" fill="url(#windows)"/><path d="M470 730h95v350h-95Z" fill="url(#windows)"/><path d="M700 780h110v300H700Z" fill="url(#windows)"/><path d="M1240 770h100v310h-100Z" fill="url(#windows)"/><path d="M1500 700h110v380h-110Z" fill="url(#windows)"/><path d="M1740 760h95v320h-95Z" fill="url(#windows)"/>
+</g>
+<path d="M0 920 Q300 850 600 910T1200 900T1920 910V1080H0Z" fill="url(#horizon)"/>
+<path d="M0 1000 Q480 940 960 990T1920 980" fill="none" stroke="#6bd8ef" stroke-opacity=".22" stroke-width="2"/>
+<g fill="#b9f1ff" opacity=".7"><circle cx="330" cy="890" r="3"/><circle cx="590" cy="850" r="2"/><circle cx="1330" cy="900" r="3"/><circle cx="1640" cy="850" r="2"/></g>
+</svg>
