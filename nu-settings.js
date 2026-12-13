@@ -29,7 +29,17 @@ function init(){
  <footer class="nu-settings-foot"><span id="nu-settings-status" role="status">Saved on this device.</span><button value="close">Close</button></footer>
  </form>`;
  document.body.append(dialog);
+
  const state=read();
+ const header=document.querySelector(".topbar");
+ if(header&&!document.getElementById("nu-home-language")){
+  const wrap=el("label",{class:"nu-home-language"},"Language ");
+  const picker=el("select",{id:"nu-home-language","aria-label":"Interface language"});
+  [["en","🇬🇧 English"],["zh","🇨🇳 中文"],["hi","🇮🇳 हिन्दी"],["es","🇪🇸 Español"],["pt","🇵🇹 Português"],["fr","🇫🇷 Français"],["ja","🇯🇵 日本語"],["fa","🇮🇷 فارسی"],["ar","🇸🇦 العربية"]].forEach(([v,n])=>{const o=el("option",{value:v},n);picker.append(o);});
+  picker.value=state.language;wrap.append(picker);header.insertBefore(wrap,header.querySelector("#menu-open"));
+  picker.addEventListener("change",()=>{state.language=picker.value;document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";const inDialog=document.getElementById("nu-language");if(inDialog)inDialog.value=state.language;save(state);});
+ }
+
  const tabs=[...dialog.querySelectorAll("[data-tab]")],panels=[...dialog.querySelectorAll("[data-panel]")];
  function activate(name){tabs.forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===name)));panels.forEach(p=>p.hidden=p.dataset.panel!==name);if(name==="wallet")renderWallet();}
  tabs.forEach(b=>b.addEventListener("click",()=>activate(b.dataset.tab)));
