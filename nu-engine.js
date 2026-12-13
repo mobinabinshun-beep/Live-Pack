@@ -49,3 +49,33 @@ function create(canvas){
 }
 global.NU={defaults,load:safeLoad,save:safeSave,clamp,samplePerformance,sampleNetwork,create,storageKey:STORAGE_KEY};
 })(window);
+
+/* N.U shared opt-in audio graph: named buses -> master -> safety limiter. */
+(function(g){
+ "use strict";
+ let ctx=null,master=null,limiter=null;
+ const names=["ambience","music","ui","gameplay","narration","assistive"],buses={};
+ const prefs=()=>{try{return JSON.parse(g.localStorage.getItem("nu-settings-v1")||"{}")}catch(_){return {}}};
+ const clamp=v=>Math.max(0,Math.min(1,Number.isFinite(Number(v))?Number(v):0));
+ function ensure(){
+  if(ctx)return ctx;
+  const C=g.AudioContext||g.webkitAudioContext;if(!C)throw new Error("Web Audio is unavailable.");
+  ctx=new C();master=ctx.createGain();limiter=ctx.createDynamicsCompressor();
+  limiter.threshold.value=-12;limiter.knee.value=8;limiter.ratio.value=12;limiter.attack.value=.004;limiter.release.value=.18;
+  master.connect(limiter);limiter.connect(ctx.destination);
+  names.forEach(name=>{const gain=ctx.createGain();gain.connect(master);buses[name]=gain;});
+  apply(prefs());return ctx;
+ }
+ function apply(p){
+  if(!ctx)return;
+  master.gain.setTargetAtTime(clamp((p.master??65)/100),ctx.currentTime,.04);
+  const map={ambience:"ambience",music:"music",ui:"effects",gameplay:"effects",narration:"narration",assistive:"narration"};
+  Object.entries(map).forEach(([bus,key])=>{if(buses[bus])buses[bus].gain.setTargetAtTime(clamp((p[key]??65)/100),ctx.currentTime,.04);});
+ }
+ async function activate(){const c=ensure();if(c.state==="suspended")await c.resume();return c;}
+ function connect(name,node){const c=ensure(),bus=buses[names.includes(name)?name:"ui"];node.connect(bus);return bus;}
+ function testTone(level=.5){return activate().then(c=>{const o=c.createOscillator(),gain=c.createGain();o.frequency.value=440;gain.gain.value=.05*clamp(level);o.connect(gain);connect("ui",gain);o.onended=()=>{try{o.disconnect();gain.disconnect()}catch(_){}};o.start();o.stop(c.currentTime+.25);});}
+ function stopAll(){if(!ctx)return;Object.values(buses).forEach(b=>{try{b.gain.setTargetAtTime(0,ctx.currentTime,.01)}catch(_){}});}
+ g.NUAudioMixer={activate,connect,testTone,apply:()=>apply(prefs()),stopAll,getContext:()=>ctx};
+ g.addEventListener("nu:settings-change",e=>apply(e.detail||prefs()));
+})(window);
