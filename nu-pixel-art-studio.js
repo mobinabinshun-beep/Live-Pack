@@ -325,6 +325,10 @@ $("export-png").addEventListener("click",()=>{
 });
 $("show-grid")?.addEventListener("change",render);
 renderPalette();updateCanvasDisplay();render();setTool("pencil");historyButtons();initAdaptive();
+ const sonifyButton=$("sonify-artwork"),sonifyStop=$("sonify-stop"),sonifyStatus=$("sonify-status");
+ sonifyButton?.addEventListener("click",async()=>{if(!window.NUSonification){if(sonifyStatus)sonifyStatus.textContent="Audio engine unavailable.";return;}sonifyButton.disabled=true;if(sonifyStatus)sonifyStatus.textContent="Preparing a short local sound sequence…";try{const result=await window.NUSonification.playPixels(composite(),width,height,{volume:.45});if(sonifyStatus)sonifyStatus.textContent="Played "+result.events+" sampled color notes. Press Play again to replay."; }catch(error){if(sonifyStatus)sonifyStatus.textContent="Could not play audio: "+error.message;}finally{sonifyButton.disabled=false;}});
+ sonifyStop?.addEventListener("click",()=>{window.NUSonification?.stop();if(sonifyStatus)sonifyStatus.textContent="Playback stopped.";});
+
 document.addEventListener("keydown",e=>{
  const tag=(e.target&&e.target.tagName||"").toLowerCase();
  if(["input","textarea","select"].includes(tag)||e.target.isContentEditable)return;
