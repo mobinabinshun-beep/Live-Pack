@@ -33,6 +33,6 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Start local static server
-        run: python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/nu-http.log 2>&1 & echo $! >/tmp/nu-http.pid
+        run: nohup python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/nu-http.log 2>&1 & echo $! >/tmp/nu-http.pid; sleep 2
       - name: Run browser integration smoke
         run: node tests/browser-smoke.cjs
