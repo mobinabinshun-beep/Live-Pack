@@ -80,6 +80,11 @@
       row.append(title,detail);history.appendChild(row);
     });
   }
+  function healthItemDisplayLabel(itemName){
+    const raw=String(itemName||"Health item");
+    const aliases={"Golden HP Capsule":"HP Cap."};
+    return aliases[raw]||raw;
+  }
   function renderHealth(){
     if(!window.NUHealth)return;
     const groups=[
@@ -98,7 +103,12 @@
         const row=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("small");
         row.className="health-history-row";
         const gameNames={bubble:"Bubble Hunt",mana:"Mana Collector",chaos:"Chaos Attack"};
-        if(group.key==="medicationUses")title.textContent=String(item.itemName||"Health item")+" · "+String(item.effect||"used");
+        if(group.key==="medicationUses"){
+          const itemName=String(item.itemName||"Health item"),effect=String(item.effect||"used");
+          title.textContent=healthItemDisplayLabel(itemName)+" · "+effect;
+          title.title=itemName;
+          title.setAttribute("aria-label",itemName+" · "+effect);
+        }
         else if(group.key==="damage")title.textContent="−"+String(item.amount||0)+" HP · "+String(item.reason||"Damage");
         else if(group.key==="healing")title.textContent="+"+String(item.amount||0)+" HP · "+String(item.source||"Healing");
         else if(group.key==="deaths")title.textContent="DEATH · "+String(item.reason||"Game event");
