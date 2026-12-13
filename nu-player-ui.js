@@ -547,7 +547,7 @@ function init(){
  applySettingsLocale(state.language,dialog);
  const header=document.querySelector(".topbar");
  if(header&&!document.getElementById("nu-home-language")){
-  const wrap=el("label",{class:"nu-home-language"},"Language ");
+  const wrap=el("label",{class:"nu-home-language"},"Language ");wrap.firstChild.nodeValue=(localeCopy[state.language]||localeCopy.en)[8]+" ";
   const picker=el("select",{id:"nu-home-language","aria-label":"Interface language"});
   [["en","🇬🇧 English"],["zh","🇨🇳 中文"],["hi","🇮🇳 हिन्दी"],["es","🇪🇸 Español"],["pt","🇵🇹 Português"],["fr","🇫🇷 Français"],["ja","🇯🇵 日本語"],["fa","🇮🇷 فارسی"],["ar","🇸🇦 العربية"]].forEach(([v,n])=>{const o=el("option",{value:v},n);picker.append(o);});
   picker.value=state.language;wrap.append(picker);header.insertBefore(wrap,header.querySelector("#menu-open"));
