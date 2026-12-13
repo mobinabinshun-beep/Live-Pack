@@ -28,6 +28,13 @@ async function start(existing){
  let sample=existing;
  if(!sample&&g.NU&&g.NU.samplePerformance)try{sample=await g.NU.samplePerformance();}catch(_){}
  let level=clamp(Number(sample&&sample.level)||3,1,10);
+ // User quality choices may lower the budget, never raise it above calibration.
+ try{
+  const prefs=JSON.parse(localStorage.getItem("nu-settings-v1")||"{}");
+  const requested={economy:2,balanced:5,enhanced:8,ultra:10}[prefs.quality];
+  if(Number.isFinite(requested))level=Math.min(level,requested);
+ }catch(_){}
+
  const mem=Number(navigator.deviceMemory)||0,cores=Number(navigator.hardwareConcurrency)||0;
  const saveData=!!(navigator.connection&&navigator.connection.saveData);
  if(mem&&mem<=2)level=Math.min(level,2);
