@@ -509,6 +509,22 @@ const localeExtra={
 localeKeys.push(...localeExtraKeys);
 for(const lang of Object.keys(localeCopy))localeCopy[lang].push(...localeExtra[lang]);
 
+const qualityExtraKeys=["Automatic · respect calibration","Economy","Balanced","Enhanced","Ultra · calibration-limited","Calculate","Reset"];
+const qualityExtra={
+ en:["Automatic · respect calibration","Economy","Balanced","Enhanced","Ultra · calibration-limited","Calculate","Reset"],
+ zh:["自动 · 遵循校准上限","节能","均衡","增强","超高 · 受校准限制","计算","重置"],
+ hi:["स्वचालित · कैलिब्रेशन का सम्मान","कम संसाधन","संतुलित","उन्नत","अल्ट्रा · कैलिब्रेशन सीमा के अधीन","गणना करें","रीसेट"],
+ es:["Automático · respetar calibración","Económico","Equilibrado","Mejorado","Ultra · limitado por calibración","Calcular","Restablecer"],
+ pt:["Automático · respeitar calibração","Econômico","Equilibrado","Aprimorado","Ultra · limitado pela calibração","Calcular","Redefinir"],
+ fr:["Automatique · respecter l’étalonnage","Économique","Équilibré","Amélioré","Ultra · limité par l’étalonnage","Calculer","Réinitialiser"],
+ ja:["自動 · キャリブレーションを尊重","省電力","バランス","高品質","ウルトラ · 調整上限あり","計算","リセット"],
+ fa:["خودکار · رعایت سقف کالیبراسیون","اقتصادی","متعادل","بهبودیافته","فوق‌العاده · محدود به کالیبراسیون","محاسبه","بازنشانی"],
+ ar:["تلقائي · احترام المعايرة","اقتصادي","متوازن","محسّن","فائق · مقيّد بالمعايرة","احسب","إعادة ضبط"]
+};
+localeKeys.push(...qualityExtraKeys);
+for(const lang of Object.keys(localeCopy))localeCopy[lang].push(...qualityExtra[lang]);
+
+
 const volumeLabels={
  en:["Master","Music","Ambience","Game / UI effects","Narration / assistive"],
  zh:["主音量","音乐","环境音","游戏 / 界面音效","旁白 / 辅助音频"],
