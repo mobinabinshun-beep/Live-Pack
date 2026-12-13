@@ -75,7 +75,7 @@ global.NU={defaults,load:safeLoad,save:safeSave,clamp,samplePerformance,sampleNe
  async function activate(){const c=ensure();if(c.state==="suspended")await c.resume();return c;}
  function connect(name,node){const c=ensure(),bus=buses[names.includes(name)?name:"ui"];node.connect(bus);return bus;}
  function testTone(level=.5){return activate().then(c=>{const o=c.createOscillator(),gain=c.createGain();o.frequency.value=440;gain.gain.value=.05*clamp(level);o.connect(gain);connect("ui",gain);o.onended=()=>{try{o.disconnect();gain.disconnect()}catch(_){}};o.start();o.stop(c.currentTime+.25);});}
- function stopAll(){if(!ctx)return;Object.values(buses).forEach(b=>{try{b.gain.setTargetAtTime(0,ctx.currentTime,.01)}catch(_){}});}
+ function stopAll(){/* Source-specific stop controls own playback; never mute persistent buses. */}
  g.NUAudioMixer={activate,connect,testTone,apply:()=>apply(prefs()),stopAll,getContext:()=>ctx};
  g.addEventListener("nu:settings-change",e=>apply(e.detail||prefs()));
 })(window);
