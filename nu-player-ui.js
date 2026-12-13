@@ -516,14 +516,14 @@ function init(){
   const picker=el("select",{id:"nu-home-language","aria-label":"Interface language"});
   [["en","🇬🇧 English"],["zh","🇨🇳 中文"],["hi","🇮🇳 हिन्दी"],["es","🇪🇸 Español"],["pt","🇵🇹 Português"],["fr","🇫🇷 Français"],["ja","🇯🇵 日本語"],["fa","🇮🇷 فارسی"],["ar","🇸🇦 العربية"]].forEach(([v,n])=>{const o=el("option",{value:v},n);picker.append(o);});
   picker.value=state.language;wrap.append(picker);header.insertBefore(wrap,header.querySelector("#menu-open"));
-  picker.addEventListener("change",()=>{state.language=picker.value;document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";const inDialog=document.getElementById("nu-language");if(inDialog)inDialog.value=state.language;save(state);applySettingsLocale(state.language);});
+  picker.addEventListener("change",()=>{state.language=picker.value;document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";const inDialog=document.getElementById("nu-language");if(inDialog)inDialog.value=state.language;save(state);applySettingsLocale(state.language,dialog);});
  }
 
  const tabs=[...dialog.querySelectorAll("[data-tab]")],panels=[...dialog.querySelectorAll("[data-panel]")];
  function activate(name){tabs.forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===name)));panels.forEach(p=>p.hidden=p.dataset.panel!==name);if(name==="wallet")renderWallet();}
  tabs.forEach(b=>b.addEventListener("click",()=>activate(b.dataset.tab)));
  dialog.querySelector("#nu-language").value=state.language;
- dialog.querySelector("#nu-language").addEventListener("change",e=>{state.language=e.target.value;document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";const homePicker=document.getElementById("nu-home-language");if(homePicker)homePicker.value=state.language;save(state);applySettingsLocale(state.language);dialog.querySelector("#nu-settings-status").textContent=localeCopy[state.language]?.[19]||"Language preference saved.";});
+ dialog.querySelector("#nu-language").addEventListener("change",e=>{state.language=e.target.value;document.documentElement.lang=state.language;document.documentElement.dir=["fa","ar"].includes(state.language)?"rtl":"ltr";const homePicker=document.getElementById("nu-home-language");if(homePicker)homePicker.value=state.language;save(state);applySettingsLocale(state.language,dialog);dialog.querySelector("#nu-settings-status").textContent=localeCopy[state.language]?.[19]||"Language preference saved.";});
  const audioRoot=dialog.querySelector("#nu-audio-controls");
  for(const [key,label] of [["master","Master"],["music","Music"],["ambience","Ambience"],["effects","Game / UI effects"],["narration","Narration / assistive"]]){
   const wrap=el("label",{class:"nu-setting-field"},label+" · "+state[key]+"%"),range=el("input",{type:"range",min:"0",max:"100",value:String(state[key]),"aria-label":label+" volume"});range.addEventListener("input",()=>{state[key]=clamp(range.value,0,100);wrap.firstChild.textContent=label+" · "+state[key]+"%";save(state);});wrap.append(range);audioRoot.append(wrap);
