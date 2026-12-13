@@ -34,6 +34,7 @@ const { chromium } = require('playwright');
     await page.goto('http://127.0.0.1:4173/pixel-art-studio.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#pixel-canvas', { state: 'visible' });
     await page.locator('#pixel-canvas').click({ position: { x: 12, y: 12 } });
+    await page.locator('#tab-export').click();
     assert.ok(await page.locator('#export-svg').isEnabled(), 'SVG export should be available');
     await page.locator('#export-svg').click();
     await page.waitForFunction(() => {
