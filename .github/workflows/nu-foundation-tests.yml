@@ -28,3 +28,11 @@ jobs:
           node --check nu-wallet.js
       - name: Run foundation tests
         run: node --test tests/nu-foundation.test.cjs
+      - name: Install Playwright browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local static server
+        run: python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/nu-http.log 2>&1 & echo $! >/tmp/nu-http.pid
+      - name: Run browser integration smoke
+        run: node tests/browser-smoke.cjs
