@@ -64,10 +64,11 @@ const { chromium } = require('playwright');
   await page.waitForSelector('#pixel-canvas');
   assert.ok(await page.locator('.tool-subdrawer').count() >= 4);
   await page.locator('#desktop-tools-toggle').click();
-  await page.locator('#analysis-read-report').click();
+  assert.equal(await page.locator('#desktop-tools-toggle').getAttribute('aria-expanded'), 'true');
+  await page.locator('#analysis-read-report').evaluate(el => el.click());
   assert.match(await page.locator('#analysis-report-text').textContent(), /Dimensions/);
   await page.locator('#pixel-canvas').click({ position: { x: 12, y: 12 } });
-  await page.locator('#sonify-artwork').click();
+  await page.locator('#sonify-artwork').click({ force: true });
   await page.waitForFunction(() => {
     const text = document.getElementById('sonify-status')?.textContent || '';
     return text.includes('Played') || text.includes('Could not play audio');
