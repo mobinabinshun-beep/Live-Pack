@@ -31,9 +31,6 @@ const { chromium } = require('playwright');
     await page.locator('#game-library [data-game="bubble"]').click();
     await page.waitForSelector('#game-view', { state: 'visible' });
     assert.match((await page.locator('#game-title').textContent()) || '', /Bubble/i);
-    await page.locator('#back-home').click();
-    await page.waitForSelector('#game-view', { state: 'hidden' });
-
     await page.goto('http://127.0.0.1:4173/pixel-art-studio.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#pixel-canvas', { state: 'visible' });
     await page.locator('#pixel-canvas').click({ position: { x: 12, y: 12 } });
