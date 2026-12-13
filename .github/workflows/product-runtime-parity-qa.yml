@@ -1,0 +1,169 @@
+name: Product to Live-Pack exact runtime parity and candidate QA
+
+on:
+  push:
+    branches:
+      - sync/product-runtime-allowlist-2026-12-13
+    paths:
+      - "nu-arcane-shield.css"
+      - "nu-games.js"
+      - "nu-player-ui.js"
+      - "build-info.json"
+      - ".github/workflows/product-runtime-parity-qa.yml"
+  pull_request:
+    paths:
+      - "nu-arcane-shield.css"
+      - "nu-games.js"
+      - "nu-player-ui.js"
+      - "build-info.json"
+      - ".github/workflows/product-runtime-parity-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: product-runtime-parity-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  exact-candidate:
+    name: 65-file parity, full Product regression and built dual-pack browser QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out exact Live-Pack candidate
+        uses: actions/checkout@v4
+        with:
+          path: live-pack
+          fetch-depth: 0
+      - name: Check out exact Product source
+        uses: actions/checkout@v4
+        with:
+          repository: mobinabinshun-beep/mobinabinshun-beep
+          ref: 03907a937079ed36b54a33257ec6a09f2be5e110
+          path: product-source
+          fetch-depth: 0
+      - name: Check out pinned Emergency pack
+        uses: actions/checkout@v4
+        with:
+          repository: mobinabinshun-beep/Emergency-Live-Pack
+          ref: 13d7e2fff4f72b3796c97733a92ba1659d4101f1
+          path: emergency-source
+          fetch-depth: 0
+      - name: Set up Node and Python
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify 64 runtime files match Product exactly (build-info is provenance metadata)
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          product=Path("product-source")
+          live=Path("live-pack")
+          allowlist=(product/".github/security/publication-guard/runtime-allowlist.txt").read_text(encoding="utf-8").splitlines()
+          paths=[x.strip() for x in allowlist if x.strip() and not x.lstrip().startswith("#")]
+          checked=0
+          for rel in paths:
+              if rel == "build-info.json":
+                  continue
+              p=product/rel
+              l=live/rel
+              assert p.is_file() and l.is_file(), f"Missing runtime path: {rel}"
+              ph=hashlib.sha256(p.read_bytes()).hexdigest()
+              lh=hashlib.sha256(l.read_bytes()).hexdigest()
+              assert ph == lh, f"Runtime drift remains in {rel}: Product={ph} Live-Pack={lh}"
+              checked += 1
+          assert checked == 64, f"Expected 64 runtime files, checked {checked}"
+          print(f"PASS: {checked}/64 runtime files byte-identical; build-info.json handled as provenance metadata.")
+          PY
+      - name: Check every Live-Pack root JavaScript module
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find live-pack -maxdepth 1 -type f -name '*.js' -print0)
+      - name: Run complete Product Node regression suite on exact source
+        working-directory: product-source
+        run: |
+          node --test tests/*.test.js
+          node --test .github/tests/issue-mentor-demo.test.js
+      - name: Run Product Python builder and report-contract tests on exact source
+        working-directory: product-source
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Prepare local dual-pack manifest for this exact Main candidate
+        working-directory: product-source
+        env:
+          LIVE_PACK_SHA: \${{ github.sha }}
+          QA_RUN_ID: \${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path("dual-pack-manifest.json")
+          data=json.loads(p.read_text(encoding="utf-8"))
+          data["main"]["packCommit"]=os.environ["LIVE_PACK_SHA"]
+          data["main"]["machineQaRunId"]=int(os.environ["QA_RUN_ID"])
+          p.write_text(json.dumps(data,indent=2)+"\n",encoding="utf-8")
+          PY
+      - name: Build exact Product + Live-Pack + Emergency candidate
+        working-directory: product-source
+        env:
+          PRODUCT_SHA: 03907a937079ed36b54a33257ec6a09f2be5e110
+          LIVE_PACK_SHA: \${{ github.sha }}
+          EMERGENCY_SHA: 13d7e2fff4f72b3796c97733a92ba1659d4101f1
+          QA_RUN_ID: \${{ github.run_id }}
+        run: |
+          python scripts/build_dual_pack_site.py \
+            --product-source . \
+            --main-source ../live-pack \
+            --emergency-source ../emergency-source \
+            --output site \
+            --product-source-sha "$PRODUCT_SHA" \
+            --main-pack-sha "$LIVE_PACK_SHA" \
+            --emergency-pack-sha "$EMERGENCY_SHA" \
+            --main-machine-run-id "$QA_RUN_ID" \
+            --main-validation-run-id "$QA_RUN_ID" \
+            --expected-main-file-count 65 \
+            --expected-emergency-file-count 63
+      - name: Install Playwright Chromium
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Start exact candidate server
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory product-source/site > /tmp/dual-pack-candidate.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/dual-pack-candidate.log
+          exit 1
+      - name: Run full dual-pack Home/Launcher/Gateway/runtime-identity browser smoke
+        run: |
+          python product-source/tests/dual_pack_hub_browser_smoke.py \
+            --base-url http://127.0.0.1:8765 \
+            --output-dir artifacts/dual-pack-browser
+      - name: Run six-viewport Gate Pack geometry and dual-pack runtime identity smoke
+        run: |
+          python product-source/tests/gate_pack_mobile_geometry.py \
+            --base-url http://127.0.0.1:8765 \
+            --output-dir artifacts/gate-pack-mobile-geometry
+      - name: Run zero-value HUD desktop/mobile browser smoke
+        run: python product-source/tests/nu-zero-value-hud-browser-smoke.py --base-url http://127.0.0.1:8765
+      - name: Run Studio browser interaction smoke
+        run: python product-source/tests/nu-studio-browser-smoke.py --base-url http://127.0.0.1:8765 --browser chromium --require-mix
+      - name: Run Launcher identity desktop/mobile browser smoke
+        run: python product-source/tests/nu-launcher-identities-browser-smoke.py --base-url http://127.0.0.1:8765 --browser chromium
+      - name: Preserve exact-candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: product-live-pack-candidate-\${{ github.run_id }}
+          path: artifacts
+          if-no-files-found: warn
+          retention-days: 30
