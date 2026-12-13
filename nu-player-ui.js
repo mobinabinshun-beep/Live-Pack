@@ -480,7 +480,7 @@ function applySettingsLocale(lang,dialog){
  const walker=document.createTreeWalker(dialog,4);let node;
  while((node=walker.nextNode())){if(node.__nuLocaleSource===undefined)node.__nuLocaleSource=node.nodeValue;const raw=node.__nuLocaleSource,trimmed=raw.trim();if(Object.prototype.hasOwnProperty.call(map,trimmed)){const start=raw.match(/^\\s*/)?.[0]||"",end=raw.match(/\\s*$/)?.[0]||"";node.nodeValue=start+map[trimmed]+end;}}
  dialog.querySelectorAll("[aria-label]").forEach(node=>{if(node.getAttribute("aria-label")==="Close settings")node.setAttribute("aria-label",values[18]);});
- const homeLabel=document.querySelector(".nu-home-language");if(homeLabel&&homeLabel.firstChild)homeLabel.firstChild.nodeValue=lang==="en"?"Language ":lang==="fa"?"زبان ":lang==="ar"?"اللغة ":"Language ";
+ const homeLabel=document.querySelector(".nu-home-language");if(homeLabel&&homeLabel.firstChild)homeLabel.firstChild.nodeValue=values[8]+" ";
 }
 
 function read(){try{return Object.assign({},defaults,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(_){return {...defaults}}}
