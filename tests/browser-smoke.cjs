@@ -66,7 +66,6 @@ const { chromium } = require('playwright');
     await page.locator('#audio-close').click();
     await page.locator('#menu-open').click();
     await page.waitForSelector('#menu.open');
-    await page.locator('#menu-open').click();
     await page.locator('#menu-profile-group > summary').click();
     await page.locator('#menu-profile').click();
     await page.waitForSelector('#profile-view', { state: 'visible' });
