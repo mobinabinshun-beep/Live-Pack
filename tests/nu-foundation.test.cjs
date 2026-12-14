@@ -297,7 +297,7 @@ test('Level-2 Arcane Shield plus level-2 N-BI fits ten successful shots inside n
     mana: 90, manaCapsules: 9, upgrade: 2, arcaneShieldLevel: 2,
     arcaneShieldCharge: 0, arcaneShieldUsedWaveIds: []
   }, 'chaos');
-  const charged = wallet.chargeArcaneShield(started.state, 'in-game');
+  const charged = wallet.chargeArcaneShield(started.state, 'in_game');
   assert.equal(charged.ok, true);
   assert.equal(charged.state.mana, 80);
   assert.equal(charged.state.arcaneShieldCharge, 10);
