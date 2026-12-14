@@ -400,7 +400,7 @@ function initTargets(){
  while(points.length<count&&fallback++<1600){
   const margin=22;
   const x=rnd(margin,w-margin);
-  const y=rnd(70,Math.max(90,h-38));
+  const y=state.game==="chaos"?rnd(70,Math.max(90,h*.43)):rnd(70,Math.max(90,h-38));
   if(readingRect&&x>readingRect.left-18&&x<readingRect.right+18&&y>readingRect.top-18&&y<readingRect.bottom+18)continue;
   if(points.some(p=>Math.hypot(p.x-x,p.y-y)<minGap*.48))continue;
   points.push({x,y});
@@ -412,7 +412,7 @@ function initTargets(){
   gameId:state.game,waveId:state.save.activeWave&&state.save.activeWave.id||null,
   x:p.x,y:p.y,r:state.game==="bubble"?rnd(25,39):state.game==="mana"?rnd(4,6):rnd(15,23),
   hp:1,phase:Math.random()*6,vx:rnd(-.34,.34),vy:rnd(-.26,.26),
-  speed:state.game==="chaos"?Math.min(8,Math.pow(2,i)):1,alive:true,damaged:false
+  speed:state.game==="chaos"?Math.min(2.1,.8+i*.14):1,alive:true,damaged:false
  }));
  lastGameObjectHoverId=null;
  state.targets.forEach(target=>recordGameObjectEvent(target,"spawn","spawned","game-runtime",{x:target.x,y:target.y,radius:target.r}));
