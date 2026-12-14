@@ -197,11 +197,12 @@ test('Main menu has four RTL expandable categories and mini-games live under Gam
 test('City library has an independent glass shelf and scrollable reading window', () => {
   const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const library = fs.readFileSync(path.join(__dirname,'../nu-library.js'),'utf8');
+  const css = fs.readFileSync(path.join(__dirname,'../nu-world.css'),'utf8');
   assert.match(html,/id="library-view"/);
   assert.match(html,/id="library-reading-window"/);
   assert.match(html,/id="library-page-content"/);
   assert.match(library,/function showBook/);
   assert.match(library,/function closeBook/);
-  assert.match(library,/scroll-snap/);
+  assert.match(css,/scroll-snap-type/);
   assert.match(library,/sim-pixel/);
 });
