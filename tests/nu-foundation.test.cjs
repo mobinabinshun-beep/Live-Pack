@@ -209,3 +209,83 @@ test('City library has an independent glass shelf and scrollable reading window'
   assert.match(css,/scroll-snap-type/);
   assert.match(library,/sim-pixel/);
 });
+
+
+test('Generation 1 progression grants one X Credit for every ten Levels', () => {
+  const wallet = require('../nu-wallet.js');
+  const granted = wallet.grantXP({ level: 9, xp: 99, xCredits: 0 }, 1, { id: 'milestone-level-10' });
+  assert.equal(granted.state.level, 10);
+  assert.equal(granted.state.xCredits, 1);
+  assert.equal(granted.xCreditsEarned, 1);
+
+  const started = wallet.beginWave({ level: 19, xp: 99, xCredits: 0 }, 'chaos');
+  const earned = wallet.recordWaveDelta(started.state, 'xp', 1, 'GAME_REWARD', { successfulInteraction: true });
+  assert.equal(earned.state.level, 20);
+  assert.equal(earned.state.xCredits, 1);
+  const settled = wallet.settleWave(earned.state, 'completed');
+  assert.ok(settled.transactions.some(tx => tx.asset === 'xCredits' && tx.signedAmount === 1));
+});
+
+test('X-to-N conversion is explicit, 100-to-1, and idempotent', () => {
+  const wallet = require('../nu-wallet.js');
+  const converted = wallet.convertXCreditsToNCredit({ xCredits: 100, nCredits: 0 }, { id: 'convert-100-x' });
+  assert.equal(converted.ok, true);
+  assert.equal(converted.state.xCredits, 0);
+  assert.equal(converted.state.nCredits, 1);
+  const duplicate = wallet.convertXCreditsToNCredit(converted.state, { id: 'convert-100-x' });
+  assert.equal(duplicate.ok, false);
+  assert.equal(duplicate.reason, 'DUPLICATE_TRANSACTION');
+});
+
+test('N-BI cannon has nine upgrade steps and each step reduces shot cost by one Mana', () => {
+  const wallet = require('../nu-wallet.js');
+  for (let level = 0; level <= 9; level++) {
+    assert.equal(wallet.nbiShotCost({ upgrade: level }), 10 - level);
+  }
+  const upgraded = wallet.upgradeNbiCannon({ nCredits: 10, upgrade: 0 }, { id: 'nbi-upgrade-1' });
+  assert.equal(upgraded.ok, true);
+  assert.equal(upgraded.state.nCredits, 0);
+  assert.equal(upgraded.upgrade, 1);
+  assert.equal(upgraded.shotCost, 9);
+  const maxed = wallet.upgradeNbiCannon({ nCredits: 100, upgrade: 9 }, { id: 'nbi-upgrade-max' });
+  assert.equal(maxed.ok, false);
+  assert.equal(maxed.reason, 'MAX_CANNON_UPGRADE');
+});
+
+test('N-BI shots spend the current upgrade cost and only successful shots count', () => {
+  const wallet = require('../nu-wallet.js');
+  const started = wallet.beginWave({ mana: 9, manaCapsules: 1, upgrade: 1 }, 'chaos');
+  const registered = wallet.registerChaosTargets(started.state, ['target-1']);
+  const shot = wallet.fireNbiShot(registered.state, 'target-1');
+  assert.equal(shot.ok, true);
+  assert.equal(shot.manaSpent, 9);
+  assert.equal(shot.state.mana, 0);
+  assert.equal(shot.state.activeWave.successfulInteractions, 1);
+  assert.ok(shot.state.activeWave.neutralizedChaosTargetIds.includes('target-1'));
+
+  const lowManaWave = wallet.beginWave({ mana: 8, manaCapsules: 1, upgrade: 1 }, 'chaos');
+  const lowManaTargets = wallet.registerChaosTargets(lowManaWave.state, ['target-2']);
+  const blocked = wallet.fireNbiShot(lowManaTargets.state, 'target-2');
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.reason, 'INSUFFICIENT_MANA');
+  assert.equal(blocked.state.activeWave.successfulInteractions, 0);
+  assert.ok(blocked.state.activeWave.pendingChaosTargetIds.includes('target-2'));
+});
+
+test('Mana capacity upgrade retains its existing one-X-credit and ten-Mana grant rule', () => {
+  const wallet = require('../nu-wallet.js');
+  const result = wallet.upgradeManaCapacity({ xCredits: 1, manaCapsules: 1, mana: 0 }, { id: 'mana-capacity-1' });
+  assert.equal(result.ok, true);
+  assert.equal(result.xCreditsSpent, 1);
+  assert.equal(result.manaGranted, 10);
+  assert.equal(result.state.manaCapsules, 2);
+  assert.equal(result.state.mana, 10);
+});
+
+test('Chaos Attack always has ten target opportunities and keeps misses outside success count', () => {
+  const games = fs.readFileSync(path.join(__dirname, '../nu-games.js'), 'utf8');
+  assert.match(games, /const nextRoundLimit=10;/);
+  assert.doesNotMatch(games, /Math\.min\(9,Math\.floor\(state\.save\.mana\/10\)\)/);
+  assert.match(games, /completed_10_successful_interactions/);
+  assert.match(games, /if\(!target\).*?miss/s);
+});
