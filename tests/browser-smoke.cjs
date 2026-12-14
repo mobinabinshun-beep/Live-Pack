@@ -98,7 +98,7 @@ const { chromium } = require('playwright');
       await exitGameViaGateway('core game ' + id);
     }
 
-    // Chaos is intentionally gated until the local demo save has at least 10 Mana.
+    // Chaos requires enough Mana for one current-cost shot; the round itself always has ten opportunities.
     await page.locator('#game-library [data-game="chaos"]').click();
     await page.waitForFunction(() => (document.getElementById('transaction-toast')?.textContent || '').includes('CHAOS ATTACK LOCKED'));
     assert.match((await page.locator('#transaction-toast').textContent()) || '', /CHAOS ATTACK LOCKED/i); // visibility is tracked as a separate UX defect.
@@ -107,7 +107,9 @@ const { chromium } = require('playwright');
     await page.evaluate(() => {
       const key = 'nu-world-save-v1';
       const save = JSON.parse(localStorage.getItem(key) || '{}');
-      save.mana = Math.max(10, Number(save.mana) || 0);
+      save.manaCapsules = 9;
+      save.mana = 90;
+      save.upgrade = 1;
       localStorage.setItem(key, JSON.stringify(save));
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -119,6 +121,21 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#game-view.active');
     assert.match((await page.locator('#game-title').textContent()) || '', /Chaos/i);
     await assertGateHiddenOutsideHome('core game chaos');
+    const chaosInfo = (await page.locator('#game-info').textContent()) || '';
+    assert.match(chaosInfo, /10 target opportunities/i);
+    assert.match(chaosInfo, /9 Mana/i);
+    await page.locator('#game-canvas').focus();
+    await page.locator('#game-canvas').evaluate(canvas => {
+      for (let i = 0; i < 10; i++) {
+        canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      }
+    });
+    await page.waitForFunction(() => (document.getElementById('game-info')?.textContent || '').includes('Round complete.'));
+    const chaosSettlement = await page.evaluate(() => JSON.parse(localStorage.getItem('nu-world-save-v1') || '{}'));
+    assert.equal(chaosSettlement.lastSettledWave?.successfulInteractions, 10,
+      'ten successful N-BI interactions must settle the Chaos wave');
+    assert.equal(chaosSettlement.lastSettledWave?.reason, 'completed_10_successful_interactions');
+    assert.equal(chaosSettlement.mana, 0, 'ten level-1-upgrade shots spend 90 Mana from nine containers');
     await exitGameViaGateway('core game chaos');
 
     await page.goto('http://127.0.0.1:4173/pixel-art-studio.html', { waitUntil: 'domcontentloaded' });
