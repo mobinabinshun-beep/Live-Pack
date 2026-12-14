@@ -35,6 +35,19 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#pixel-canvas', { state: 'visible' });
     await page.locator('#pixel-canvas').click({ position: { x: 12, y: 12 } });
     assert.ok(await page.locator('#pixel-canvas').isVisible(), 'Studio canvas should be available');
+
+    await page.goto('http://127.0.0.1:4173/random-games.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#menu [data-game]');
+    assert.equal(await page.locator('#menu [data-game]').count(), 4, 'four isolated mini-games should be available');
+    await page.locator('#menu [data-game="tank"]').click();
+    await page.waitForSelector('#play.active');
+    assert.match((await page.locator('#game-title').textContent()) || '', /Tank/i);
+    await page.locator('#pause').click();
+    assert.match((await page.locator('#status').textContent()) || '', /Paused/i);
+    await page.locator('#pause').click();
+    await page.keyboard.press('Space');
+    await page.locator('#exit').click();
+    await page.waitForSelector('#menu:not(.hidden)');
     assert.equal(pageErrors.length, 0, 'browser runtime errors: ' + pageErrors.join(' | '));
 
     process.stdout.write('N.U browser smoke passed: Home menu, profile privacy scope, Bubble Hunt launch and Studio canvas.\n');
