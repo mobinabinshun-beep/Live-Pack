@@ -155,7 +155,7 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#runtime-identity-list .identity-card');
     const runtimeIdentity = await page.locator('#runtime-identity-list .identity-card').innerText();
     assert.match(runtimeIdentity, /MAIN LIVE-PACK · RUNNING/);
-    assert.match(runtimeIdentity, /0\.5\.8-gen1-random-mini-games/);
+    assert.match(runtimeIdentity, /0\.5\.9-gen1-owner-experience-qa/);
     assert.match(runtimeIdentity, /PASS · exact runtime SHA/);
     assert.ok(runtimeIdentity.includes(runtimeSha), 'runtime identity must expose the exact published Build ID and Pack SHA');
     assert.ok(runtimeIdentity.includes('49216947218') && runtimeIdentity.includes('49216947258'), 'runtime identity must expose both same-commit Machine QA runs');
