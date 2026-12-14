@@ -165,7 +165,8 @@ test('Procedural world audio stays silent until explicit activation and supports
     Math,Promise,Object
   };
   sandbox.window=sandbox;
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../nu-audio-world.js'),'utf8'),sandbox);
+  const index=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  vm.runInNewContext(inlineByMarker(index,'/* N.U local-first procedural soundscape.'),sandbox);
   assert.equal(activations,0,'soundscape must not autoplay on page load');
   assert.equal(sandbox.NUAudioWorld.isEnabled(),false);
   await sandbox.NUAudioWorld.start('world');
