@@ -70,6 +70,9 @@ const { chromium } = require('playwright');
     assert.ok(runtimeIdentity.includes(runtimeSha), 'runtime identity must expose the exact published Build ID and Pack SHA');
     assert.ok(runtimeIdentity.includes('49186613025') && runtimeIdentity.includes('49186613061'), 'runtime identity must expose both same-commit Machine QA runs');
     assert.equal(await page.locator('#runtime-identity-list a.identity-link').count(), 3, 'two Machine QA links and one exact source link should be visible');
+    assert.equal(await page.locator('#candidate-identity-list .identity-card').count(), 0, 'archived candidates must not appear as parallel runtime choices');
+    assert.match(await page.locator('#candidate-identity-empty').innerText(), /No parallel candidate runtime is published or selectable/);
+
 
     await page.goto('http://127.0.0.1:4173/random-games.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#menu [data-game]');
