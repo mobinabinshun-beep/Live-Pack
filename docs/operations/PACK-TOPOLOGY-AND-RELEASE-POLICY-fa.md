@@ -15,15 +15,14 @@
 9. شناسهٔ Runtime باید از artifact واقعی منتشرشده تولید شود. هیچ‌گاه Build ID یا Pack SHA را دستی و بدون ساخت/انتشار همان artifact تغییر ندهید.
 10. هر بار که Runtime عمومی با Main هم‌تراز نیست، از مالک/تستر Human QA درخواست نشود؛ ابتدا نسخهٔ عمومی و شناسهٔ Runtime باید به commit تأییدشدهٔ Main برسند.
 
-## ثبت وضعیت کشف‌شده در 2026-12-14
+## وضعیت جاری — 2026-12-14
 
-- Live-Pack `main`: `4de7f2147d39d3eb273fa84c319baf1e6bb56d6c` در زمان ممیزی.
-- Runtime identity گزارش‌شده توسط مالک: `0.5.7-gen1-issue-mentor-demo` با Build/Pack SHA برابر `5f735f1cc65be4a6eb11d0a3be54b6d586f7f3b5`. این شناسه با Main فعلی هم‌تراز نیست و باید پس از انتشار واقعی دوباره خوانده شود.
-- Emergency main: `13d7e2fff4f72b3796c97733a92ba1659d4101f1`؛ snapshot دارای 83 فایل و 10 شاخهٔ ثبت‌شده است.
-- Emergency با Live-Pack فعلی همسان نیست: 24 فایل هم‌نام با محتوای متفاوت، 14 فایل فقط در Main، و 19 فایل فقط در Emergency مشاهده شد. بخش بزرگی از تفاوت‌ها مربوط به namespace اضطراری و نسخه‌های قدیمی‌تر Runtime است؛ بنابراین ادغام کورکورانه ممنوع است.
-- Emergency PRهای باز در زمان ممیزی: #4 cleanup/return، #7 و #8 مستندات/هویت، #9 Street Stars. این موارد تا تعیین تکلیف باید از انتشار و فعالیت مستقل خارج شوند؛ هیچ‌کدام Human QA تأییدشده نیستند.
-- Live-Pack PRهای باز در زمان ممیزی: #4 Audio Lab و #5 Pack Switcher. این‌ها کاندیدهای مستقل‌اند، نه قابلیت منتشرشده؛ مسیر عمومی نباید دو پک را نمایش دهد.
-- workflow مخزن Live-Pack فقط validation است. انتشار Pages در مخزن Product و workflow اختصاصی آن انجام می‌شود؛ push به Live-Pack به‌تنهایی به معنی انتشار نیست.
+- Live-Pack `main`: `02916de4e45f9b43cf1d16e65073888ba2e4ff59`؛ نسخه `0.5.8-gen1-random-mini-games` و 67 فایل runtime.
+- Machine QA روی همین commit: PASS، run `49186206422`؛ push validation PASS، run `49186206416`.
+- قابلیت Emergency باقیماندهٔ قابل‌انتقال: چهار mini-game مستقل در `random-games.html` (F1، Tank، Blocks، Pong). این صفحه با کلید محلی `nu-random-games-v1` امتیازها را ذخیره می‌کند و Wallet مشترک را لمس نمی‌کند؛ لینک آن از Home اضافه شده و تست‌های static/browser دارد.
+- Emergency `main`: `9e42ba8c946a632c91dfcb73968348b73d8cc9bb`؛ working tree فقط `.nojekyll`، 10 refs روی یک SHA، صفر PR باز. GitHub Pages setting همچنان ENABLED_UNVERIFIED است و خاموش‌بودنش تأیید نشده.
+- انتشار عمومی commit `02916de4...` در حال انجام از مسیر Product تک‌پکی است؛ Human QA و Owner Approval تا دریافت تأیید انسانی PENDING می‌مانند.
+- تجربه‌های دیگری مانند emergency-demo (صرفاً wrapper)، workflowهای اضطراری، validatorها و اسناد QA به Runtime منتقل نشدند؛ شواهدشان در آرشیو باقی است. کاندید Street Stars نیز به‌دلیل placeholder art و نبود Human QA وارد دمو نشد.
 
 ## قاعدهٔ انتقال Emergency
 
