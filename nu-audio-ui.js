@@ -24,6 +24,7 @@
  const dialog=$("nu-audio-dialog"),menuButton=$("menu-sound");
  if(!dialog||!menuButton)return;
  sync();
+ save();
  menuButton.addEventListener("click",()=>{
   const close=$("menu-close");if(close)close.click();
   if(!dialog.open)dialog.showModal();
