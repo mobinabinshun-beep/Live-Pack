@@ -1,0 +1,606 @@
+{
+  "schema": "NUGS-EMERGENCY-PACK/1",
+  "packId": "NUGS-EMERGENCY-LIVE-PACK",
+  "packVersion": "EMERGENCY-L2-CANDIDATE-2026-12-07.5",
+  "status": "MANUAL-DEMO-CANDIDATE",
+  "temporary": true,
+  "createdDate": "2026-12-01",
+  "emergencyRepository": "mobinabinshun-beep/Emergency-Live-Pack",
+  "mainLivePackRepository": "mobinabinshun-beep/Live-Pack",
+  "sourceRuntimeRef": "main",
+  "sourceRuntimeCommit": "fef2eccca1cb0cb39b1e8a26040326f5b3f17f43",
+  "sourceFileCount": 63,
+  "files": [
+    {
+      "path": ".nojekyll",
+      "gitBlobSha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "verify": false
+    },
+    {
+      "path": "404.html",
+      "gitBlobSha": "e84aefc13f3dfbe56f6551d206d0cbb01df023d7",
+      "bytes": 789,
+      "verify": true
+    },
+    {
+      "path": "assets/material/Mana-icon-in-the-game-N-U (1).svg",
+      "gitBlobSha": "8d440f42ccdf7ee358481fbf876ccf3af2d38bf7",
+      "bytes": 1019,
+      "verify": true
+    },
+    {
+      "path": "assets/material/Mana-icon-in-the-game-N-U (2).svg",
+      "gitBlobSha": "2f130553ea0329185b8ee15b8934aa3cbf402978",
+      "bytes": 767,
+      "verify": true
+    },
+    {
+      "path": "assets/material/Mana-icon-in-the-game-N-U (3).svg",
+      "gitBlobSha": "f3f0cc17e617050eabc732c0bc5a2f47b5ddd21d",
+      "bytes": 571,
+      "verify": true
+    },
+    {
+      "path": "assets/material/Mana-icon-in-the-game-N-U (4).svg",
+      "gitBlobSha": "bbfeb328fe5318554308ac9fb7efd31a9ec978f0",
+      "bytes": 487,
+      "verify": true
+    },
+    {
+      "path": "assets/material/Mana-icon-in-the-game-N-U.svg",
+      "gitBlobSha": "246f8b2ff245e0fdd546c319259e5d69e659d922",
+      "bytes": 1035,
+      "verify": true
+    },
+    {
+      "path": "assets/material/nu-arcane-shield.svg",
+      "gitBlobSha": "34a0c1e4bef2ecb5b43b6ae415604174e5848bb1",
+      "bytes": 1057,
+      "verify": true
+    },
+    {
+      "path": "assets/nu-hp-pill-golden-pixel.svg",
+      "gitBlobSha": "d01a959d1f6c2a512a910be7c77c9f4f449993bf",
+      "bytes": 1130,
+      "verify": true
+    },
+    {
+      "path": "build-info.json",
+      "gitBlobSha": "2773e62e25c03b74236042a71cf4b6bc63a0ada3",
+      "bytes": 7935,
+      "verify": true
+    },
+    {
+      "path": "casino.html",
+      "gitBlobSha": "6f79c5c4920d2272e180c8c0f1579240acc8a6b4",
+      "bytes": 6123,
+      "verify": true
+    },
+    {
+      "path": "exchange.html",
+      "gitBlobSha": "acd8a0ba4075595aee1b6efd38813bfb0a2b13e1",
+      "bytes": 12665,
+      "verify": true
+    },
+    {
+      "path": "health.txt",
+      "gitBlobSha": "c479be8185a354c637cf416e1d3cc59b7b37777d",
+      "bytes": 74,
+      "verify": true
+    },
+    {
+      "path": "index.html",
+      "gitBlobSha": "0a68eb158f78f2906288056b74e96907852f9ed9",
+      "bytes": 37150,
+      "verify": true
+    },
+    {
+      "path": "launcher.html",
+      "gitBlobSha": "79509be839c00027635351b2723a6e9782728714",
+      "bytes": 11214,
+      "verify": true
+    },
+    {
+      "path": "nu-arcane-shield.css",
+      "gitBlobSha": "74870de659d370e5397db8ab62e67ef213df95a5",
+      "bytes": 2502,
+      "verify": true
+    },
+    {
+      "path": "nu-background-engine.js",
+      "gitBlobSha": "69440a986c520d27261e93406088d3a548cb5b6a",
+      "bytes": 3574,
+      "verify": true
+    },
+    {
+      "path": "nu-casino.css",
+      "gitBlobSha": "3d0bc20e02f115175bcd530f30cbe4982d705b23",
+      "bytes": 6076,
+      "verify": true
+    },
+    {
+      "path": "nu-casino.js",
+      "gitBlobSha": "301a1d8a557aa737d6fb61183780f731f59d1689",
+      "bytes": 8014,
+      "verify": true
+    },
+    {
+      "path": "nu-controller-pointer.js",
+      "gitBlobSha": "63f7de60998509d0b7165590f2f5fa904358da11",
+      "bytes": 13154,
+      "verify": true
+    },
+    {
+      "path": "nu-dynamic-layers.js",
+      "gitBlobSha": "159770a616085bf6d38066893719710a3a0450ed",
+      "bytes": 4477,
+      "verify": true
+    },
+    {
+      "path": "nu-engine.js",
+      "gitBlobSha": "e54c9672f6132a1a1231fafada69c1142f3b3dcd",
+      "bytes": 4582,
+      "verify": true
+    },
+    {
+      "path": "nu-exchange-analytics.js",
+      "gitBlobSha": "aed20b76eb34bf457484f5da58db1a7d694788a8",
+      "bytes": 3692,
+      "verify": true
+    },
+    {
+      "path": "nu-exchange-core.js",
+      "gitBlobSha": "d85b5301323007192ad85cb2b9d6b16ff66bf07f",
+      "bytes": 3389,
+      "verify": true
+    },
+    {
+      "path": "nu-exchange-engines.js",
+      "gitBlobSha": "d27f7b008caf15907bdb895bd5f5f7e36c5af47e",
+      "bytes": 5176,
+      "verify": true
+    },
+    {
+      "path": "nu-exchange-guard.js",
+      "gitBlobSha": "ae7daeee9545d637c4923998ea8011eb1f85bc71",
+      "bytes": 1578,
+      "verify": true
+    },
+    {
+      "path": "nu-exchange-lock.js",
+      "gitBlobSha": "d408e773d160e8d3a4300fd147b23d212d5e67a4",
+      "bytes": 1306,
+      "verify": true
+    },
+    {
+      "path": "nu-exchange-replay.js",
+      "gitBlobSha": "0c9fd7456cc823ad4bcfb30f7513c32cc2e54d15",
+      "bytes": 1099,
+      "verify": true
+    },
+    {
+      "path": "nu-exchange-sw.js",
+      "gitBlobSha": "8aa58aca79563563bd0aab4032537ef76dc6d3af",
+      "bytes": 2267,
+      "verify": true
+    },
+    {
+      "path": "nu-exchange-visuals.js",
+      "gitBlobSha": "ed371acc80c7030e681a4a3c665096e25a9f3b38",
+      "bytes": 9519,
+      "verify": true
+    },
+    {
+      "path": "nu-exchange.css",
+      "gitBlobSha": "6dd932f194e56a1059e53d5ca9999b3173a6dcae",
+      "bytes": 13578,
+      "verify": true
+    },
+    {
+      "path": "nu-exchange.js",
+      "gitBlobSha": "8ed60222abb05c3457e75093cd0eb47d4c445900",
+      "bytes": 21269,
+      "verify": true
+    },
+    {
+      "path": "nu-game-render-adapter.js",
+      "gitBlobSha": "23f1e83520efeaea8cf4360adfa7f4cbe4392ec4",
+      "bytes": 1029,
+      "verify": true
+    },
+    {
+      "path": "nu-games.js",
+      "gitBlobSha": "b672d4ad4eb1f4d1f9217a154d97c5ef38ef42c6",
+      "bytes": 61920,
+      "verify": true
+    },
+    {
+      "path": "nu-gateway-pause.js",
+      "gitBlobSha": "b6ac58f6a15fc2abcf1b4c5f3fcd09ceb734d574",
+      "bytes": 1387,
+      "verify": true
+    },
+    {
+      "path": "nu-graphics-analysis.js",
+      "gitBlobSha": "73690b4545db34fde0e8335748425a0414272591",
+      "bytes": 6853,
+      "verify": true
+    },
+    {
+      "path": "nu-graphics-core.js",
+      "gitBlobSha": "4ea60934a6fa6f96402c4def961fd259a2b830bc",
+      "bytes": 2158,
+      "verify": true
+    },
+    {
+      "path": "nu-graphics-runtime.js",
+      "gitBlobSha": "eff9a7d1f552caaeac305cd4806959ac84fdb9dd",
+      "bytes": 3446,
+      "verify": true
+    },
+    {
+      "path": "nu-health.js",
+      "gitBlobSha": "a439c4c6b1a06b844d48f06f2d47d4832f6edf5e",
+      "bytes": 7483,
+      "verify": true
+    },
+    {
+      "path": "nu-hex-gateway.css",
+      "gitBlobSha": "267634aec1b626bce3054fe3639f8ec83212bc74",
+      "bytes": 6550,
+      "verify": true
+    },
+    {
+      "path": "nu-hex-gateway.js",
+      "gitBlobSha": "a1ce5b585ff8da64284a748d70ff677bb784cdd7",
+      "bytes": 13412,
+      "verify": true
+    },
+    {
+      "path": "nu-ico-export.js",
+      "gitBlobSha": "0a2f5b6013af139a6cfbbe4d88c7273f8468fae5",
+      "bytes": 3569,
+      "verify": true
+    },
+    {
+      "path": "nu-interaction-core.js",
+      "gitBlobSha": "0d783fa6339ae32a136b2ab57e6d3aab2fbe65f2",
+      "bytes": 6325,
+      "verify": true
+    },
+    {
+      "path": "nu-launcher.css",
+      "gitBlobSha": "757c957231c9bab2a41137c159384e283c2610f1",
+      "bytes": 8981,
+      "verify": true
+    },
+    {
+      "path": "nu-launcher.js",
+      "gitBlobSha": "b85c14e28bee47718560cf499801ea7067c01c60",
+      "bytes": 20658,
+      "verify": true
+    },
+    {
+      "path": "nu-market-sim.js",
+      "gitBlobSha": "2da9e9127655798988daa8018d0832df2a117925",
+      "bytes": 4211,
+      "verify": true
+    },
+    {
+      "path": "nu-materials.js",
+      "gitBlobSha": "1c7f8a8b5307b4dc184e6292788936d68573815c",
+      "bytes": 2286,
+      "verify": true
+    },
+    {
+      "path": "nu-motion.js",
+      "gitBlobSha": "b697d254ca2ef109c7f64ae62bced7c207146e8b",
+      "bytes": 1872,
+      "verify": true
+    },
+    {
+      "path": "nu-pixel-art-studio.js",
+      "gitBlobSha": "c162ac2686a011206eafb5e3f3bffd22785e7c32",
+      "bytes": 86058,
+      "verify": true
+    },
+    {
+      "path": "nu-pixel-world.js",
+      "gitBlobSha": "4fe3f69bcfe1d856b2ce1c32587eb683b716deaf",
+      "bytes": 8145,
+      "verify": true
+    },
+    {
+      "path": "nu-player-ui.js",
+      "gitBlobSha": "a692ef61080ad6980f9a76b3ededd66c4b672688",
+      "bytes": 33921,
+      "verify": true
+    },
+    {
+      "path": "nu-raster-import.js",
+      "gitBlobSha": "d0cc810c6f1ec696d9f5e25e0a04e2d4b55a03e0",
+      "bytes": 2619,
+      "verify": true
+    },
+    {
+      "path": "nu-studio-export.js",
+      "gitBlobSha": "6e5c459f5252bda026777713bc584208d9cb8b96",
+      "bytes": 1909,
+      "verify": true
+    },
+    {
+      "path": "nu-studio-layout.js",
+      "gitBlobSha": "d9f918521e6b5a066717dc09df8e9be343504036",
+      "bytes": 1792,
+      "verify": true
+    },
+    {
+      "path": "nu-studio-pro-tools.js",
+      "gitBlobSha": "165179ede9277654f3500451899d432a3ea6a360",
+      "bytes": 10531,
+      "verify": true
+    },
+    {
+      "path": "nu-svg-vectorizer.js",
+      "gitBlobSha": "ff1163e4c3358e37eb0e29e2cc52b3e1a11bc5c5",
+      "bytes": 4504,
+      "verify": true
+    },
+    {
+      "path": "nu-wallet.js",
+      "gitBlobSha": "0d8304dc7f2a1ebc0b582d3009993e8575c1bd91",
+      "bytes": 27210,
+      "verify": true
+    },
+    {
+      "path": "nu-world.css",
+      "gitBlobSha": "ddb6cb9f02fe94c2c740baeee66ccb7710ebab21",
+      "bytes": 84888,
+      "verify": true
+    },
+    {
+      "path": "pixel-art-studio.html",
+      "gitBlobSha": "c14c11fe6c3ea94dbff8dc8fc51fbd154df84013",
+      "bytes": 28093,
+      "verify": true
+    },
+    {
+      "path": "random-games.html",
+      "gitBlobSha": "fff9dc4f7970b18653f56d9cf50b2314c8e9bf67",
+      "bytes": 13192,
+      "verify": true
+    },
+    {
+      "path": "sim-pixel-demo.html",
+      "gitBlobSha": "113fec09d407efc904276dcb687943f56a4db680",
+      "bytes": 12533,
+      "verify": true
+    },
+    {
+      "path": "sim-pixel-simulation-core.js",
+      "gitBlobSha": "b9ba83861c67db8e64bcc7ee5cfe2a7c9ebe0754",
+      "bytes": 7725,
+      "verify": true
+    },
+    {
+      "path": "sitemap.xml",
+      "gitBlobSha": "b1f34ad702e05d16921f39a6ec22ea6423b79560",
+      "bytes": 199,
+      "verify": true
+    }
+  ],
+  "missingOptionalAssets": [
+    {
+      "path": "assets/nu-celestial-city.png",
+      "sourceGitBlobSha": "d73afd484ef8b459c908c1942ee0f47d27f93aa5",
+      "bytes": 2467298,
+      "reason": "Binary payload could not be transferred through the available GitHub file connector; runtime declares a procedural-renderer fallback."
+    }
+  ],
+  "dataModel": {
+    "delivery": "same-origin static files served by Emergency-Live-Pack",
+    "saveProvider": "browser localStorage",
+    "serverAuthoritativeWallet": false,
+    "crossDeviceSync": false,
+    "storageNamespace": "Emergency-only keys: nu-emergency-* and nu.emergency.*",
+    "serviceWorkerCachePrefix": "nu-emergency-exchange-offline-*",
+    "mainOriginIsolation": "Emergency Save/Wallet/preferences/cache keys are namespaced because Main and Emergency GitHub Pages project sites share the same origin."
+  },
+  "promotion": {
+    "target": "mobinabinshun-beep/Live-Pack",
+    "owner": "Line 3 automation",
+    "automaticSync": false,
+    "mergeRequired": true,
+    "eligible": false
+  },
+  "qa": {
+    "manualBrowserQa": "PENDING",
+    "humanAcceptance": "PENDING",
+    "lastMachineQa": {
+      "status": "PASS",
+      "exactCommit": "e0975611500284f1a327836eecdbe17bdf231fb0",
+      "runId": 47776325949,
+      "artifactId": 16040815772,
+      "artifactName": "emergency-machine-qa-47776325949",
+      "artifactSha256": "6163d54cafd96cecb50944880a28c8cd7db0be193e252e1ab50baba5c665be3c",
+      "artifactExpiresAt": "2026-12-21T07:59:57Z",
+      "checks": {
+        "unitTests": "PASS",
+        "manifestIntegrity": "PASS",
+        "healthProbe": "PASS",
+        "wrapper": "PASS",
+        "desktopChromium": "PASS",
+        "mobileChromium": "PASS",
+        "gameLaunchAndGatewayReturn": "PASS",
+        "launcherIdentities": "PASS",
+        "errorDiagnostics": "PASS"
+      }
+    },
+    "lastStaticValidation": {
+      "status": "PASS",
+      "exactCommit": "e0975611500284f1a327836eecdbe17bdf231fb0",
+      "runId": 47776326126,
+      "checks": "Manifest lifecycle, 62 payload hashes, build-info/manifest match, Launcher Identities and Emergency namespaces, wrapper diagnostics, negative fixtures"
+    },
+    "lastNoDeployGuard": {
+      "status": "PASS",
+      "exactCommit": "e0975611500284f1a327836eecdbe17bdf231fb0",
+      "runId": 47776325987,
+      "detail": "No deployment step executed; Pages write absent"
+    }
+  },
+  "deployment": {
+    "pages": "UNAUTHORIZED-DEPLOYMENT-INCIDENT-OPEN",
+    "blocker": "Owner/admin action required: disable this candidate repository's Pages site in Settings. Pending old run 46939532688 has been CANCELLED by the no-op guard. The old push-triggered workflow's successful deployments remain historical and were not owner-approved releases.",
+    "failedRunId": 46608237381,
+    "incidentRuns": [
+      {
+        "runId": 46938871897,
+        "headCommit": "338089cb3e57cd08c23a356dd872d83614301a4a",
+        "conclusion": "success"
+      },
+      {
+        "runId": 46939078577,
+        "headCommit": "7a3dc5d7ee30ec5c0b620b07435fafc35725f34d",
+        "conclusion": "success"
+      },
+      {
+        "runId": 46939758709,
+        "headCommit": "d909b304473568aef9bb9f725bba52dc8da88672",
+        "conclusion": "success"
+      },
+      {
+        "runId": 46939532688,
+        "headCommit": "edc28fd58e914e2a59da875e355dadf9f5bf8d8e",
+        "conclusion": "cancelled"
+      }
+    ],
+    "guardRuns": [
+      {
+        "runId": 46940038692,
+        "conclusion": "success"
+      },
+      {
+        "runId": 46940293586,
+        "conclusion": "success"
+      },
+      {
+        "runId": 46940404391,
+        "conclusion": "success"
+      }
+    ],
+    "policy": "NO_PUBLIC_DEPLOYMENT",
+    "historicalIncidentUrl": "https://mobinabinshun-beep.github.io/Emergency-Live-Pack/emergency-demo.html",
+    "settingsObservation": {
+      "observedAt": "2026-12-07",
+      "hasPages": true,
+      "ownerActionRequired": true,
+      "note": "The no-op workflow guard does not disable the repository Pages setting or remove historical deployments."
+    }
+  },
+  "emergencyOnlyChanges": [
+    "build-info.json",
+    "index.html",
+    "nu-engine.js",
+    "nu-exchange-engines.js",
+    "nu-exchange-guard.js",
+    "nu-exchange-lock.js",
+    "nu-exchange-sw.js",
+    "nu-exchange-visuals.js",
+    "nu-exchange.js",
+    "nu-games.js",
+    "nu-health.js",
+    "nu-launcher.js",
+    "nu-motion.js",
+    "pixel-art-studio.html",
+    "random-games.html"
+  ],
+  "integrityCheckedFileCount": 62,
+  "updatedDate": "2026-12-07",
+  "candidateLifecycle": {
+    "role": "LINE2_TEMPORARY_CANDIDATE_WORKSPACE",
+    "runtimeAuthority": "mobinabinshun-beep/Live-Pack",
+    "publicDeploymentAllowed": false,
+    "localPreviewAllowed": true,
+    "line2WriteScope": "Emergency-Live-Pack candidate repository only",
+    "line3PromotionRequired": true,
+    "promotionEligible": false,
+    "assessedAt": "2026-12-07",
+    "currentEmergencyHead": "e0975611500284f1a327836eecdbe17bdf231fb0",
+    "currentMainHead": "907ed843bdd00f9237afcc0ba74a0543f58d076c",
+    "candidateRepositoryHeadAtGateInstall": "8093d84d2522ddf79c4bb93c44733335c2f9ebac",
+    "sourceSnapshotAssessment": "BOOTSTRAPPED_FROM_FEF2; COMPARED_AGAINST_907ED; NOT_FULLY_REBASED",
+    "treeComparison": {
+      "commonPaths": 64,
+      "identicalBlobPaths": 49,
+      "differentBlobPaths": 15,
+      "emergencyOnlyPaths": 18,
+      "mainOnlyPaths": 3,
+      "basisEmergencyHead": "4235acc5a304d92848b00d8ac05a198a6ae78821",
+      "basisMainHead": "907ed843bdd00f9237afcc0ba74a0543f58d076c",
+      "differentPaths": [
+        "N.U-G.S-NAMING.md",
+        "build-info.json",
+        "index.html",
+        "nu-engine.js",
+        "nu-exchange-engines.js",
+        "nu-exchange-guard.js",
+        "nu-exchange-lock.js",
+        "nu-exchange-sw.js",
+        "nu-exchange-visuals.js",
+        "nu-exchange.js",
+        "nu-games.js",
+        "nu-health.js",
+        "nu-launcher.js",
+        "nu-motion.js",
+        "pixel-art-studio.html"
+      ],
+      "emergencyOnly": [
+        ".github/workflows/deploy-emergency-pages.yml",
+        ".github/workflows/emergency-candidate-validation.yml",
+        ".github/workflows/emergency-machine-qa.yml",
+        "AGENTS.md",
+        "EMERGENCY-PACK-CONTRACT-fa.md",
+        "MACHINE-QA-ARM-fa.md",
+        "MANUAL-QA-CHECKLIST-fa.md",
+        "MANUAL-QA-EXECUTION-2026-12-01-fa.md",
+        "README.md",
+        "docs/operations/MAIN-EMERGENCY-TEAM-HANDOFF-2026-12-03.md",
+        "emergency-demo.html",
+        "emergency-pack-manifest.json",
+        "random-games.html",
+        "requirements-machine-qa.txt",
+        "scripts/test-emergency-pack-validator.mjs",
+        "scripts/validate-emergency-pack.mjs",
+        "tests/test_emergency_machine_qa.py",
+        "tools/emergency_machine_qa.py"
+      ],
+      "mainOnly": [
+        ".github/workflows/continuous-pages-deploy.yml",
+        "N.U-GAME-STUDIO-REPOSITORY-BOUNDARY-fa.md",
+        "assets/nu-celestial-city.png"
+      ]
+    },
+    "manifestPathComparison": {
+      "verifiedPaths": 62,
+      "identicalBlobPaths": 47,
+      "differentBlobPaths": 14,
+      "missingInMain": [
+        "random-games.html"
+      ],
+      "missingInMainDisposition": "INTENTIONAL EMERGENCY-ONLY GENERATION-1 MINIGAME CHOOSER per MANUAL-QA-CHECKLIST-fa.md and Line-1 classification; preserve."
+    },
+    "blockers": [
+      "Manual browser QA and Human Acceptance remain PENDING.",
+      "Owner Product Approval remains PENDING.",
+      "Emergency repository Pages setting remains enabled (has_pages=true); owner/admin action is required.",
+      "Main Live-Pack still exposes an Emergency selector pointing to the historical Emergency Pages URL; Main-side correction is outside Line-2 write scope.",
+      "Optional visual asset assets/nu-celestial-city.png remains absent; procedural fallback requires manual browser confirmation.",
+      "The N.U-G.S-NAMING.md difference is a superseded historical naming note outside the runtime manifest; preserve without editing."
+    ],
+    "candidateRepositoryHeadBeforeRuntimeRefresh": "4235acc5a304d92848b00d8ac05a198a6ae78821",
+    "candidateRepositoryHeadAtAssessment": "e0975611500284f1a327836eecdbe17bdf231fb0"
+  },
+  "comparisonMainCommit": "907ed843bdd00f9237afcc0ba74a0543f58d076c"
+}
