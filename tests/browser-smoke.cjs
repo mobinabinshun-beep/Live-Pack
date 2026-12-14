@@ -57,6 +57,15 @@ const { chromium } = require('playwright');
       await page.waitForSelector('#'+id, { state: 'visible' });
     }
 
+    await page.locator('#menu-sound').click();
+    await page.waitForSelector('#nu-audio-dialog[open]');
+    assert.equal(await page.locator('#audio-ambience').count(), 1);
+    await page.locator('#audio-enable').click();
+    await page.waitForFunction(() => window.NUAudioWorld && window.NUAudioWorld.isEnabled());
+    await page.locator('#audio-stop').click();
+    await page.locator('#audio-close').click();
+    await page.locator('#menu-open').click();
+    await page.waitForSelector('#menu.open');
     await page.locator('#menu-profile').click();
     await page.waitForSelector('#profile-view', { state: 'visible' });
     const profileFileInputs = await page.locator('#profile-view input[type="file"]').count();
