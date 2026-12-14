@@ -69,8 +69,9 @@ global.NU={defaults,load:safeLoad,save:safeSave,clamp,samplePerformance,sampleNe
  function apply(p){
   if(!ctx)return;
   master.gain.setTargetAtTime(clamp((p.master??65)/100),ctx.currentTime,.04);
-  const map={ambience:"ambience",music:"music",ui:"effects",gameplay:"effects",narration:"narration",assistive:"narration"};
-  Object.entries(map).forEach(([bus,key])=>{if(buses[bus])buses[bus].gain.setTargetAtTime(clamp((p[key]??65)/100),ctx.currentTime,.04);});
+  const fallback=p.effects??65;
+  const map={ambience:p.ambience??65,music:p.music??65,ui:p.ui??fallback,gameplay:p.gameplay??fallback,narration:p.narration??fallback,assistive:p.assistive??p.narration??fallback};
+  Object.entries(map).forEach(([bus,value])=>{if(buses[bus])buses[bus].gain.setTargetAtTime(clamp(value/100),ctx.currentTime,.04);});
  }
  async function activate(){const c=ensure();if(c.state==="suspended")await c.resume();return c;}
  function connect(name,node){const c=ensure(),bus=buses[names.includes(name)?name:"ui"];node.connect(bus);return bus;}
@@ -78,9 +79,18 @@ global.NU={defaults,load:safeLoad,save:safeSave,clamp,samplePerformance,sampleNe
  function testTone(level=.5){return previewTone(440,level,"sine");}
 
  function playCue(kind){
-  const cues={click:[620,.055,"square","Interface click"],pop:[540,.09,"sine","Bubble popped"],collect:[760,.14,"triangle","Mana collected"],fire:[155,.19,"sawtooth","N-BI fired"],miss:[210,.08,"sine","Missed target"],warning:[270,.16,"square","Action unavailable"],complete:[880,.22,"triangle","Round complete"]};
+  const cues={click:[620,.055,"square","Interface click"],pop:[540,.09,"sine","Bubble popped"],collect:[760,.14,"triangle","Mana collected"],fire:[155,.19,"sawtooth","N-BI fired"],miss:[210,.08,"sine","Missed target"],warning:[270,.16,"square","Action unavailable"],complete:[880,.22,"triangle","Round complete"],bell:[880,.52,"sine","Bell chime"],door:[230,.24,"triangle","Door sound"],step:[105,.075,"sine","Footstep"],open:[620,.14,"triangle","Panel opened"],close:[360,.13,"sine","Panel closed"]};
   const cue=cues[kind]||cues.click;g.dispatchEvent(new CustomEvent("nu:audio-caption",{detail:{text:cue[3]}}));
-  return activate().then(c=>{const o=c.createOscillator(),gain=c.createGain();o.type=cue[2];o.frequency.value=cue[0];gain.gain.setValueAtTime(0,c.currentTime);gain.gain.linearRampToValueAtTime(.055,c.currentTime+.012);gain.gain.setTargetAtTime(0,c.currentTime+cue[1]*.55,.04);o.connect(gain);connect(kind==="click"?"ui":"gameplay",gain);track(o);o.onended=()=>{active.delete(o);try{o.disconnect();gain.disconnect()}catch(_){}};o.start();o.stop(c.currentTime+cue[1]);});
+  return activate().then(c=>{
+   const partials=kind==="bell"?[[cue[0],1],[cue[0]*2.76,.32],[cue[0]*4.08,.12]]:[[cue[0],1]];
+   partials.forEach(([frequency,level])=>{
+    const o=c.createOscillator(),gain=c.createGain();o.type=cue[2];o.frequency.value=frequency;
+    gain.gain.setValueAtTime(0,c.currentTime);gain.gain.linearRampToValueAtTime(.055*level,c.currentTime+.012);gain.gain.setTargetAtTime(0,c.currentTime+cue[1]*.45,.055);
+    o.connect(gain);connect(kind==="click"||kind==="open"||kind==="close"?"ui":"gameplay",gain);track(o);
+    o.onended=()=>{active.delete(o);try{o.disconnect();gain.disconnect()}catch(_){}};
+    o.start();o.stop(c.currentTime+cue[1]);
+   });
+  });
  }
 
  function track(source){if(source&&typeof source.stop==="function")active.add(source);return source;}
