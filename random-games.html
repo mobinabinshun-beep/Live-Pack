@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>N.U · Generation 1 Random Games</title>
+<style>
+:root{color-scheme:dark;--bg:#071018;--panel:#102332;--line:#31556a;--ink:#e7f6ff;--muted:#9bb8c8;--accent:#69ddff;--gold:#ffd36b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#17394a,#071018 65%);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,100%);margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}a{color:var(--accent)}h1{font-size:clamp(1.5rem,4vw,2.4rem);margin:.4rem 0}p{color:var(--muted);margin:.35rem 0 1rem}
+.panel{background:#0d1d29ef;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 40px #0006}#menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+button{border:1px solid #47758d;background:#17384a;color:var(--ink);border-radius:10px;padding:11px 14px;font:700 14px system-ui;cursor:pointer}button:hover{border-color:var(--accent);background:#20516a}button:disabled{opacity:.45;cursor:not-allowed}
+.game-card{text-align:left;min-height:120px}.game-card strong{display:block;color:var(--gold);font-size:1.05rem}.game-card span{display:block;color:var(--muted);font-weight:400;margin-top:6px}
+#play{display:none}#play.active{display:block}#menu.hidden{display:none}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar strong{margin-right:auto}
+canvas{display:block;width:100%;height:min(58vh,520px);min-height:300px;background:#08121c;border:1px solid #29495c;border-radius:12px;image-rendering:pixelated;touch-action:none}
+#status{min-height:1.5em;color:var(--gold);margin:8px 0}.touch{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}.touch button{min-width:56px}
+.small{font-size:.84rem;color:var(--muted)}footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+</style></head>
+<body><main>
+<header><div><div class="small">N.U · GENERATION 01 · MINI-GAMES</div><h1>Random Games</h1></div><a href="./index.html#library-section">← Back to Generation 1 Library</a></header>
+<p>Four independent pixel-art mini-games. Pick one, or let Random Game choose. Scores stay in this browser and never touch the shared Wallet.</p>
+<section id="menu" class="panel">
+<button class="game-card" data-game="race"><strong>Pixel F1 · Overtake</strong><span>Change lanes, pass traffic and avoid collisions.</span></button>
+<button class="game-card" data-game="tank"><strong>Pixel Tank Battle</strong><span>Move your tank, aim and clear enemy armor.</span></button>
+<button class="game-card" data-game="blocks"><strong>Pixel Blocks · Line Clear</strong><span>Rotate falling blocks and complete full rows.</span></button>
+<button class="game-card" data-game="pong"><strong>Pixel Pong</strong><span>Keep the ball in play and beat the CPU.</span></button>
+<button id="random" class="game-card"><strong>Random Game</strong><span>Start one of the four mini-games at random.</span></button>
+</section>
+<section id="play" class="panel">
+<div class="toolbar"><strong id="game-title">Mini-game</strong><span id="score">Score: 0</span><button id="pause">Pause</button><button id="restart">Restart</button><button id="exit">Exit</button></div>
+<canvas id="screen" width="640" height="420" aria-label="Pixel mini-game playfield"></canvas>
+<div id="status" role="status" aria-live="polite">Ready.</div>
+<div class="touch" aria-label="Touch controls"><button data-key="ArrowLeft">◀</button><button data-key="ArrowUp">▲</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button><button data-key=" ">FIRE / DROP</button></div>
+<div class="small">Keyboard: arrows / WASD. F1: ← →. Tank: arrows + Space. Blocks: ← → ↓, ↑ rotate. Pong: ← →. Touch controls are available below.</div>
+</section>
+<footer><span class="small">N.U Generation 1 · independent mini-games</span><span class="small" id="best">Best: 0</span></footer>
+</main>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id),canvas=$("screen"),ctx=canvas.getContext("2d"),menu=$("menu"),play=$("play"),title=$("game-title"),scoreEl=$("score"),status=$("status"),bestEl=$("best");
+const names={race:"Pixel F1 · Overtake",tank:"Pixel Tank Battle",blocks:"Pixel Blocks · Line Clear",pong:"Pixel Pong"},key="nu-random-games-v1";
+let best={};try{best=JSON.parse(localStorage.getItem(key)||"{}");}catch(_){best={};}
+let game=null,score=0,active=false,paused=false,over=false,raf=0,last=0,world=null;
+function setStatus(s){status.textContent=s}function updateScore(){scoreEl.textContent="Score: "+score;bestEl.textContent="Best: "+(best[game]||0)}
+function award(n=1){score+=n;if(score>(best[game]||0)){best[game]=score;try{localStorage.setItem(key,JSON.stringify(best));}catch(_){}}updateScore()}
+function clear(){ctx.fillStyle="#08121c";ctx.fillRect(0,0,640,420)}
+function start(id){stop();game=id;score=0;over=false;paused=false;active=true;last=0;title.textContent=names[id];$("pause").textContent="Pause";menu.classList.add("hidden");play.classList.add("active");world=init(id);updateScore();setStatus("Playing · "+names[id]);raf=requestAnimationFrame(loop)}
+function stop(){active=false;if(raf)cancelAnimationFrame(raf);raf=0}
+function finish(message){over=true;active=false;if(raf)cancelAnimationFrame(raf);raf=0;setStatus(message+" · Final score: "+score)}
+function back(){stop();game=null;play.classList.remove("active");menu.classList.remove("hidden");clear();setStatus("Choose a mini-game.")}
+function init(id){if(id==="race")return{lane:1,traffic:[],tick:0,road:0};if(id==="tank")return{x:320,y:350,dir:0,bullets:[],enemies:[{x:130,y:85,hp:1},{x:320,y:70,hp:1},{x:510,y:85,hp:1}],tick:0};if(id==="blocks")return{grid:Array.from({length:20},()=>Array(10).fill(0)),piece:null,tick:0,drop:0};return{x:320,y:385,bx:320,by:210,vx:3.2,vy:3.1,cpu:320,tick:0}}
+const shapes=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];
+function newPiece(){return{shape:shapes[Math.floor(Math.random()*shapes.length)].map(r=>r.slice()),x:3,y:0,color:1+Math.floor(Math.random()*6)}}
+function rotate(m){return m[0].map((_,i)=>m.map(r=>r[i]).reverse())}
+function collides(w,x=w.piece.x,y=w.piece.y,m=w.piece.shape){return m.some((r,dy)=>r.some((v,dx)=>v&&(x+dx<0||x+dx>=10||y+dy>=20||(y+dy>=0&&w.grid[y+dy][x+dx]))))}
+function lockPiece(w){w.piece.shape.forEach((r,dy)=>r.forEach((v,dx)=>{if(v&&w.piece.y+dy>=0)w.grid[w.piece.y+dy][w.piece.x+dx]=w.piece.color}));const rows=w.grid.filter(r=>r.every(Boolean)).length;w.grid=w.grid.filter(r=>!r.every(Boolean));while(w.grid.length<20)w.grid.unshift(Array(10).fill(0));if(rows)award(rows*100);w.piece=newPiece();if(collides(w))finish("Blocks stacked to the top")}
+function action(k){if(!active||paused||over)return;
+if(game==="race"){if(k==="ArrowLeft"||k==="a")world.lane=Math.max(0,world.lane-1);if(k==="ArrowRight"||k==="d")world.lane=Math.min(2,world.lane+1)}
+else if(game==="tank"){if(k==="ArrowLeft"||k==="a"){world.x=Math.max(24,world.x-16);world.dir=3}if(k==="ArrowRight"||k==="d"){world.x=Math.min(616,world.x+16);world.dir=1}if(k==="ArrowUp"||k==="w"){world.y=Math.max(220,world.y-16);world.dir=0}if(k==="ArrowDown"||k==="s"){world.y=Math.min(396,world.y+16);world.dir=2}if(k===" "||k==="Enter")world.bullets.push({x:world.x,y:world.y-12,v:-7})}
+else if(game==="blocks"){if(k==="ArrowLeft"&&!collides(world,world.piece.x-1))world.piece.x--;if(k==="ArrowRight"&&!collides(world,world.piece.x+1))world.piece.x++;if(k==="ArrowUp"){const m=rotate(world.piece.shape);if(!collides(world,world.piece.x,world.piece.y,m))world.piece.shape=m}if(k==="ArrowDown"){if(!collides(world,world.piece.x,world.piece.y+1))world.piece.y++;else lockPiece(world)}}
+else if(game==="pong"){if(k==="ArrowLeft"||k==="a")world.x=Math.max(42,world.x-28);if(k==="ArrowRight"||k==="d")world.x=Math.min(598,world.x+28)}}
+function car(x,y,c){ctx.fillStyle=c;ctx.fillRect(x-16,y-24,32,48);ctx.fillStyle="#10202b";ctx.fillRect(x-10,y-16,20,10);ctx.fillRect(x-10,y+8,20,8);ctx.fillStyle="#f5f5f5";ctx.fillRect(x-20,y-16,4,10);ctx.fillRect(x+16,y-16,4,10);ctx.fillRect(x-20,y+10,4,10);ctx.fillRect(x+16,y+10,4,10)}
+function drawRace(w){clear();ctx.fillStyle="#1d2730";ctx.fillRect(150,0,340,420);ctx.fillStyle="#d9e8ef";for(let y=-30;y<440;y+=70){ctx.fillRect(260,y+w.road%70,5,34);ctx.fillRect(375,y+w.road%70,5,34)}ctx.fillStyle="#e9b64d";ctx.fillRect(145,0,5,420);ctx.fillRect(490,0,5,420);w.traffic.forEach(t=>car(t.lane*110+185,t.y,"#e85b5b"));car(w.lane*110+185,340,"#53d6ff")}
+function drawTank(w){clear();ctx.fillStyle="#152c25";ctx.fillRect(20,20,600,380);ctx.strokeStyle="#345b46";for(let x=40;x<620;x+=40){ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x,400);ctx.stroke()}for(let y=40;y<400;y+=40){ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(620,y);ctx.stroke()}w.enemies.forEach(e=>{if(e.hp){ctx.fillStyle="#d65d53";ctx.fillRect(e.x-14,e.y-14,28,28);ctx.fillStyle="#f6c7a2";ctx.fillRect(e.x-4,e.y-4,8,8)}});w.bullets.forEach(b=>{ctx.fillStyle="#ffe28a";ctx.fillRect(b.x-3,b.y-7,6,14)});ctx.save();ctx.translate(w.x,w.y);ctx.rotate(w.dir*Math.PI/2);ctx.fillStyle="#68d99a";ctx.fillRect(-13,-13,26,26);ctx.fillStyle="#c7ffd9";ctx.fillRect(-4,-21,8,22);ctx.restore()}
+function drawBlocks(w){clear();ctx.fillStyle="#122638";ctx.fillRect(220,10,200,400);for(let y=0;y<20;y++)for(let x=0;x<10;x++){const v=w.grid[y][x];if(v){ctx.fillStyle=["","#59d9ff","#ffd36b","#8ee39a","#f58bd0","#aa9bff","#ff8c63"][v];ctx.fillRect(221+x*19,11+y*19,17,17)}}if(w.piece)w.piece.shape.forEach((r,dy)=>r.forEach((v,dx)=>{if(v){ctx.fillStyle=["","#59d9ff","#ffd36b","#8ee39a","#f58bd0","#aa9bff","#ff8c63"][w.piece.color];ctx.fillRect(221+(w.piece.x+dx)*19,11+(w.piece.y+dy)*19,17,17)}}))}
+function drawPong(w){clear();ctx.strokeStyle="#416176";ctx.setLineDash([8,10]);ctx.beginPath();ctx.moveTo(20,210);ctx.lineTo(620,210);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#ffcf71";ctx.fillRect(w.cpu-42,24,84,10);ctx.fillStyle="#64dfff";ctx.fillRect(w.x-42,w.y,84,10);ctx.fillStyle="#fff";ctx.fillRect(w.bx-7,w.by-7,14,14)}
+function stepRace(w,dt){w.tick+=dt;w.road+=dt*.18;if(w.tick>680){w.tick=0;w.traffic.push({lane:Math.floor(Math.random()*3),y:-35})}w.traffic.forEach(t=>t.y+=dt*.22);w.traffic=w.traffic.filter(t=>{if(t.y>375){award(10);return false}if(t.lane===w.lane&&Math.abs(t.y-340)<35)finish("Crash");return true});drawRace(w)}
+function stepTank(w,dt){w.tick+=dt;w.bullets.forEach(b=>b.y+=b.v);w.bullets=w.bullets.filter(b=>b.y>15);w.bullets.forEach(b=>w.enemies.forEach(e=>{if(e.hp&&Math.abs(b.x-e.x)<18&&Math.abs(b.y-e.y)<18){e.hp=0;b.y=-20;award(50)}}));if(w.enemies.every(e=>!e.hp)){award(100);finish("Area cleared")}if(w.tick>1000){w.tick=0;w.enemies.forEach(e=>{if(!e.hp)return;e.x=Math.max(45,Math.min(595,e.x+(Math.random()-.5)*36));e.y=Math.max(45,Math.min(180,e.y+(Math.random()-.5)*20))})}drawTank(w)}
+function stepBlocks(w,dt){w.tick+=dt;if(!w.piece)w.piece=newPiece();w.drop+=dt;if(w.drop>520){w.drop=0;if(!collides(w,w.piece.x,w.piece.y+1))w.piece.y++;else lockPiece(w)}drawBlocks(w)}
+function stepPong(w,dt){w.tick+=dt;w.cpu+=Math.max(-2,Math.min(2,(w.bx-w.cpu)*.035));w.bx+=w.vx;w.by+=w.vy;if(w.bx<28||w.bx>612)w.vx*=-1;if(w.by<42&&w.vy<0&&Math.abs(w.bx-w.cpu)<54){w.vy=Math.abs(w.vy);award(2)}if(w.by>w.y-10&&w.by<w.y+12&&w.vy>0&&Math.abs(w.bx-w.x)<54){w.vy=-Math.abs(w.vy);w.vx+=(w.bx-w.x)*.025;award(1)}if(w.by>430)finish("CPU scores");if(w.by<0){w.by=210;w.bx=320;w.vy=Math.abs(w.vy);award(5)}drawPong(w)}
+function loop(t){if(!active||paused)return;const dt=Math.min(50,t-(last||t));last=t;if(game==="race")stepRace(world,dt);else if(game==="tank")stepTank(world,dt);else if(game==="blocks")stepBlocks(world,dt);else stepPong(world,dt);if(active)raf=requestAnimationFrame(loop)}
+function togglePause(){if(!game||over)return;paused=!paused;$("pause").textContent=paused?"Resume":"Pause";setStatus(paused?"Paused.":"Playing.");if(!paused){last=0;raf=requestAnimationFrame(loop)}else if(raf)cancelAnimationFrame(raf)}
+document.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>start(b.dataset.game)));
+$("random").addEventListener("click",()=>{const ids=Object.keys(names);start(ids[Math.floor(Math.random()*ids.length)])});
+$("pause").addEventListener("click",togglePause);$("restart").addEventListener("click",()=>{if(game)start(game)});$("exit").addEventListener("click",back);
+document.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," ","a","d","w","s","A","D","W","S"].includes(e.key)&&play.classList.contains("active")){e.preventDefault();if(e.key===" "&&game==="blocks"){action("ArrowUp");return}action(e.key)}});
+document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();if(k===" "&&game==="blocks")action("ArrowUp");else action(k)})});
+clear();setStatus("Choose a mini-game. Scores are local-only.");
+})();
+</script></body></html>
