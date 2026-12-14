@@ -53,7 +53,7 @@ const { chromium } = require('playwright');
     }
 
     await page.locator('#menu-open').click();
-    for (const id of ['menu-profile','menu-bubble','menu-mana','menu-chaos']) {
+    for (const id of ['menu-profile-group','menu-player-group','menu-city-group','menu-games-group','menu-sound']) {
       await page.waitForSelector('#'+id, { state: 'visible' });
     }
 
@@ -66,6 +66,8 @@ const { chromium } = require('playwright');
     await page.locator('#audio-close').click();
     await page.locator('#menu-open').click();
     await page.waitForSelector('#menu.open');
+    await page.locator('#menu-open').click();
+    await page.locator('#menu-profile-group > summary').click();
     await page.locator('#menu-profile').click();
     await page.waitForSelector('#profile-view', { state: 'visible' });
     const profileFileInputs = await page.locator('#profile-view input[type="file"]').count();
@@ -73,7 +75,17 @@ const { chromium } = require('playwright');
     await assertGateHiddenOutsideHome('profile overlay');
     await page.locator('#demo-profile-close').click();
 
-
+    await page.locator('#menu-open').click();
+    await page.locator('#menu-city-group > summary').click();
+    await page.locator('#menu-library').click();
+    await page.waitForSelector('#library-view.active');
+    await page.locator('[data-book="sim-pixel"]').click();
+    await page.waitForSelector('#library-reading-window.is-open');
+    assert.match(await page.locator('#library-reading-title').innerText(), /SIM PIXEL/i);
+    assert.match(await page.locator('#library-page-content').innerText(), /شهر/);
+    await page.locator('#library-close').click();
+    await page.locator('#library-home').click();
+    await page.waitForSelector('#home-view.active');
 
     await assertGateVisibleOnHomeAfterCalibration();
     for (const [id, title] of [['bubble', /Bubble/i], ['mana', /Mana/i]]) {
