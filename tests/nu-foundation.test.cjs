@@ -183,7 +183,8 @@ test('Procedural world audio stays silent until explicit activation and supports
 
 test('Main menu has four RTL expandable categories and mini-games live under Games > Random Games', () => {
   const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-  const menu = html.slice(html.indexOf('<div class="menu-backdrop" id="menu">'),html.indexOf('<div class="intro" id="intro">'));
+  assert.match(html,/id="nu-audio-dialog"/);
+  const menu = html.slice(html.indexOf('<div class="menu-backdrop" id="menu">'),html.indexOf('<dialog id="nu-audio-dialog"'));
   assert.match(menu,/dir="rtl"/);
   for (const id of ['menu-profile-group','menu-player-group','menu-city-group','menu-games-group']) assert.match(menu,new RegExp('id="'+id+'"'));
   const games = menu.slice(menu.indexOf('id="menu-games-group"'));
