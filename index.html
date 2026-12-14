@@ -21,7 +21,7 @@
 <main id="home-view" class="view active">
 <section class="hero"><div class="eyebrow">A living browser playground</div><h1>ENTER THE<br>NIROO UNIVERSE</h1><p>A lightweight interactive space for discovery, play and publications. Built to begin small, run broadly, and grow generation by generation.</p><div class="hero-cue" aria-label="Explore and play">🎮 ✨ 🧩</div></section>
 <section id="library-section"><div class="section-head"><h2>GENERATION 01 · GAME LIBRARY</h2><p>Three core games · four independent mini-games · one creative studio tool</p></div><div class="grid" id="game-library"></div>
-<a class="btn" href="./random-games.html">OPEN MINI-GAMES</a>
+
 <p class="library-note">Four additional pixel-art mini-games run in their own local-only page. Their scores never touch the shared Wallet. Pixel Art Studio is a separate creative tool and does not enter random gameplay. Future-generation concepts remain quarantined.</p></section>
 <section><div class="section-head"><h2>N.U PUBLICATIONS</h2><p>Original sources and reading</p></div><div class="articles">
 <article class="glass article"><h3>N.U — The World of Niroo</h3><p>Original N.U publication. Open the source publication to explore the world and its stated identity.</p><button class="text-btn" data-title="N.U — The World of Niroo" data-article="https://medium.com/@The.World.of.Niroo.TWoN.N.C/n-u-bea66efc81e0">OPEN PUBLICATION ↗</button></article>
@@ -175,39 +175,90 @@ PRIVATE ACCESS &amp; RECOVERY (FUTURE)</summary>
 </section><div id="demo-profile-warning" class="demo-profile-warning" role="alert" hidden><strong>DEMO PRIVACY WARNING</strong><p>This public demo cannot protect personal data. Do not enter real or sensitive information. Values are temporary and are not saved.</p><button class="btn danger" id="demo-profile-clear">CLEAR DEMO DATA & CLOSE</button></div><p class="demo-profile-note">Display mock-up only. Images are previewed locally. The browser keeps the selected image in this browser profile; Save Image Copy downloads a separate copy to a location chosen by the browser.</p><button class="btn" id="demo-profile-close">CLOSE PROFILE</button></div></section>
 <section id="shop-view" class="view"><div class="view-head"><button class="btn" id="shop-back">← HOME</button><h2>N.U STORE</h2></div><div id="shop-quest" class="glass shop-quest"><div class="eyebrow">FIRST PURCHASE GUIDE</div><h3>Choose your first step</h3><p>Learn how the in-game wallet works. Purchases use only virtual assets earned in N.U games; no real-money payment is involved.</p><div class="shop-quest-actions"><button class="btn primary" id="quest-open-store">OPEN STORE</button><button class="btn" id="quest-continue">CONTINUE PLAYING</button></div></div><div class="glass shop-empty" id="shop-empty"><h3>Available items & upgrades</h3><p id="shop-status">Only currently affordable items appear here.</p><div id="shop-items" class="shop-items"></div></div></section>
 <section id="article-view" class="view"><div class="view-head"><button class="btn" id="article-back">← HOME</button><h2 id="article-title">PUBLICATION</h2></div><div class="glass article"><p>Original publication opens in a new tab. N.U does not copy or republish the source text here.</p><a id="article-frame-link" class="btn primary" target="_blank" rel="noopener">READ ORIGINAL ↗</a></div></section>
+<section id="library-view" class="view" dir="rtl">
+ <div class="view-head"><button class="btn" id="library-home" type="button">⌂ خانه</button><h2>کتابخانهٔ شهر · CITY LIBRARY</h2></div>
+ <div class="library-shell">
+  <section id="library-shelf" class="library-shelf" aria-labelledby="library-shelf-title">
+   <div class="library-shelf-heading"><div><p class="eyebrow">HOLOGRAPHIC GLASS ARCHIVE</p><h3 id="library-shelf-title">قفسهٔ کتاب‌های شهر</h3></div><p id="library-preview" role="status" aria-live="polite">برای دیدن معرفی، روی عطف کتاب بروید؛ برای مطالعه، آن را انتخاب کنید.</p></div>
+   <div class="library-books" role="group" aria-label="کتاب‌های کتابخانه">
+    <button class="library-book" data-book="world" style="--book-color:#d6a64c" type="button" aria-label="N.U — The World of Niroo"><span class="library-book-spine">N.U · THE WORLD OF NIROO</span></button>
+    <button class="library-book" data-book="publishing" style="--book-color:#64b7d8" type="button" aria-label="Niroo Universe Publishing Network"><span class="library-book-spine">PUBLISHING NETWORK</span></button>
+    <button class="library-book" data-book="sim-pixel" style="--book-color:#8e83d8" type="button" aria-label="SIM PIXEL City Life Simulation"><span class="library-book-spine">SIM PIXEL · CITY LIFE</span></button>
+    <button class="library-book" data-book="nugs" style="--book-color:#5ebc91" type="button" aria-label="NUGS Game Studio Handbook"><span class="library-book-spine">NUGS · GAME STUDIO</span></button>
+   </div>
+   <p class="library-shelf-foot">قفسه مستقل است؛ انتخاب کتاب، محتوای همان عنوان را در پنجرهٔ مطالعه باز می‌کند.</p>
+  </section>
+  <section id="library-reading-window" class="library-reading-window" aria-labelledby="library-reading-title" hidden>
+   <header class="library-reading-head"><div><p class="eyebrow">GLASS READING WINDOW</p><h3 id="library-reading-title" tabindex="-1">عنوان کتاب</h3><p id="library-reading-subtitle"></p></div><button id="library-close" class="library-close" type="button" aria-label="بستن پنجرهٔ مطالعه و بازگشت به قفسه">×</button></header>
+   <div id="library-page-content" class="library-page-content" tabindex="0" aria-label="محتوای کتاب؛ برای ورق زدن پیمایش کنید"></div>
+   <footer class="library-reading-footer"><span id="library-page-indicator" aria-live="polite">صفحه ۱ از ۱</span><div><button class="btn" id="library-page-prev" type="button" disabled>صفحهٔ قبل</button><button class="btn" id="library-page-next" type="button">صفحهٔ بعد</button></div><a id="library-source-link" class="text-btn" target="_blank" rel="noopener">منبع اصلی ↗</a></footer>
+  </section>
+ </div>
+</section>
+
 
 </div></div>
 <div class="menu-backdrop" id="menu">
- <div class="glass menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title">
-  <div class="menu-heading"><h2 id="menu-title">N.U MENU</h2><button class="menu-close" id="menu-close" type="button" aria-label="Close menu">×</button></div>
-  <div class="menu-items">
-   <section class="menu-group" aria-label="Player modules">
-    <h3>PLAYER</h3>
-    <button class="menu-item" id="menu-store" type="button"><span>🛍️ STORE</span><kbd>S</kbd></button>
-    <button class="menu-item" id="menu-profile" type="button"><span>👤 PROFILE</span><kbd>P</kbd></button>
-    <a class="menu-item" href="./exchange.html"><span>🔄 EXCHANGE</span><kbd>E</kbd></a>
-    <button class="menu-item" id="menu-bag" type="button"><span>🎒 BAG</span><kbd>G</kbd></button>
-   </section>
-   <section class="menu-group" aria-label="World">
-    <h3>WORLD</h3>
-    <a class="menu-item" href="#library-section"><span>🗺️ GAME LIBRARY</span><kbd>L</kbd></a>
-    <a class="menu-item" href="./launcher.html"><span>⚙️ LAUNCHER</span><kbd>U</kbd></a>
-    <a class="menu-item" href="./casino.html"><span>🎲 N.U CASINO</span><kbd>K</kbd></a>
-   </section>
-  <section class="menu-group" aria-label="Games">
-    <h3>GAMES</h3>
-    <a class="menu-item" href="./pixel-art-studio.html"><span>🎨 PAINTING</span><kbd>A</kbd></a>
-     <a class="menu-item" href="./sim-pixel-demo.html"><span>🏙️ SIM PIXEL · TEST SLICE</span><kbd>SP</kbd></a>
-    <button class="menu-item" id="menu-random" type="button"><span>🎮 RANDOM GAME</span><kbd>R</kbd></button>
-    <button class="menu-item" id="menu-bubble" type="button"><span>🫧 BUBBLE HUNT</span><kbd>B</kbd></button>
-    <button class="menu-item" id="menu-mana" type="button"><span>💠 MANA COLLECTOR</span><kbd>M</kbd></button>
-    <button class="menu-item" id="menu-chaos" type="button"><span>☄️ CHAOS ATTACK</span><kbd>C</kbd></button>
-   </section>
+ <div class="glass menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" dir="rtl">
+  <div class="menu-heading">
+   <h2 id="menu-title">منوی اصلی · N.U MENU</h2>
+   <div class="menu-tools"><button class="menu-item menu-settings" id="menu-sound" type="button"><span>⚙️ تنظیمات صدا و دسترس‌پذیری</span></button><button class="menu-close" id="menu-close" type="button" aria-label="بستن منو">×</button></div>
+  </div>
+  <div class="menu-items" dir="rtl">
+   <details class="menu-group menu-accordion" id="menu-profile-group">
+    <summary><span class="menu-group-icon">👤</span><span class="menu-group-label">پروفایل</span><span class="menu-group-en">PROFILE</span></summary>
+    <div class="menu-group-items"><button class="menu-item" id="menu-profile" type="button"><span>👤 پروفایل بازیکن</span></button></div>
+   </details>
+   <details class="menu-group menu-accordion" id="menu-player-group">
+    <summary><span class="menu-group-icon">🎒</span><span class="menu-group-label">بازیکن</span><span class="menu-group-en">PLAYER</span></summary>
+    <div class="menu-group-items"><button class="menu-item" id="menu-bag" type="button"><span>🎒 کیف بازیکن · BAG</span></button></div>
+   </details>
+   <details class="menu-group menu-accordion" id="menu-city-group">
+    <summary><span class="menu-group-icon">🏙️</span><span class="menu-group-label">شهر</span><span class="menu-group-en">CITY</span></summary>
+    <div class="menu-group-items">
+     <button class="menu-item" id="menu-store" type="button"><span>🛍️ فروشگاه · STORE</span></button>
+     <button class="menu-item menu-item-pending" id="menu-carino" type="button" disabled title="مسیر و تعریف Carino هنوز در مستندات مخزن پیدا نشده است"><span>✨ Carino</span><small>در انتظار تعریف رسمی ماژول</small></button>
+     <a class="menu-item" id="menu-exchange" href="./exchange.html"><span>🔄 تبادل · EXCHANGE</span></a>
+     <button class="menu-item" id="menu-library" type="button"><span>📚 کتابخانهٔ مستقل · LIBRARY</span></button>
+    </div>
+   </details>
+   <details class="menu-group menu-accordion" id="menu-games-group">
+    <summary><span class="menu-group-icon">🎮</span><span class="menu-group-label">بازی‌ها</span><span class="menu-group-en">GAMES</span></summary>
+    <div class="menu-group-items">
+     <details class="menu-subgroup" id="menu-random-games-group">
+      <summary>🎲 بازی‌های تصادفی · RANDOM GAMES</summary>
+      <a class="menu-item" id="menu-random-games" href="./random-games.html"><span>🕹️ مینی‌گیم‌ها · MINI-GAMES</span></a>
+     </details>
+     <button class="menu-item" id="menu-random" type="button"><span>🎲 اجرای یک بازی اصلی تصادفی</span></button>
+     <button class="menu-item" id="menu-bubble" type="button"><span>🫧 Bubble Hunt</span></button>
+     <button class="menu-item" id="menu-mana" type="button"><span>💠 Mana Collector</span></button>
+     <button class="menu-item" id="menu-chaos" type="button"><span>☄️ Chaos Attack</span></button>
+     <a class="menu-item" href="./pixel-art-studio.html"><span>🎨 استودیوی هنر پیکسلی · PIXEL ART STUDIO</span></a>
+     <a class="menu-item" href="./sim-pixel-demo.html"><span>🏙️ SIM PIXEL · نمونهٔ آزمایشی</span></a>
+    </div>
+   </details>
   </div>
  </div>
 </div>
 
-
+<dialog id="nu-audio-dialog" class="nu-audio-dialog" aria-labelledby="nu-audio-title">
+ <section class="nu-audio-panel">
+  <div class="nu-audio-head"><div><p class="eyebrow">LOCAL SOUND CONTROLS</p><h2 id="nu-audio-title">SOUND &amp; ACCESSIBILITY</h2></div><button id="audio-close" class="menu-close" type="button" aria-label="Close sound settings">×</button></div>
+  <p class="nu-audio-note">Sound does not start automatically. Activate it once by pressing the button below. Your channel levels are saved only in this browser.</p>
+  <div class="nu-audio-sliders">
+   <label for="audio-master">Master volume <output id="audio-master-value" for="audio-master">65%</output></label><input id="audio-master" data-audio-channel="master" type="range" min="0" max="100" step="1" value="65">
+   <label for="audio-ambience">World ambience <output id="audio-ambience-value" for="audio-ambience">35%</output></label><input id="audio-ambience" data-audio-channel="ambience" type="range" min="0" max="100" step="1" value="35">
+   <label for="audio-music">Background music <output id="audio-music-value" for="audio-music">30%</output></label><input id="audio-music" data-audio-channel="music" type="range" min="0" max="100" step="1" value="30">
+   <label for="audio-ui">Interface sounds <output id="audio-ui-value" for="audio-ui">60%</output></label><input id="audio-ui" data-audio-channel="ui" type="range" min="0" max="100" step="1" value="60">
+   <label for="audio-gameplay">Game effects <output id="audio-gameplay-value" for="audio-gameplay">55%</output></label><input id="audio-gameplay" data-audio-channel="gameplay" type="range" min="0" max="100" step="1" value="55">
+   <label for="audio-narration">Narration <output id="audio-narration-value" for="audio-narration">65%</output></label><input id="audio-narration" data-audio-channel="narration" type="range" min="0" max="100" step="1" value="65">
+   <label for="audio-assistive">Assistive audio <output id="audio-assistive-value" for="audio-assistive">70%</output></label><input id="audio-assistive" data-audio-channel="assistive" type="range" min="0" max="100" step="1" value="70">
+  </div>
+  <div class="nu-audio-actions"><button id="audio-enable" class="btn primary" type="button">Activate world sound</button><button id="audio-test" class="btn" type="button">Test sound</button><button id="audio-stop" class="btn" type="button">Stop ambience &amp; music</button></div>
+  <p id="audio-status" class="nu-audio-status" role="status" aria-live="polite">Sound is off. Activate it to hear the world ambience and music.</p>
+  <p id="audio-caption" class="nu-audio-caption" role="status" aria-live="polite">Sound captions appear here.</p>
+ </section>
+</dialog>
 <div class="intro" id="intro"><div class="glass intro-panel"><button class="intro-close" id="intro-close" type="button" aria-label="Close field guide">×</button><div class="eyebrow">FIRST VISIT · FIELD GUIDE</div><h2>WELCOME TO N.U</h2><p>Open the menu to find the game library. Launch a game to begin a round of ten successful interactions. Missed clicks are harmless. Your XP and Mana are saved locally in this browser. The first version is experimental; do not clear browser storage if you want to keep this test save.</p><p id="calibration-status" class="calibration-status">CALIBRATING RENDER & CONNECTION · PLEASE WAIT</p><button class="btn primary" id="intro-start" disabled>CALIBRATING…</button></div></div>
 <dialog id="nu-death-dialog" class="nu-death-dialog" aria-labelledby="nu-death-title" aria-describedby="nu-death-hp">
  <section class="nu-death-panel">
@@ -235,7 +286,213 @@ document.getElementById("nu-death-home")?.addEventListener("click",function(){wi
 document.getElementById("nu-death-dialog")?.addEventListener("cancel",function(event){event.preventDefault();});
 </script>
 <script src="./nu-exchange-core.js?v=20261115-dual-engine-r2"></script><script src="./nu-exchange-engines.js?v=20261115-dual-engine-r2"></script>
-<script src="./nu-engine.js"></script><script src="./nu-graphics-core.js"></script><script src="./nu-background-engine.js?v=20261115-playable-fallback-r3"></script><script src="./nu-dynamic-layers.js"></script><script src="./nu-pixel-world.js"></script><script src="./nu-game-render-adapter.js"></script><script src="./nu-graphics-runtime.js"></script><script src="./nu-wallet.js?v=20261118-arcane-shield-r1"></script><script src="./nu-health.js?v=20261115-health-module-r1"></script><script src="./nu-materials.js?v=20261113-mana-materials-r1"></script><script src="./nu-gateway-pause.js?v=20261117-gateway-return-freeze-r3"></script><script src="./nu-games.js?v=20261121-asset-profile-hover-only-r1"></script><script src="./nu-player-ui.js?v=20261115-human-report-casino-r2"></script>
+<script src="./nu-engine.js"></script>
+<script>
+/* N.U local-first procedural soundscape. No audio starts until explicit user activation. */
+(function(g){
+ "use strict";
+ const state={enabled:false,scene:"world",sources:[],paused:false};
+ const profiles={
+  world:{noise:560,music:1850,noiseGain:.52,musicGain:.48,
+   chords:[[130.81,164.81,196],[110,146.83,164.81],[87.31,130.81,174.61],[98,146.83,196]],
+   melody:[392,329.63,293.66,261.63]},
+  bubble:{noise:720,music:2500,noiseGain:.36,musicGain:.42,
+   chords:[[261.63,329.63,392],[220,293.66,349.23],[196,261.63,329.63],[220,293.66,392]],
+   melody:[523.25,587.33,659.25,783.99]},
+  mana:{noise:640,music:2850,noiseGain:.3,musicGain:.46,
+   chords:[[146.83,220,293.66],[164.81,246.94,329.63],[196,261.63,329.63],[146.83,220,293.66]],
+   melody:[440,523.25,587.33,659.25]},
+  chaos:{noise:300,music:1050,noiseGain:.34,musicGain:.34,
+   chords:[[110,130.81,164.81],[82.41,110,146.83],[98,123.47,146.83],[73.42,110,146.83]],
+   melody:[220,196,164.81,146.83]}
+ };
+ function normaliseScene(scene){return Object.prototype.hasOwnProperty.call(profiles,scene)?scene:"world";}
+ function stopSources(){
+  state.sources.forEach(node=>{try{if(typeof node.stop==="function")node.stop();}catch(_){}try{node.disconnect();}catch(_){}});
+  state.sources.length=0;
+ }
+ function makeNoiseBuffer(ctx){
+  const rate=Math.min(22050,ctx.sampleRate),length=rate*3,buffer=ctx.createBuffer(1,length,rate),data=buffer.getChannelData(0);
+  let brown=0;
+  for(let i=0;i<length;i++){const white=Math.random()*2-1;brown=(brown+.025*white)/1.025;data[i]=brown*3.2;}
+  return buffer;
+ }
+ function makeMusicBuffer(ctx,profile){
+  const rate=Math.min(22050,ctx.sampleRate),duration=16,length=rate*duration,buffer=ctx.createBuffer(1,length,rate),data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++){
+   const t=i/rate,bar=Math.floor(t/4)%profile.chords.length,chord=profile.chords[bar],step=Math.floor(t/2)%profile.melody.length,local=t%2;
+   let pad=0;
+   for(let n=0;n<chord.length;n++)pad+=Math.sin(2*Math.PI*chord[n]*t+n*.17)*(.022/chord.length);
+   const bellEnvelope=Math.exp(-local*2.8),melody= Math.sin(2*Math.PI*profile.melody[step]*t)*.018*bellEnvelope;
+   const overtone=Math.sin(2*Math.PI*profile.melody[step]*2*t)*.004*bellEnvelope;
+   const swell=.78+.22*Math.sin(2*Math.PI*t/12),fade=Math.min(1,t/.35,(duration-t)/.35);
+   data[i]=(pad+melody+overtone)*swell*Math.max(0,fade);
+  }
+  return buffer;
+ }
+ function connectLoop(ctx,bus,buffer,cutoff,volume){
+  const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  source.buffer=buffer;source.loop=true;filter.type="lowpass";filter.frequency.value=cutoff;filter.Q.value=.45;gain.gain.value=volume;
+  source.connect(filter);filter.connect(gain);g.NUAudioMixer.connect(bus,gain);source.start();
+  state.sources.push(source,filter,gain);
+ }
+ async function start(scene){
+  if(!g.NUAudioMixer)throw new Error("N.U audio mixer is unavailable.");
+  state.scene=normaliseScene(scene||state.scene);
+  await g.NUAudioMixer.activate();
+  const ctx=g.NUAudioMixer.getContext();if(!ctx)throw new Error("Audio context could not be created.");
+  stopSources();
+  const profile=profiles[state.scene];
+  connectLoop(ctx,"ambience",makeNoiseBuffer(ctx),profile.noise,profile.noiseGain);
+  connectLoop(ctx,"music",makeMusicBuffer(ctx,profile),profile.music,.42*profile.musicGain);
+  state.enabled=true;state.paused=false;
+  g.dispatchEvent(new CustomEvent("nu:audio-state",{detail:{enabled:true,scene:state.scene}}));
+  return true;
+ }
+ function stop(){
+  stopSources();state.enabled=false;state.paused=false;
+  g.dispatchEvent(new CustomEvent("nu:audio-state",{detail:{enabled:false,scene:state.scene}}));
+  return true;
+ }
+ async function setScene(scene){
+  state.scene=normaliseScene(scene);
+  if(state.enabled&&!state.paused)return start(state.scene);
+  g.dispatchEvent(new CustomEvent("nu:audio-scene",{detail:{scene:state.scene}}));
+  return true;
+ }
+ async function pause(){
+  if(!state.enabled||state.paused)return false;
+  const ctx=g.NUAudioMixer&&g.NUAudioMixer.getContext();if(!ctx)return false;
+  state.paused=true;try{await ctx.suspend();}catch(_){}return true;
+ }
+ async function resume(){
+  if(!state.enabled||!state.paused)return false;
+  const ctx=g.NUAudioMixer&&g.NUAudioMixer.getContext();if(!ctx)return false;
+  try{await ctx.resume();state.paused=false;return true;}catch(_){return false;}
+ }
+ function playObjectCue(kind){if(!g.NUAudioMixer)return Promise.resolve(false);return g.NUAudioMixer.playCue(kind);}
+ g.NUAudioWorld={start,stop,setScene,pause,resume,playObjectCue,isEnabled:()=>state.enabled,currentScene:()=>state.scene,isPaused:()=>state.paused};
+ if(g.document){
+  g.document.addEventListener("visibilitychange",()=>{if(g.document.hidden)pause();else resume();});
+ }
+ g.addEventListener("nu:gateway-open",pause);
+ g.addEventListener("nu:gateway-close",resume);
+})(window);
+
+</script><script src="./nu-graphics-core.js"></script><script src="./nu-background-engine.js?v=20261115-playable-fallback-r3"></script><script src="./nu-dynamic-layers.js"></script><script src="./nu-pixel-world.js"></script><script src="./nu-game-render-adapter.js"></script><script src="./nu-graphics-runtime.js"></script><script src="./nu-wallet.js?v=20261118-arcane-shield-r1"></script><script src="./nu-health.js?v=20261115-health-module-r1"></script><script src="./nu-materials.js?v=20261113-mana-materials-r1"></script><script src="./nu-gateway-pause.js?v=20261117-gateway-return-freeze-r3"></script><script src="./nu-games.js?v=20261121-asset-profile-hover-only-r1"></script><script src="./nu-player-ui.js?v=20261115-human-report-casino-r2"></script>
+<script>
+/* N.U audio controls. The dialog exposes real, persistent local mixer settings. */
+(function(g){
+ "use strict";
+ const $=id=>g.document.getElementById(id),KEY="nu-settings-v1";
+ const defaults={master:65,ambience:35,music:30,ui:60,gameplay:55,narration:65,assistive:70};
+ function load(){
+  let stored={};try{stored=JSON.parse(g.localStorage.getItem(KEY)||"{}")||{};}catch(_){}
+  const result={};Object.keys(defaults).forEach(key=>{const n=Number(stored[key]);result[key]=Number.isFinite(n)?Math.max(0,Math.min(100,n)):defaults[key];});
+  return result;
+ }
+ let prefs=load();
+ function save(){
+  try{const current=JSON.parse(g.localStorage.getItem(KEY)||"{}")||{};g.localStorage.setItem(KEY,JSON.stringify(Object.assign({},current,prefs)));}catch(_){}
+  g.dispatchEvent(new CustomEvent("nu:settings-change",{detail:prefs}));
+ }
+ function sync(){
+  Object.keys(defaults).forEach(key=>{
+   const input=$("audio-"+key),output=$("audio-"+key+"-value");
+   if(input)input.value=String(prefs[key]);
+   if(output)output.textContent=prefs[key]+"%";
+  });
+ }
+ function setStatus(message){const status=$("audio-status");if(status)status.textContent=message;}
+ const dialog=$("nu-audio-dialog"),menuButton=$("menu-sound");
+ if(!dialog||!menuButton)return;
+ sync();
+ save();
+ menuButton.addEventListener("click",()=>{
+  const close=$("menu-close");if(close)close.click();
+  if(!dialog.open)dialog.showModal();
+  sync();
+ });
+ const close=$("audio-close");if(close)close.addEventListener("click",()=>dialog.close());
+ dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+ dialog.addEventListener("close",()=>{$("menu-open")?.focus({preventScroll:true});});
+ Object.keys(defaults).forEach(key=>{
+  const input=$("audio-"+key);if(!input)return;
+  input.addEventListener("input",()=>{
+   prefs[key]=Math.max(0,Math.min(100,Number(input.value)||0));
+   const output=$("audio-"+key+"-value");if(output)output.textContent=prefs[key]+"%";
+   save();if(g.NUAudioMixer)g.NUAudioMixer.apply();
+  });
+ });
+ const enable=$("audio-enable");
+ if(enable)enable.addEventListener("click",async()=>{
+  enable.disabled=true;setStatus("Starting local soundscape…");
+  try{
+   await g.NUAudioWorld.start(g.NUAudioWorld.currentScene());
+   setStatus("Sound is active. Ambience and music can be adjusted separately.");
+   g.NUAudioMixer.playCue("open");
+  }catch(error){setStatus("Audio could not start: "+(error&&error.message?error.message:"unsupported browser"));}
+  finally{enable.disabled=false;}
+ });
+ const stop=$("audio-stop");if(stop)stop.addEventListener("click",()=>{g.NUAudioWorld.stop();setStatus("Ambience and music stopped. Interaction cues remain available.");});
+ const test=$("audio-test");if(test)test.addEventListener("click",()=>{g.NUAudioMixer.testTone().then(()=>setStatus("Test tone played.")).catch(()=>setStatus("The test tone is unavailable in this browser."));});
+ g.addEventListener("nu:audio-state",event=>{
+  const detail=event.detail||{};
+  setStatus(detail.enabled?"Sound active · scene: "+detail.scene:"Soundscape stopped.");
+  if(enable)enable.textContent=detail.enabled?"Restart soundscape":"Activate world sound";
+ });
+ g.addEventListener("nu:audio-caption",event=>{const caption=$("audio-caption");if(caption&&event.detail)caption.textContent=event.detail.text||"";});
+})(window);
+
+</script>
+<script>
+/* Independent N.U City Library: local summaries, glass shelf and scroll-page reader. */
+(function(g){
+ "use strict";
+ const $=id=>g.document.getElementById(id);
+ const books={
+  world:{title:"N.U — The World of Niroo",subtitle:"معرفی جهان N.U و هویت جهان نیرو",source:"https://medium.com/@The.World.of.Niroo.TWoN.N.C/n-u-bea66efc81e0",pages:[
+   "این عنوان به معرفی جهان N.U و هویت منتشرشدهٔ آن می‌پردازد. این پنجره یک معرفی محلی و خلاصهٔ راهنماست؛ متن کامل اثر در منبع اصلی ناشر باقی می‌ماند.",
+   "در تجربهٔ کتابخانه، هر عنوان با عطف مستقل، رنگ مشخص و پنجرهٔ مطالعهٔ شیشه‌ای ارائه می‌شود. کاربر می‌تواند بدون خروج از محیط، خلاصه را بخواند و سپس در صورت تمایل منبع اصلی را باز کند.",
+   "برای مطالعهٔ نسخهٔ کامل، از پیوند منبع اصلی استفاده کنید. کتابخانه محتوای اصلی را کپی یا جایگزین نمی‌کند."
+  ]},
+  publishing:{title:"Niroo Universe — Publishing Network",subtitle:"شبکهٔ نشر و معرفی آثار",source:"https://medium.com/@Black.Fox.writes/niro-univere-n-u-99081528028d",pages:[
+   "این عنوان، شبکهٔ نشر Niroo Universe و معرفی Black Fox Writes را در قالب یک راهنمای کوتاه معرفی می‌کند.",
+   "قفسهٔ کتابخانه می‌تواند برای هر اثر، معرفی، وضعیت، دسته‌بندی و پیوند به منبع اصلی نگه دارد. محتوای هر کتاب در پنجرهٔ مطالعهٔ مستقل باز می‌شود.",
+   "برای دسترسی به متن کامل و نسخهٔ معتبر اثر، پیوند منبع اصلی را باز کنید."
+  ]},
+  "sim-pixel":{title:"SIM PIXEL — City Life Simulation",subtitle:"شهر، محله، کوچه و زندگی روزمره",source:"https://github.com/mobinabinshun-beep/Repository/blob/main/RESEARCH/SIM-PIXEL-GAME-CONCEPT-fa.md",pages:[
+   "SIM PIXEL یک شبیه‌ساز زندگی روزمره و جهان‌باز است. سند مادر، شهر را جهان بازی تعریف می‌کند؛ کوچهٔ قابل بازی باید بخشی از یک محله و آن محله بخشی از شهر باشد، نه یک اتاق یا شبکهٔ کوچک جداافتاده.",
+   "مقیاس مستند خیابان چنین است: ساختمان، باغچهٔ ۲ متری، پیاده‌روی ۱ متری، سواره‌روی ۴ متری، پیاده‌روی ۱ متری، باغچهٔ ۲ متری و ساختمان. هر خانهٔ Pixel یک متر در یک متر تعریف شده است.",
+   "دوربین از نمای کلی شهر تا جزئیات کوچه و ساختمان ده سطح زوم دارد. این خلاصه جایگزین سند مادر، دفتر تصمیم‌ها یا مستندات تفصیلی SIM PIXEL نیست."
+  ]},
+  nugs:{title:"NUGS — Game Studio Handbook",subtitle:"ساختار مخزن‌ها، آزمون و چرخهٔ تحویل",source:"https://github.com/mobinabinshun-beep/Repository",pages:[
+   "NUGS یک شبکهٔ مستندات، ابزارها، runtime و مخزن‌های آرشیو دارد. هر مخزن نقش مشخص دارد و نباید منبع حقیقت، runtime یا تاریخچهٔ آن با مخزن دیگری اشتباه شود.",
+   "Live-Pack منبع runtime زنده است؛ Archive برای snapshot و بازیابی؛ QA Ledger برای شواهد تست؛ Documentation برای روایت و تاریخچه؛ و Protocols برای قواعد و مرزهای عملیاتی استفاده می‌شوند.",
+   "Machine QA، Human QA و پذیرش مالک سه مرحلهٔ جدا هستند. موفقیت آزمون ماشینی به‌تنهایی به معنی تأیید انسانی یا انتشار محصول نیست."
+  ]}
+ };
+ const view=$("library-view"),menuButton=$("menu-library"),shelf=$("library-shelf"),reader=$("library-reading-window"),pages=$("library-page-content"),preview=$("library-preview");
+ let current=null;
+ function pageIndex(){return Math.max(0,Math.min((pages.children.length||1)-1,Math.round(pages.scrollTop/Math.max(1,pages.clientHeight))));}
+ function updatePageStatus(){if(!current)return;const index=pageIndex(),count=pages.children.length||1;$("library-page-indicator").textContent="صفحه "+(index+1)+" از "+count;$("library-page-prev").disabled=index<=0;$("library-page-next").disabled=index>=count-1;}
+ function showBook(id,focus=true){
+  const book=books[id];if(!book)return;current=id;$("library-reading-title").textContent=book.title;$("library-reading-subtitle").textContent=book.subtitle;$("library-source-link").href=book.source;pages.replaceChildren();
+  book.pages.forEach((text,index)=>{const article=g.document.createElement("article");article.className="library-page";article.setAttribute("aria-label","صفحه "+(index+1));const number=g.document.createElement("span");number.className="library-page-number";number.textContent="PAGE "+String(index+1).padStart(2,"0");const p=g.document.createElement("p");p.textContent=text;article.append(number,p);pages.append(article);});
+  pages.scrollTop=0;reader.hidden=false;reader.classList.add("is-open");shelf.classList.add("is-reading");updatePageStatus();if(focus)$("library-reading-title").focus?.({preventScroll:true});if(g.NUAudioMixer)g.NUAudioMixer.playCue("open");
+ }
+ function closeBook(){reader.classList.remove("is-open");reader.hidden=true;shelf.classList.remove("is-reading");const button=current&&g.document.querySelector('[data-book="'+current+'"]');if(button)button.focus({preventScroll:true});current=null;if(g.NUAudioMixer)g.NUAudioMixer.playCue("close");}
+ function showLibrary(){if($("game-view")&&$("game-view").classList.contains("active"))$("back-home")?.click();$("menu-close")?.click();g.document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));view.classList.add("active");const heading=view.querySelector(".view-head h2");if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
+ function showHome(){closeBook();view.classList.remove("active");$("home-view").classList.add("active");const heading=g.document.querySelector("#home-view .hero h1");if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
+ if(menuButton)menuButton.addEventListener("click",showLibrary);
+ g.document.querySelectorAll("[data-book]").forEach(button=>{const id=button.dataset.book;button.addEventListener("pointerenter",()=>{if(preview&&books[id])preview.textContent=books[id].title+" — برای مطالعه انتخاب کنید.";});button.addEventListener("focus",()=>{if(preview&&books[id])preview.textContent=books[id].title+" — برای مطالعه انتخاب کنید.";});button.addEventListener("click",()=>showBook(id));});
+ $("library-close")?.addEventListener("click",closeBook);$("library-home")?.addEventListener("click",showHome);pages?.addEventListener("scroll",updatePageStatus,{passive:true});
+ $("library-page-prev")?.addEventListener("click",()=>{const index=pageIndex();pages.scrollTo({top:Math.max(0,index-1)*pages.clientHeight,behavior:g.matchMedia&&g.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
+ $("library-page-next")?.addEventListener("click",()=>{const index=pageIndex();pages.scrollTo({top:Math.min(pages.children.length-1,index+1)*pages.clientHeight,behavior:g.matchMedia&&g.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
+ g.NULibrary={open:showLibrary,openBook:showBook,closeBook,books:Object.keys(books)};
+})(window);
+
+</script>
 <div class="nu-gateway-scrim" aria-hidden="true"></div>
 <nav id="nu-hex-gateway" aria-label="N.U main game navigation gateway">
   <button class="nu-gateway-trigger" type="button" aria-expanded="false" aria-label="Open N.U navigation gateway">
