@@ -79,3 +79,17 @@
 ### قانون درخواست Human QA
 
 تا زمانی که شناسهٔ Runtime جاری با commit و Pack SHA منتشرشده هم‌تراز و از URL عمومی read-back نشده باشد، از مالک یا تستر درخواست Human QA نکنید. اکنون انتشار و شناسه با SHA بالا هم‌تراز و Machine QA پاس است؛ مرحلهٔ بعدی فقط تجربه و گزارش انسانی است.
+
+
+## اصلاحیهٔ نهایی شناسنامهٔ Runtime و پارک کاندیدها — 2026-12-14
+
+این اصلاحیه وضعیت ثبت‌شده در بخش‌های قبلی را در مورد شناسنامهٔ جاری، نمایش کاندیدها و نسخهٔ اجرایی جایگزین می‌کند.
+
+- در commit کد `370bd6774e5b4ac46ea1fbf25fe73e1ab09e077c`، شناسنامهٔ Current runtime در Launcher از `build-info.json` سرو‌شده خوانده می‌شود؛ دیگر به `pack-registry.json` یا `pack-passport.json` قدیمی و احتمالاً ناهماهنگ متکی نیست.
+- UI فقط زمانی Runtime را `MAIN LIVE-PACK · RUNNING` نشان می‌دهد که `buildId`، `packSha`، `packCommit` و `runtimeCommit` دقیقاً برابر باشند، مخزن `Live-Pack` و ref برابر `main` باشد و Machine QA با همان SHA و حداقل دو run موفق ثبت شده باشد.
+- کارت Runtime نسخه، Build SHA، Pack SHA، وضعیت Machine QA، شناسهٔ هر دو اجرای Machine QA و پیوند مستقیم به گزارش‌ها را نشان می‌دهد. Human QA و Owner Approval مستقل و PENDING باقی می‌مانند.
+- تست مرورگر این قرارداد و عدم نمایش نسخه‌های موازی را پوشش می‌دهد؛ Machine QA و push validation روی commit کد فوق به‌ترتیب در runهای `49189077710` و `49189077683` موفق شدند.
+- دو رکورد candidate قدیمی از فهرست جاری Runtime خارج و در `archive/candidate-identities/2026-12-14.json` نگهداری شدند. قابلیت Launcher Identities در Main پیاده‌سازی شده؛ کاندید قدیمی آن به‌عنوان هویت مستقل بازنشسته شد. کاندید Fading + Color-Mixing Brush بدون Human QA و بدون promotion، پارک و آرشیو شد.
+- بخش Launcher به‌جای فهرست کاندیدهای فعال، فقط پیام آرشیو را نشان می‌دهد؛ هیچ candidate runtime موازی یا قابل‌انتخابی منتشر نمی‌شود.
+- این الحاقیه فقط مستندات را به آخرین کد هم‌تراز می‌کند. پس از commit شدن این سند، workflowهای Main باید روی SHA حاصل اجرا شوند و Product فقط همان SHA نهایی را با Machine QA هم‌SHA به URL عمومی منتقل کند. شناسهٔ نهایی منتشرشده، مرجع حقیقت در `build-info.json` سرو‌شده خواهد بود.
+- Emergency همچنان در commit خالی `39cc114fb774ebf7c1c550bfbdd791cb41876047` پارک است؛ هر 10 ref روی همان SHA قرار دارند. تنظیم Pages آن هنوز خاموش‌شده تأیید نشده است.
