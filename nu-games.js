@@ -422,13 +422,14 @@ function animateGame(t){if(!state.active)return;const minFrame=state.quality<=3?
  recordGameObjectEvent(o,"collision",hit.hpDamage>0?"hp-damage":hit.absorbed>0?"shield-absorbed":"resolved","chaos-engine",{hpDamage:hit.hpDamage||0,shieldAbsorbed:hit.absorbed||0});
  o.damaged=true;o.alive=false;recordGameObjectEvent(o,"despawn","breached","chaos-engine",{x:o.x,y:o.y});if(hit.died)return;}}else{o.y+=o.vy;if(o.y<55||o.y>h-o.r-40)o.vy*=-1;}});drawGame();}state.raf=requestAnimationFrame(animateGame);}
 function chooseGame(id){
- const availableGames=games.filter(game=>game.id!=="chaos"||state.save.mana>=10);
+ const chaosShotCost=NUWallet.nbiShotCost(state.save);
+ const availableGames=games.filter(game=>game.id!=="chaos"||state.save.mana>=chaosShotCost);
  const selectedGame=id||availableGames[Math.floor(Math.random()*availableGames.length)].id;
- if(selectedGame==="chaos"&&state.save.mana<10){
-  announceTransaction("CHAOS ATTACK LOCKED · COLLECT AT LEAST 10 MANA IN MANA COLLECTOR FIRST","warning");
+ if(selectedGame==="chaos"&&state.save.mana<chaosShotCost){
+  announceTransaction("CHAOS ATTACK LOCKED · N-BI NEEDS "+chaosShotCost+" MANA FOR ONE SHOT","warning");
   return;
  }
- const nextRoundLimit=selectedGame==="chaos"?Math.min(9,Math.floor(state.save.mana/10)):10;
+ const nextRoundLimit=10;
  window.dispatchEvent(new Event("nu:gateway-close"));
  if(window.NUPixelWorld)window.NUPixelWorld.setWeatherMode("game");
  if(state.raf)cancelAnimationFrame(state.raf);
@@ -440,7 +441,7 @@ function chooseGame(id){
  initTargets();$("home-view").classList.remove("active");$("article-view").classList.remove("active");$("game-view").classList.add("active");
  state.keyboardTargetIndex=state.targets.findIndex(target=>target.alive);state.keyboardMode=false;canvas.focus({preventScroll:true});
  $("game-title").textContent=games.find(g=>g.id===state.game).name;renderRoundProgress();
- $("game-info").textContent=state.game==="chaos"?"Tap a Chaos mass to mark it. N-BI fires automatically; each shot consumes one full 10-Mana capsule. This round has "+state.roundLimit+" target(s).":"Tap a target to interact.";
+ $("game-info").textContent=state.game==="chaos"?"Tap a Chaos mass to fire N-BI. Each successful shot costs "+NUWallet.nbiShotCost(state.save)+" Mana at the current cannon upgrade. This round has 10 target opportunities; misses and blocked shots do not count.":"Tap a target to interact.";
  renderWallet();requestAnimationFrame(()=>{resize();initTargets();drawGame();state.lastFrame=0;state.raf=requestAnimationFrame(animateGame);});
 }
 function closeGame(){const exitResolution=resolveRemainingChaosMasses("CHAOS_PLAYER_EXIT");if(exitResolution&&exitResolution.ok===false){$("game-info").textContent="Unable to save remaining Chaos damage. Please retry.";return;}settleActiveWave("player_exit");window.dispatchEvent(new Event("nu:gateway-close"));window.dispatchEvent(new Event("nu:game-view-exit"));gatewayPause.reset();if(window.NUPixelWorld)window.NUPixelWorld.setWeatherMode("sleep");state.active=false;state.paused=false;window.NUAudioWorld?.setScene("world");window.NUAudioMixer?.playCue("close");if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;$("game-view").classList.remove("active");$("home-view").classList.add("active");document.body.classList.remove("article-mode");}
@@ -471,11 +472,12 @@ function interact(e){if(!state.active||state.paused||state.turn>=state.roundLimi
   recordGameObjectEvent(target,"collect","blocked",source,{reason:"MANA_STORAGE_FULL",mana:state.save.mana});
   return;
  }
- if(state.game==="chaos"&&state.save.mana<10){
+ if(state.game==="chaos"&&state.save.mana<NUWallet.nbiShotCost(state.save)){
+  const shotCost=NUWallet.nbiShotCost(state.save);
   window.NUAudioMixer?.playCue("warning");
-  $("game-info").textContent="N-BI cannot fire: one complete Mana Capsule (10 Mana) is required.";
-  announceTransaction("N-BI UNAVAILABLE · NEED 10 MANA","warning");
-  recordGameObjectEvent(target,"fire","blocked",source,{reason:"INSUFFICIENT_MANA",mana:state.save.mana});
+  $("game-info").textContent="N-BI cannot fire: "+shotCost+" Mana is required at the current cannon upgrade.";
+  announceTransaction("N-BI UNAVAILABLE · NEED "+shotCost+" MANA","warning");
+  recordGameObjectEvent(target,"fire","blocked",source,{reason:"INSUFFICIENT_MANA",mana:state.save.mana,shotCost});
   return;
  }
  state.turn++;renderRoundProgress();showHitProgress(target.x,target.y);
@@ -499,8 +501,8 @@ function interact(e){if(!state.active||state.paused||state.turn>=state.roundLimi
   if(!shot.ok){
    state.turn=Math.max(0,state.turn-1);renderRoundProgress();
    recordGameObjectEvent(target,"fire","blocked",source,{reason:shot.reason||"NBI_SHOT_FAILED"});
-   $("game-info").textContent=shot.reason==="INSUFFICIENT_MANA"?"N-BI requires one full 10-Mana container.":"N-BI shot could not be completed. Try again.";
-   announceTransaction(shot.reason==="INSUFFICIENT_MANA"?"N-BI UNAVAILABLE · NEED 10 MANA":"N-BI SHOT FAILED","warning");return;
+   $("game-info").textContent=shot.reason==="INSUFFICIENT_MANA"?"N-BI requires "+(shot.shotCost||NUWallet.nbiShotCost(state.save))+" Mana.":"N-BI shot could not be completed. Try again.";
+   announceTransaction(shot.reason==="INSUFFICIENT_MANA"?"N-BI UNAVAILABLE · NEED "+(shot.shotCost||NUWallet.nbiShotCost(state.save))+" MANA":"N-BI SHOT FAILED","warning");return;
   }
   if(!persistWalletState(shot.state)){
    state.turn=Math.max(0,state.turn-1);renderRoundProgress();
@@ -508,7 +510,7 @@ function interact(e){if(!state.active||state.paused||state.turn>=state.roundLimi
    $("game-info").textContent="N-BI shot could not be saved. Try again.";return;
   }
   window.NUAudioMixer?.playCue("fire");animateManaContainerDrain();state.shots++;target.alive=false;$("game-info").textContent="";
-  recordGameObjectEvent(target,"fire","fired",source,{asset:"mana",delta:-10,shotId:shot.shotId||null});
+  recordGameObjectEvent(target,"fire","fired",source,{asset:"mana",delta:-shot.manaSpent,shotCost:shot.shotCost,shotId:shot.shotId||null});
   recordGameObjectEvent(target,"despawn","destroyed-by-nbi",source,{x:target.x,y:target.y});
   announceTransaction("N-BI FIRED","success");
  }
@@ -598,6 +600,10 @@ function renderShop(feedback=""){
  items.push('<article class="shop-item shop-arcane-shield-item"><div class="shop-hp-pill-description"><strong>Arcane Shield · 10 Defense</strong><p>Consumes one full Mana container · Activates immediately · No top-up</p></div><button class="btn primary" data-charge-arcane-shield '+(shieldCanCharge?'':'disabled')+'>'+(shieldCanCharge?'CHARGE · 10 MANA':state.save.arcaneShieldCharge>0?'SHIELD ALREADY CHARGED':'NEED 10 MANA')+'</button></article>');
  const canUpgradeMana=state.save.xCredits>=1&&state.save.manaCapsules<9;
  items.push('<article class="shop-item shop-mana-capacity-item"><div class="shop-hp-pill-description"><strong>Mana Capacity · '+state.save.manaCapsules+'/9 Containers</strong><p>Spend 1 X Credit · Add one permanent container · Receive its initial 10 Mana grant. Mana itself is never sold.</p></div><button class="btn primary" data-upgrade-mana-capacity '+(canUpgradeMana?'':'disabled')+'>'+(state.save.manaCapsules>=9?'MAX CAPACITY':canUpgradeMana?'UPGRADE · 1 X CREDIT':'NEED 1 X CREDIT')+'</button></article>');
+ const canConvertXToN=state.save.xCredits>=100;
+ items.push('<article class="shop-item shop-credit-conversion-item"><div class="shop-hp-pill-description"><strong>Credit Conversion</strong><p>Convert 100 X Credits into 1 N Credit. Conversion is explicit and one-way.</p></div><button class="btn primary" data-convert-x-to-n '+(canConvertXToN?'':'disabled')+'>'+(canConvertXToN?'CONVERT · 100 X → 1 N':'NEED 100 X CREDITS')+'</button></article>');
+ const canUpgradeCannon=state.save.nCredits>=10&&state.save.upgrade<9;
+ items.push('<article class="shop-item shop-nbi-upgrade-item"><div class="shop-hp-pill-description"><strong>N-BI Cannon · '+state.save.upgrade+'/9 Upgrades</strong><p>Spend 10 N Credits per upgrade · reduce each shot by 1 Mana. Current shot cost: '+NUWallet.nbiShotCost(state.save)+' Mana.</p></div><button class="btn primary" data-upgrade-nbi-cannon '+(canUpgradeCannon?'':'disabled')+'>'+(state.save.upgrade>=9?'MAX CANNON UPGRADE':canUpgradeCannon?'UPGRADE · 10 N CREDITS':'NEED 10 N CREDITS')+'</button></article>');
  $("shop-items").innerHTML=items.join("");
  $("shop-status").textContent=feedback||(canBuy?"Click BUY to purchase with XP, or click the capsule icon to use one you own.": "Earn XP in Bubble Hunt or from eligible Studio exports to unlock a capsule.");
  $("shop-items").querySelectorAll("[data-buy-hp-pill]").forEach(b=>b.addEventListener("click",()=>{
@@ -626,6 +632,20 @@ function renderShop(feedback=""){
   renderShop();
   showFloatingChange("−1 X Credit","loss");showFloatingChange("+10 Mana","gain");
   announceTransaction("CAPACITY UPGRADED","success");
+ }));
+ $("shop-items").querySelectorAll("[data-convert-x-to-n]").forEach(b=>b.addEventListener("click",()=>{
+  const result=NUWallet.convertXCreditsToNCredit(state.save,{id:"x-to-n-conversion-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)});
+  if(!result.ok){renderShop(result.reason==="INSUFFICIENT_X_CREDITS"?"You need 100 X Credits.":"Credit conversion is unavailable right now.");announceTransaction("CREDIT CONVERSION FAILED","warning");return;}
+  if(!persistWalletState(result.state))return;
+  renderShop();showFloatingChange("−100 X Credits","loss");showFloatingChange("+1 N Credit","gain");
+  announceTransaction("CREDIT CONVERSION COMPLETE","success");
+ }));
+ $("shop-items").querySelectorAll("[data-upgrade-nbi-cannon]").forEach(b=>b.addEventListener("click",()=>{
+  const result=NUWallet.upgradeNbiCannon(state.save,{id:"nbi-cannon-upgrade-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)});
+  if(!result.ok){const message=result.reason==="INSUFFICIENT_N_CREDITS"?"You need 10 N Credits.":result.reason==="MAX_CANNON_UPGRADE"?"N-BI is already at maximum upgrade.":"Cannon upgrade is unavailable right now.";renderShop(message);announceTransaction("N-BI CANNON UPGRADE FAILED","warning");return;}
+  if(!persistWalletState(result.state))return;
+  renderShop();showFloatingChange("−10 N Credits","loss");showFloatingChange("−1 Mana / shot","gain");
+  announceTransaction("N-BI CANNON UPGRADED · "+result.shotCost+" MANA PER SHOT","success");
  }));
  $("shop-items").querySelectorAll("[data-use-hp-pill]").forEach(b=>b.addEventListener("click",e=>{
   e.preventDefault();e.stopPropagation();
