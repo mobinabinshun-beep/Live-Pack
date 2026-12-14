@@ -139,3 +139,43 @@ test('Emergency-origin mini-games are integrated as a separate local-only Main e
   assert.ok(script, 'mini-game runtime script exists');
   new vm.Script(script[1], { filename: 'random-games.html:inline-script' });
 });
+
+
+test('Procedural world audio stays silent until explicit activation and supports scene changes', async () => {
+  let activations=0,connections=0,started=0,stopped=0;
+  const context={
+    sampleRate:22050,state:'running',currentTime:0,
+    createBuffer(channels,length){return {getChannelData(){return new Float32Array(length)}};},
+    createBufferSource(){return {buffer:null,loop:false,connect(){connections++},disconnect(){},start(){started++},stop(){stopped++}};},
+    createBiquadFilter(){return {type:'lowpass',frequency:{value:0},Q:{value:0},connect(){connections++},disconnect(){}};},
+    createGain(){return {gain:{value:0},connect(){connections++},disconnect(){}};},
+    resume(){return Promise.resolve()},suspend(){return Promise.resolve()}
+  };
+  const sandbox={
+    document:{hidden:false,addEventListener(){}},
+    addEventListener(){},dispatchEvent(){},
+    CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail;}},
+    NUAudioMixer:{
+      async activate(){activations++;return context;},
+      getContext(){return context;},
+      connect(name,node){assert.ok(['ambience','music'].includes(name));node.connect({});return node;},
+      playCue(){return Promise.resolve()}
+    },
+    Math,Promise,Object
+  };
+  sandbox.window=sandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../nu-audio-world.js'),'utf8'),sandbox);
+  assert.equal(activations,0,'soundscape must not autoplay on page load');
+  assert.equal(sandbox.NUAudioWorld.isEnabled(),false);
+  await sandbox.NUAudioWorld.start('world');
+  assert.equal(activations,1);
+  assert.equal(sandbox.NUAudioWorld.isEnabled(),true);
+  assert.equal(sandbox.NUAudioWorld.currentScene(),'world');
+  assert.equal(started,2,'ambience and music loops should start');
+  await sandbox.NUAudioWorld.setScene('mana');
+  assert.equal(sandbox.NUAudioWorld.currentScene(),'mana');
+  assert.ok(stopped>=2,'previous scene loops should be stopped before replacement');
+  assert.ok(connections>=8);
+  sandbox.NUAudioWorld.stop();
+  assert.equal(sandbox.NUAudioWorld.isEnabled(),false);
+});
