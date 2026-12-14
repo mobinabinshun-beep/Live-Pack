@@ -36,6 +36,41 @@ const { chromium } = require('playwright');
     await page.locator('#pixel-canvas').click({ position: { x: 12, y: 12 } });
     assert.ok(await page.locator('#pixel-canvas').isVisible(), 'Studio canvas should be available');
 
+    const runtimeSha = 'a'.repeat(40);
+    await page.route('**/build-info.json*', async route => {
+      const response = await route.fetch();
+      const build = await response.json();
+      Object.assign(build, {
+        buildId: runtimeSha,
+        packSha: runtimeSha,
+        packCommit: runtimeSha,
+        runtimeRepository: 'mobinabinshun-beep/Live-Pack',
+        runtimeRef: 'main',
+        runtimeCommit: runtimeSha,
+        deploymentMode: 'SINGLE_CANONICAL_LIVE_PACK',
+        runtimeMachineQa: {
+          status: 'PASS',
+          commit: runtimeSha,
+          runIds: [49186613025, 49186613061],
+          runUrls: [
+            'https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49186613025',
+            'https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49186613061'
+          ]
+        }
+      });
+      await route.fulfill({ response, body: JSON.stringify(build) });
+    });
+    await page.goto('http://127.0.0.1:4173/launcher.html', { waitUntil: 'domcontentloaded' });
+    await page.locator('#tab-identities').click();
+    await page.waitForSelector('#runtime-identity-list .identity-card');
+    const runtimeIdentity = await page.locator('#runtime-identity-list .identity-card').innerText();
+    assert.match(runtimeIdentity, /MAIN LIVE-PACK · RUNNING/);
+    assert.match(runtimeIdentity, /0\\.5\\.8-gen1-random-mini-games/);
+    assert.match(runtimeIdentity, /PASS · exact runtime SHA/);
+    assert.ok(runtimeIdentity.includes(runtimeSha), 'runtime identity must expose the exact published Build ID and Pack SHA');
+    assert.ok(runtimeIdentity.includes('49186613025') && runtimeIdentity.includes('49186613061'), 'runtime identity must expose both same-commit Machine QA runs');
+    assert.equal(await page.locator('#runtime-identity-list a.identity-link').count(), 3, 'two Machine QA links and one exact source link should be visible');
+
     await page.goto('http://127.0.0.1:4173/random-games.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#menu [data-game]');
     assert.equal(await page.locator('#menu [data-game]').count(), 4, 'four isolated mini-games should be available');
