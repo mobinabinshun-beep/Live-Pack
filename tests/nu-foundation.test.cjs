@@ -320,5 +320,5 @@ test('Level-2 Arcane Shield plus level-2 N-BI fits ten successful shots inside n
   assert.equal(hit.hpDamage, 0);
   assert.equal(hit.state.arcaneShieldCharge, 9);
   const settled = wallet.settleWave(hit.state, 'completed_10_successful_interactions');
-  assert.equal(settled.lastSettledWave.successfulInteractions, 10);
+  assert.equal(settled.wave.successfulInteractions, 10);
 });
