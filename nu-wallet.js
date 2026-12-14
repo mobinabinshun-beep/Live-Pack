@@ -146,9 +146,9 @@
     if(!wave||!Number.isSafeInteger(qty)||qty===0||typeof asset!=="string")return {ok:false,reason:"NO_ACTIVE_WAVE_OR_INVALID_DELTA",state:next};
     const allowed=["xp","mana","hp","hpPills","manaCapsules","xCredits","nCredits","casinoCredits"];
     if(!allowed.includes(asset))return {ok:false,reason:"UNKNOWN_ASSET",state:next};
-    const addAggregate=(delta,direction,kind,rate)=>{
-      const key=direction+"|"+asset+"|"+kind;
-      const aggregate=wave.aggregates[key]||(wave.aggregates[key]={asset,category:kind,direction,amount:0,interactionCount:0,rate:rate??null});
+    const addAggregate=(delta,direction,kind,rate,assetKey=asset)=>{
+      const key=direction+"|"+assetKey+"|"+kind;
+      const aggregate=wave.aggregates[key]||(wave.aggregates[key]={asset:assetKey,category:kind,direction,amount:0,interactionCount:0,rate:rate??null});
       aggregate.amount+=delta;
       return aggregate;
     };
@@ -159,7 +159,7 @@
       next.xp=total-convertedXP;
       next.level+=levelUps;
       const xCreditsEarned=Math.floor(next.level/10)-Math.floor(previousLevel/10);
-      if(xCreditsEarned>0){next.xCredits+=xCreditsEarned;addAggregate(xCreditsEarned,"INCOMING","LEVEL_MILESTONE_X_CREDIT",10);}
+      if(xCreditsEarned>0){next.xCredits+=xCreditsEarned;addAggregate(xCreditsEarned,"INCOMING","LEVEL_MILESTONE_X_CREDIT",10,"xCredits");}
       const earned=addAggregate(qty,"INCOMING",String(category||"GAME_REWARD"),details.rate);
       if(details.successfulInteraction){earned.interactionCount+=1;wave.successfulInteractions+=1;}
       if(convertedXP)addAggregate(-convertedXP,"OUTGOING","LEVEL_UP_CONVERSION",100);
