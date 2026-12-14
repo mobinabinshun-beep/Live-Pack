@@ -31,3 +31,51 @@
 - انتقال runtime فقط به‌صورت انتخابی و با مقایسهٔ رفتار، namespace، migration داده، dependency closure و تست‌های مقصد انجام می‌شود.
 - پس از ثبت کامل شواهد و انتقال موارد قابل‌قبول، Emergency از محتوای اجرایی خالی و به‌عنوان جایگاه رزروشدهٔ موقت غیرفعال می‌شود؛ تاریخچهٔ Git و شواهد ممیزی باید قابل‌بازیابی بمانند.
 - تا زمانی که ابزار/API مجاز اجازهٔ حذف refs یا غیرفعال‌سازی تنظیمات Repository/Pages را ندهد، این محدودیت باید صریحاً گزارش شود و نباید ادعای خالی/آرشیو/غیرفعال‌سازی کامل شود.
+
+
+## الحاقیهٔ نهایی یکپارچه‌سازی و انتشار — 2026-12-14
+
+این الحاقیه وضعیت‌های قدیمی‌تر همین سند را در موارد متعارض جایگزین می‌کند.
+
+### اصل قطعی تعداد پک‌ها
+
+- در معماری محصول فقط دو جایگاه مجاز است: **Main Live-Pack** و **Emergency موقت**.
+- فقط Main Live-Pack فعال، قابل اجرا و عمومی است. Emergency جایگاه پارک‌شده و خالی است؛ تا آماده‌شدن مسیر واقعی Human QA هیچ توسعه، انتشار، لینک، انتخاب‌گر یا اجرای موازی در آن انجام نمی‌شود.
+- هیچ پک سوم، Runtime دوم، نسخهٔ عمومی موازی، branch-based demo یا dual-pack deployment مجاز نیست.
+- تمام شاخه‌های تاریخی Live-Pack فقط برای بازیابی سابقه باقی می‌مانند: 31 ref همگی دقیقاً به commit واحد `9ae24819a0b7352f38c0527bf17eee272039adf0` اشاره می‌کنند؛ هیچ درخت کد موازی در این مخزن فعال نیست. PR باز: صفر.
+
+### وضعیت دقیق Main Live-Pack و Runtime عمومی
+
+- مخزن/شاخهٔ مرجع: `mobinabinshun-beep/Live-Pack@main`.
+- commit دقیق: `9ae24819a0b7352f38c0527bf17eee272039adf0`.
+- نسخه: `0.5.8-gen1-random-mini-games`.
+- تعداد فایل‌های runtime منتشرشده: 67.
+- Machine QA روی همین SHA: PASS، run `49186613061`.
+- Push validation روی همین SHA: PASS، run `49186613025`.
+- انتشار تک‌پکی در Pages: SUCCESS، run `49187703202`.
+- workflow انتشار، artifact را از همین SHA ساخت، Build ID و Pack SHA را از commit واقعی ثبت کرد، همان شناسه را از `build-info.json` سرو‌شده خواند و برابری را تأیید کرد.
+- شناسهٔ Runtime عمومی: `buildId = packSha = packCommit = runtimeCommit = 9ae24819a0b7352f38c0527bf17eee272039adf0`.
+- Machine QA قابل نمایش در شناسنامهٔ عمومی: PASS؛ دو run هم‌SHA بالا ثبت شده‌اند.
+- تنها URL عمومی: https://mobinabinshun-beep.github.io/mobinabinshun-beep/
+- Human QA و Owner Product Approval همچنان PENDING هستند. انتشار، دمو عمومی QA است و به‌معنی Production Approval یا Human Acceptance نیست.
+
+### نتیجهٔ ادغام انتخابی Emergency
+
+- چهار mini-game مستقل F1، Tank، Blocks و Pong از Emergency با تست مقصد به `random-games.html` در Main منتقل شدند.
+- امتیازها فقط در کلید localStorage مستقل `nu-random-games-v1` ذخیره می‌شوند؛ Wallet مشترک را تغییر نمی‌دهند.
+- صفحه از Home Main قابل دسترسی است و تست‌های foundation/browser روی Main پوشش launch، pause/resume، keyboard و exit را دارند.
+- wrapper اضطراری، validatorها و workflowهای QA اضطراری به Runtime عمومی منتقل نشدند؛ شواهدشان در آرشیو نگهداری می‌شود.
+- Street Stars به‌دلیل placeholder art و نبود Human QA وارد دمو عمومی نشده است.
+
+### وضعیت نهایی Emergency
+
+- مخزن: `mobinabinshun-beep/Emergency-Live-Pack`.
+- commit نهایی تخلیه: `39cc114fb774ebf7c1c550bfbdd791cb41876047`.
+- درخت Git این commit خالی است (empty tree؛ صفر فایل).
+- هر 10 ref روی همین commit واحد قرار دارند؛ PR باز: صفر.
+- تاریخچهٔ قبلی و snapshot ممیزی در Git و `archive/emergency-l2/` حفظ شده‌اند.
+- **محدودیت باقیمانده:** metadata مخزن هنوز `has_pages=true` گزارش می‌کند. ابزار متصل امکان خاموش‌کردن Repository Pages، آرشیوکردن تنظیمات مخزن یا حذف deploymentهای قبلی را در اختیار ندارد؛ بنابراین فقط خالی‌بودن درخت و پارک‌شدن refs تأیید شده است، نه خاموشی قطعی Pages. هیچ ادعای خلاف این ثبت نشود.
+
+### قانون درخواست Human QA
+
+تا زمانی که شناسهٔ Runtime جاری با commit و Pack SHA منتشرشده هم‌تراز و از URL عمومی read-back نشده باشد، از مالک یا تستر درخواست Human QA نکنید. اکنون انتشار و شناسه با SHA بالا هم‌تراز و Machine QA پاس است؛ مرحلهٔ بعدی فقط تجربه و گزارش انسانی است.
