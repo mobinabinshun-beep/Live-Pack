@@ -17,7 +17,7 @@
   "candidateArchiveCommit": "ffb728488fe0412f17179434f9ebf3f1eb03328c",
   "product": "N.U Interactive World",
   "generation": 1,
-  "packageVersion": "0.5.8-gen1-random-mini-games",
+  "packageVersion": "0.5.9-gen1-owner-experience-qa",
   "entry": "index.html",
   "modules": [
     "index.html",
@@ -87,5 +87,11 @@
   },
   "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
   "testerUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
-  "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY"
+  "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY",
+  "inlineModules": [
+    "procedural-world-audio",
+    "audio-settings-ui",
+    "city-library"
+  ],
+  "candidateScope": "QA_ONLY: opt-in procedural soundscape, RTL four-category menu, Random Games nesting, initial City glass library"
 }
