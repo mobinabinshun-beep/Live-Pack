@@ -188,8 +188,8 @@ test('Main menu has four RTL expandable categories and mini-games live under Gam
   for (const id of ['menu-profile-group','menu-player-group','menu-city-group','menu-games-group']) assert.match(menu,new RegExp('id="'+id+'"'));
   const games = menu.slice(menu.indexOf('id="menu-games-group"'));
   assert.match(games,/id="menu-random-games-group"/);
-  assert.match(games,/href="\\.\\/random-games\\.html"/);
-  assert.match(games,/pixel-art-studio\\.html/);
+  assert.ok(games.includes('href="./random-games.html"'));
+  assert.ok(games.includes("pixel-art-studio.html"));
   assert.doesNotMatch(html,/OPEN MINI-GAMES/);
   assert.match(menu,/id="menu-carino"/);
 });
