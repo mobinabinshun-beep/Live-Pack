@@ -43,8 +43,11 @@ jobs:
           test ! -e Operations
           node -e "const x=require('./build-info.json');if(!x.sourceCommit||x.humanQa!=='PENDING')process.exit(1)"
           grep -Fxq 'status=ok' health.txt
-          grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep/' index.html
-          grep -Fq 'https://mobinabinshun-beep.github.io/mobinabinshun-beep/' sitemap.xml
+          grep -Fq '<link rel="canonical" href="https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html">' index.html
+          grep -Fq '<meta property="og:url" content="https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html">' index.html
+          ! grep -Fq 'utm_source=' index.html
+          grep -Fq '<loc>https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html</loc>' sitemap.xml
+          test "$(grep -o '<loc>' sitemap.xml | wc -l | tr -d ' ')" = "1"
           while IFS= read -r -d '' file; do node --check "$file"; done < <(find . -maxdepth 1 -type f -name '*.js' -print0)
 
       - name: Confirm no deployment action is present in this workflow
