@@ -51,3 +51,13 @@ Emergency snapshot از `fef2eccca1cb0cb39b1e8a26040326f5b3f17f43` در Live-Pac
 - درخت فعال Emergency اکنون فقط فایل خالی `.nojekyll` را دارد؛ هیچ Runtime، صفحه، manifest، workflow یا محتوای اجرایی در شاخه‌های آن باقی نمانده است.
 - PRهای باز #4، #7، #8 و #9 بسته شدند و متن/شواهد مهم آن‌ها در همین آرشیو و تاریخچهٔ Git حفظ شده است.
 - تنظیم Repository Pages هنوز `has_pages=true` گزارش شده بود و ابزار فعلی امکان تغییر تنظیمات یا حذف deploymentهای قبلی را ندارد. بنابراین مخزن از نظر محتوا خالی و refs یکپارچه‌اند، اما خاموش‌بودن Pages و حذف URL قدیمی هنوز تأیید نشده است و نباید ادعا شود.
+
+
+## انتقال انتخابی تجربه به Main — 2026-12-14
+
+- فایل `random-games.html` از commit اضطراری `13d7e2fff4f72b3796c97733a92ba1659d4101f1` با blob `fff9dc4f7970b18653f56d9cf50b2314c8e9bf67` به Live-Pack Main منتقل شد؛ namespace ذخیره‌سازی محلی از `nu-emergency-random-games-v1` به `nu-random-games-v1` تغییر کرد و نشانگر کاندید حذف شد.
+- Home Main به این صفحه لینک شد. چهار بازی F1، Tank، Blocks و Pong با امتیازهای local-only عرضه می‌شوند؛ هیچ API شبکه‌ای یا نوشتن در Wallet مشترک ندارند.
+- تست‌های foundation و browser smoke برای launch/pause/resume/keyboard/exit افزوده شدند؛ Machine QA روی commit نهایی Main `02916de4e45f9b43cf1d16e65073888ba2e4ff59` موفق شد.
+- `emergency-demo.html` یک wrapper برای اجرای Emergency Pack بود، نه یک قابلیت مستقل محصول؛ به Runtime منتقل نشد. workflowها، validatorها و QA scripts اضطراری نیز صرفاً آرشیو شدند.
+- Street Stars به‌علت نبود art نهایی و Human QA pending، در Main ادغام نشد.
+- وضعیت Emergency همچنان از نظر محتوا خالی است؛ تنظیم Pages هنوز ENABLED_UNVERIFIED است و خاموشی آن ادعا نمی‌شود.
