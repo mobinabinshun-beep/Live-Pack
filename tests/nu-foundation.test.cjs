@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
+const inlineByMarker = (html, marker) => { const at=html.indexOf(marker); assert.ok(at>=0,'inline module marker: '+marker); const open=html.lastIndexOf('<script',at); const start=html.indexOf('>',open)+1; const end=html.indexOf('</script>',at); assert.ok(open>=0&&start>0&&end>at); return html.slice(start,end); };
 
 test('Wallet history is a read-only projection', () => {
   const wallet = require('../nu-wallet.js');
@@ -138,4 +139,72 @@ test('Emergency-origin mini-games are integrated as a separate local-only Main e
   const script = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(script, 'mini-game runtime script exists');
   new vm.Script(script[1], { filename: 'random-games.html:inline-script' });
+});
+
+
+test('Procedural world audio stays silent until explicit activation and supports scene changes', async () => {
+  let activations=0,connections=0,started=0,stopped=0;
+  const context={
+    sampleRate:22050,state:'running',currentTime:0,
+    createBuffer(channels,length){return {getChannelData(){return new Float32Array(length)}};},
+    createBufferSource(){return {buffer:null,loop:false,connect(){connections++},disconnect(){},start(){started++},stop(){stopped++}};},
+    createBiquadFilter(){return {type:'lowpass',frequency:{value:0},Q:{value:0},connect(){connections++},disconnect(){}};},
+    createGain(){return {gain:{value:0},connect(){connections++},disconnect(){}};},
+    resume(){return Promise.resolve()},suspend(){return Promise.resolve()}
+  };
+  const sandbox={
+    document:{hidden:false,addEventListener(){}},
+    addEventListener(){},dispatchEvent(){},
+    CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail;}},
+    NUAudioMixer:{
+      async activate(){activations++;return context;},
+      getContext(){return context;},
+      connect(name,node){assert.ok(['ambience','music'].includes(name));node.connect({});return node;},
+      playCue(){return Promise.resolve()}
+    },
+    Math,Promise,Object
+  };
+  sandbox.window=sandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../nu-audio-world.js'),'utf8'),sandbox);
+  assert.equal(activations,0,'soundscape must not autoplay on page load');
+  assert.equal(sandbox.NUAudioWorld.isEnabled(),false);
+  await sandbox.NUAudioWorld.start('world');
+  assert.equal(activations,1);
+  assert.equal(sandbox.NUAudioWorld.isEnabled(),true);
+  assert.equal(sandbox.NUAudioWorld.currentScene(),'world');
+  assert.equal(started,2,'ambience and music loops should start');
+  await sandbox.NUAudioWorld.setScene('mana');
+  assert.equal(sandbox.NUAudioWorld.currentScene(),'mana');
+  assert.ok(stopped>=2,'previous scene loops should be stopped before replacement');
+  assert.ok(connections>=8);
+  sandbox.NUAudioWorld.stop();
+  assert.equal(sandbox.NUAudioWorld.isEnabled(),false);
+});
+
+
+test('Main menu has four RTL expandable categories and mini-games live under Games > Random Games', () => {
+  const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  assert.match(html,/id="nu-audio-dialog"/);
+  const menu = html.slice(html.indexOf('<div class="menu-backdrop" id="menu">'),html.indexOf('<dialog id="nu-audio-dialog"'));
+  assert.match(menu,/dir="rtl"/);
+  for (const id of ['menu-profile-group','menu-player-group','menu-city-group','menu-games-group']) assert.match(menu,new RegExp('id="'+id+'"'));
+  const games = menu.slice(menu.indexOf('id="menu-games-group"'));
+  assert.match(games,/id="menu-random-games-group"/);
+  assert.ok(games.includes('href="./random-games.html"'));
+  assert.ok(games.includes("pixel-art-studio.html"));
+  assert.doesNotMatch(html,/OPEN MINI-GAMES/);
+  assert.match(menu,/id="menu-carino"/);
+});
+
+test('City library has an independent glass shelf and scrollable reading window', () => {
+  const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const library = inlineByMarker(html,'/* Independent N.U City Library:');
+  const css = fs.readFileSync(path.join(__dirname,'../nu-world.css'),'utf8');
+  assert.match(html,/id="library-view"/);
+  assert.match(html,/id="library-reading-window"/);
+  assert.match(html,/id="library-page-content"/);
+  assert.match(library,/function showBook/);
+  assert.match(library,/function closeBook/);
+  assert.match(css,/scroll-snap-type/);
+  assert.match(library,/sim-pixel/);
 });
