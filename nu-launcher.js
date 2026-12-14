@@ -24,7 +24,7 @@ function createIdentityCard(entry){
  const state=document.createElement("span");state.className="identity-state";state.textContent=entry.displayStatus||entry.deploymentStatus||"CANDIDATE";
  head.append(title,state);card.appendChild(head);
  const id=document.createElement("p");id.className="identity-id";id.textContent=entry.id||entry.identityId||entry.candidateId||"ID unavailable";card.appendChild(id);
- const fields=[["Version",entry.version||entry.packageVersion],["Build",entry.buildSha||entry.sourceCommit],["Pack SHA",entry.packCommit],["Machine QA",entry.machineQaStatus||entry.machineQA],["Human QA",entry.humanQaStatus||entry.humanQa],["Live",entry.deploymentStatus||"UNVERIFIED"]].filter(x=>x[1]);
+ const fields=[["Version",entry.version||entry.packageVersion],["Build",entry.buildSha||entry.sourceCommit],["Pack SHA",entry.packCommit],["Machine QA",entry.machineQaStatus||entry.machineQA],["Machine QA runs",Array.isArray(entry.machineQaRunIds)?entry.machineQaRunIds.join(", "):null],["Human QA",entry.humanQaStatus||entry.humanQa],["Live",entry.deploymentStatus||"UNVERIFIED"]].filter(x=>x[1]);
  const grid=document.createElement("dl");grid.className="identity-fields";
  for(const [label,value] of fields){const wrap=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=String(value);wrap.append(dt,dd);grid.appendChild(wrap)}card.appendChild(grid);
  const details=document.createElement("details");details.className="identity-details";const summary=document.createElement("summary");summary.textContent="Technical scope";details.appendChild(summary);
