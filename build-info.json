@@ -81,7 +81,7 @@
     "previousLivePackCommit": "40d3befd62df4afe9c3f31bf1e16ccb5c7dec2f3",
     "destinationRepository": "mobinabinshun-beep/Live-Pack",
     "destinationBranch": "main",
-    "deploymentTarget": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/",
+    "deploymentTarget": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
     "humanQa": "PENDING",
     "ownerProductApproval": "PENDING"
   },
