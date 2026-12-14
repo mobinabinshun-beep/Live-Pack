@@ -289,3 +289,36 @@ test('Chaos Attack always has ten target opportunities and keeps misses outside 
   assert.match(games, /completed_10_successful_interactions/);
   assert.match(games, /if\(!target\).*?miss/s);
 });
+
+
+test('Level-2 Arcane Shield plus level-2 N-BI fits ten successful shots inside nine Mana containers', () => {
+  const wallet = require('../nu-wallet.js');
+  const started = wallet.beginWave({
+    mana: 90, manaCapsules: 9, upgrade: 2, arcaneShieldLevel: 2,
+    arcaneShieldCharge: 0, arcaneShieldUsedWaveIds: []
+  }, 'chaos');
+  const charged = wallet.chargeArcaneShield(started.state, 'in-game');
+  assert.equal(charged.ok, true);
+  assert.equal(charged.state.mana, 80);
+  assert.equal(charged.state.arcaneShieldCharge, 10);
+
+  const ids = Array.from({ length: 10 }, (_, i) => 'shielded-target-' + i);
+  const registered = wallet.registerChaosTargets(charged.state, ids);
+  let current = registered.state;
+  for (const id of ids) {
+    const shot = wallet.fireNbiShot(current, id);
+    assert.equal(shot.ok, true);
+    assert.equal(shot.manaSpent, 8);
+    current = shot.state;
+  }
+  assert.equal(current.mana, 0);
+  assert.equal(current.activeWave.successfulInteractions, 10);
+  assert.equal(current.arcaneShieldCharge, 10);
+
+  const hit = wallet.resolveChaosHits(current, ['one-incoming-hit']);
+  assert.equal(hit.absorbed, 1);
+  assert.equal(hit.hpDamage, 0);
+  assert.equal(hit.state.arcaneShieldCharge, 9);
+  const settled = wallet.settleWave(hit.state, 'completed_10_successful_interactions');
+  assert.equal(settled.lastSettledWave.successfulInteractions, 10);
+});
