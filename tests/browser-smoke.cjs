@@ -28,9 +28,61 @@ const { chromium } = require('playwright');
     assert.equal(profileFileInputs, 0, 'profile preview must not expose file upload');
     await page.locator('#demo-profile-close').click();
 
-    await page.locator('#game-library [data-game="bubble"]').click();
-    await page.waitForSelector('#game-view', { state: 'visible' });
-    assert.match((await page.locator('#game-title').textContent()) || '', /Bubble/i);
+    const assertGateHiddenOutsideHome = async label => {
+      const mount = page.locator('#nu-pack-gate-mount');
+      if (!(await mount.count())) return;
+      const hidden = await mount.evaluate(el => el.hidden || el.inert ||
+        getComputedStyle(el).display === 'none' || getComputedStyle(el).visibility === 'hidden');
+      assert.ok(hidden, 'Gate Pack must be hidden outside Home: ' + label);
+    };
+    const assertGateVisibleOnHomeAfterCalibration = async () => {
+      const mount = page.locator('#nu-pack-gate-mount');
+      if (!(await mount.count())) return; // No active Emergency candidate is mounted in this single-pack runtime.
+      const hidden = await mount.evaluate(el => el.hidden || el.inert ||
+        getComputedStyle(el).display === 'none' || getComputedStyle(el).visibility === 'hidden');
+      assert.equal(await page.locator('#intro').isVisible().catch(() => false), false,
+        'calibration notice must be dismissed before Gate Pack can appear');
+      assert.equal(hidden, false, 'Gate Pack may appear on Home only after calibration is dismissed');
+    };
+
+    await assertGateVisibleOnHomeAfterCalibration();
+    for (const [id, title] of [['bubble', /Bubble/i], ['mana', /Mana/i]]) {
+      await page.locator('#game-library [data-game="' + id + '"]').click();
+      await page.waitForSelector('#game-view.active');
+      assert.match((await page.locator('#game-title').textContent()) || '', title);
+      await assertGateHiddenOutsideHome('core game ' + id);
+      await page.locator('#game-canvas').focus();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Enter');
+      await page.locator('#back-home').click();
+      await page.waitForSelector('#home-view.active');
+      await assertGateVisibleOnHomeAfterCalibration();
+    }
+
+    // Chaos is intentionally gated until the local demo save has at least 10 Mana.
+    await page.locator('#game-library [data-game="chaos"]').click();
+    await page.waitForSelector('#transaction-toast.visible');
+    assert.match((await page.locator('#transaction-toast').textContent()) || '', /CHAOS ATTACK LOCKED/i);
+    assert.equal(await page.locator('#game-view').evaluate(el => el.classList.contains('active')), false,
+      'Chaos must not launch below the 10-Mana requirement');
+    await page.evaluate(() => {
+      const key = 'nu-world-save-v1';
+      const save = JSON.parse(localStorage.getItem(key) || '{}');
+      save.mana = Math.max(10, Number(save.mana) || 0);
+      localStorage.setItem(key, JSON.stringify(save));
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#game-library [data-game="chaos"]');
+    if (await page.locator('#intro-close').count()) {
+      await page.locator('#intro-close').click({ force: true });
+    }
+    await page.locator('#game-library [data-game="chaos"]').click();
+    await page.waitForSelector('#game-view.active');
+    assert.match((await page.locator('#game-title').textContent()) || '', /Chaos/i);
+    await assertGateHiddenOutsideHome('core game chaos');
+    await page.locator('#back-home').click();
+    await page.waitForSelector('#home-view.active');
+
     await page.goto('http://127.0.0.1:4173/pixel-art-studio.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#pixel-canvas', { state: 'visible' });
     await page.locator('#pixel-canvas').click({ position: { x: 12, y: 12 } });
@@ -51,10 +103,10 @@ const { chromium } = require('playwright');
         runtimeMachineQa: {
           status: 'PASS',
           commit: runtimeSha,
-          runIds: [49186613025, 49186613061],
+          runIds: [49216947218, 49216947258],
           runUrls: [
-            'https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49186613025',
-            'https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49186613061'
+            'https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49216947218',
+            'https://github.com/mobinabinshun-beep/Live-Pack/actions/runs/49216947258'
           ]
         }
       });
@@ -68,7 +120,7 @@ const { chromium } = require('playwright');
     assert.match(runtimeIdentity, /0\.5\.8-gen1-random-mini-games/);
     assert.match(runtimeIdentity, /PASS · exact runtime SHA/);
     assert.ok(runtimeIdentity.includes(runtimeSha), 'runtime identity must expose the exact published Build ID and Pack SHA');
-    assert.ok(runtimeIdentity.includes('49186613025') && runtimeIdentity.includes('49186613061'), 'runtime identity must expose both same-commit Machine QA runs');
+    assert.ok(runtimeIdentity.includes('49216947218') && runtimeIdentity.includes('49216947258'), 'runtime identity must expose both same-commit Machine QA runs');
     assert.equal(await page.locator('#runtime-identity-list a.identity-link').count(), 3, 'two Machine QA links and one exact source link should be visible');
     assert.equal(await page.locator('#candidate-identity-list .identity-card').count(), 0, 'archived candidates must not appear as parallel runtime choices');
     assert.match(await page.locator('#candidate-identity-empty').innerText(), /No parallel candidate runtime is published or selectable/);
@@ -77,18 +129,30 @@ const { chromium } = require('playwright');
     await page.goto('http://127.0.0.1:4173/random-games.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#menu [data-game]');
     assert.equal(await page.locator('#menu [data-game]').count(), 4, 'four isolated mini-games should be available');
-    await page.locator('#menu [data-game="tank"]').click();
-    await page.waitForSelector('#play.active');
-    assert.match((await page.locator('#game-title').textContent()) || '', /Tank/i);
-    await page.locator('#pause').click();
-    assert.match((await page.locator('#status').textContent()) || '', /Paused/i);
-    await page.locator('#pause').click();
-    await page.keyboard.press('Space');
-    await page.locator('#exit').click();
-    await page.waitForSelector('#menu:not(.hidden)');
+    await assertGateHiddenOutsideHome('random mini-game page');
+    const miniGames = [
+      ['race', /F1|Overtake/i, ['ArrowLeft', 'ArrowRight']],
+      ['tank', /Tank/i, ['ArrowLeft', 'Space']],
+      ['blocks', /Blocks/i, ['ArrowLeft', 'ArrowUp', 'ArrowDown']],
+      ['pong', /Pong/i, ['ArrowLeft', 'ArrowRight']]
+    ];
+    for (const [id, title, keys] of miniGames) {
+      await page.locator('#menu [data-game="' + id + '"]').click();
+      await page.waitForSelector('#play.active');
+      assert.match((await page.locator('#game-title').textContent()) || '', title);
+      await page.locator('#pause').click();
+      assert.match((await page.locator('#status').textContent()) || '', /Paused/i);
+      await page.locator('#pause').click();
+      for (const key of keys) await page.keyboard.press(key);
+      await page.locator('#restart').click();
+      await page.waitForSelector('#play.active');
+      await page.locator('#exit').click();
+      await page.waitForSelector('#menu:not(.hidden)');
+      await assertGateHiddenOutsideHome('mini-game ' + id);
+    }
     assert.equal(pageErrors.length, 0, 'browser runtime errors: ' + pageErrors.join(' | '));
 
-    process.stdout.write('N.U browser smoke passed: Home menu, profile privacy scope, Bubble Hunt launch and Studio canvas.\n');
+    process.stdout.write('N.U browser smoke passed: all 3 core games, all 4 mini-games, Home Gate Pack visibility guard, profile, Studio and Launcher identity.\n');
   } finally {
     if (browser) await browser.close().catch(() => {});
   }
