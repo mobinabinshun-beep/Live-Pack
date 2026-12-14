@@ -21,6 +21,7 @@ jobs:
           node --check nu-engine.js
           node --check nu-audio-world.js
           node --check nu-audio-ui.js
+          node --check nu-library.js
           node --check nu-games.js
           node --check nu-graphics-analysis.js
           node --check nu-pixel-art-studio.js
