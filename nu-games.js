@@ -649,7 +649,18 @@ $("back-home").addEventListener("click",showHome);
 const menuRoot=$("menu"),menuPanel=menuRoot.querySelector(".menu-panel");
 let menuReturnFocus=null;
 if(menuPanel)menuPanel.tabIndex=-1;
-function menuFocusable(){return menuPanel?[...menuPanel.querySelectorAll('a[href],button:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden&&(!el.closest('details:not([open])')||el.matches('summary'))):[];}
+function menuFocusable(){
+ if(!menuPanel)return [];
+ return [...menuPanel.querySelectorAll('a[href],button:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')].filter(el=>{
+  if(el.hidden)return false;
+  let parent=el.parentElement;
+  while(parent&&parent!==menuPanel){
+   if(parent.tagName==="DETAILS"&&!parent.open&&parent.querySelector(":scope > summary")!==el)return false;
+   parent=parent.parentElement;
+  }
+  return true;
+ });
+}
 function openMenu(){if(menuRoot.classList.contains("open"))return;menuReturnFocus=document.activeElement;menuRoot.classList.add("open");const focusable=menuFocusable();(focusable[0]||menuPanel)?.focus({preventScroll:true});}
 function restoreMenuFocus(){
  const target=menuReturnFocus;
