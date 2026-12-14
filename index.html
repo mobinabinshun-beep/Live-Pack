@@ -209,6 +209,31 @@ PRIVATE ACCESS &amp; RECOVERY (FUTURE)</summary>
 
 
 <div class="intro" id="intro"><div class="glass intro-panel"><button class="intro-close" id="intro-close" type="button" aria-label="Close field guide">×</button><div class="eyebrow">FIRST VISIT · FIELD GUIDE</div><h2>WELCOME TO N.U</h2><p>Open the menu to find the game library. Launch a game to begin a round of ten successful interactions. Missed clicks are harmless. Your XP and Mana are saved locally in this browser. The first version is experimental; do not clear browser storage if you want to keep this test save.</p><p id="calibration-status" class="calibration-status">CALIBRATING RENDER & CONNECTION · PLEASE WAIT</p><button class="btn primary" id="intro-start" disabled>CALIBRATING…</button></div></div>
+<dialog id="nu-death-dialog" class="nu-death-dialog" aria-labelledby="nu-death-title" aria-describedby="nu-death-hp">
+ <section class="nu-death-panel">
+  <p class="nu-death-exception">SYSTEM EXCEPTION · 404</p>
+  <h1 id="nu-death-title">Oh, dying</h1>
+  <p id="nu-death-hp" class="nu-death-hp">You died. HP: 0</p>
+  <div class="nu-death-monitor" role="img" aria-label="Animated heartbeat monitor">
+   <svg viewBox="0 0 600 130" preserveAspectRatio="none" aria-hidden="true"><path class="nu-death-beat" d="M0 66 H105 L132 66 L148 55 L164 78 L184 14 L207 112 L227 66 H274 L292 66 L307 58 L321 73 L339 66 H600"/><circle class="nu-death-beat-dot" cx="339" cy="66" r="4"/></svg>
+  </div>
+  <button id="nu-death-home" class="nu-death-home" type="button">HOME · RECALIBRATE</button>
+ </section>
+</dialog>
+<script>
+window.NUDeathScreen=window.NUDeathScreen||{
+ show:function(){
+  const dialog=document.getElementById("nu-death-dialog");
+  if(!dialog)return false;
+  try{if(window.NUBackgroundEngine&&typeof window.NUBackgroundEngine.setFrozen==="function")window.NUBackgroundEngine.setFrozen(true);}catch(_){}
+  document.body.classList.add("nu-death-active");
+  if(!dialog.open)dialog.showModal();
+  return true;
+ }
+};
+document.getElementById("nu-death-home")?.addEventListener("click",function(){window.location.assign("./");});
+document.getElementById("nu-death-dialog")?.addEventListener("cancel",function(event){event.preventDefault();});
+</script>
 <script src="./nu-exchange-core.js?v=20261115-dual-engine-r2"></script><script src="./nu-exchange-engines.js?v=20261115-dual-engine-r2"></script>
 <script src="./nu-engine.js"></script><script src="./nu-graphics-core.js"></script><script src="./nu-background-engine.js?v=20261115-playable-fallback-r3"></script><script src="./nu-dynamic-layers.js"></script><script src="./nu-pixel-world.js"></script><script src="./nu-game-render-adapter.js"></script><script src="./nu-graphics-runtime.js"></script><script src="./nu-wallet.js?v=20261118-arcane-shield-r1"></script><script src="./nu-health.js?v=20261115-health-module-r1"></script><script src="./nu-materials.js?v=20261113-mana-materials-r1"></script><script src="./nu-gateway-pause.js?v=20261117-gateway-return-freeze-r3"></script><script src="./nu-games.js?v=20261121-asset-profile-hover-only-r1"></script><script src="./nu-player-ui.js?v=20261115-human-report-casino-r2"></script>
 <div class="nu-gateway-scrim" aria-hidden="true"></div>
