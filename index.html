@@ -192,6 +192,7 @@ PRIVATE ACCESS &amp; RECOVERY (FUTURE)</summary>
     <h3>WORLD</h3>
     <a class="menu-item" href="#library-section"><span>🗺️ GAME LIBRARY</span><kbd>L</kbd></a>
     <a class="menu-item" href="./launcher.html"><span>⚙️ LAUNCHER</span><kbd>U</kbd></a>
+    <button class="menu-item" id="menu-sound" type="button"><span>🔊 SOUND &amp; ACCESSIBILITY</span><kbd>SETTINGS</kbd></button>
     <a class="menu-item" href="./casino.html"><span>🎲 N.U CASINO</span><kbd>K</kbd></a>
    </section>
   <section class="menu-group" aria-label="Games">
@@ -208,6 +209,24 @@ PRIVATE ACCESS &amp; RECOVERY (FUTURE)</summary>
 </div>
 
 
+<dialog id="nu-audio-dialog" class="nu-audio-dialog" aria-labelledby="nu-audio-title">
+ <section class="nu-audio-panel">
+  <div class="nu-audio-head"><div><p class="eyebrow">LOCAL SOUND CONTROLS</p><h2 id="nu-audio-title">SOUND &amp; ACCESSIBILITY</h2></div><button id="audio-close" class="menu-close" type="button" aria-label="Close sound settings">×</button></div>
+  <p class="nu-audio-note">Sound does not start automatically. Activate it once by pressing the button below. Your channel levels are saved only in this browser.</p>
+  <div class="nu-audio-sliders">
+   <label for="audio-master">Master volume <output id="audio-master-value" for="audio-master">65%</output></label><input id="audio-master" data-audio-channel="master" type="range" min="0" max="100" step="1" value="65">
+   <label for="audio-ambience">World ambience <output id="audio-ambience-value" for="audio-ambience">35%</output></label><input id="audio-ambience" data-audio-channel="ambience" type="range" min="0" max="100" step="1" value="35">
+   <label for="audio-music">Background music <output id="audio-music-value" for="audio-music">30%</output></label><input id="audio-music" data-audio-channel="music" type="range" min="0" max="100" step="1" value="30">
+   <label for="audio-ui">Interface sounds <output id="audio-ui-value" for="audio-ui">60%</output></label><input id="audio-ui" data-audio-channel="ui" type="range" min="0" max="100" step="1" value="60">
+   <label for="audio-gameplay">Game effects <output id="audio-gameplay-value" for="audio-gameplay">55%</output></label><input id="audio-gameplay" data-audio-channel="gameplay" type="range" min="0" max="100" step="1" value="55">
+   <label for="audio-narration">Narration <output id="audio-narration-value" for="audio-narration">65%</output></label><input id="audio-narration" data-audio-channel="narration" type="range" min="0" max="100" step="1" value="65">
+   <label for="audio-assistive">Assistive audio <output id="audio-assistive-value" for="audio-assistive">70%</output></label><input id="audio-assistive" data-audio-channel="assistive" type="range" min="0" max="100" step="1" value="70">
+  </div>
+  <div class="nu-audio-actions"><button id="audio-enable" class="btn primary" type="button">Activate world sound</button><button id="audio-test" class="btn" type="button">Test sound</button><button id="audio-stop" class="btn" type="button">Stop ambience &amp; music</button></div>
+  <p id="audio-status" class="nu-audio-status" role="status" aria-live="polite">Sound is off. Activate it to hear the world ambience and music.</p>
+  <p id="audio-caption" class="nu-audio-caption" role="status" aria-live="polite">Sound captions appear here.</p>
+ </section>
+</dialog>
 <div class="intro" id="intro"><div class="glass intro-panel"><button class="intro-close" id="intro-close" type="button" aria-label="Close field guide">×</button><div class="eyebrow">FIRST VISIT · FIELD GUIDE</div><h2>WELCOME TO N.U</h2><p>Open the menu to find the game library. Launch a game to begin a round of ten successful interactions. Missed clicks are harmless. Your XP and Mana are saved locally in this browser. The first version is experimental; do not clear browser storage if you want to keep this test save.</p><p id="calibration-status" class="calibration-status">CALIBRATING RENDER & CONNECTION · PLEASE WAIT</p><button class="btn primary" id="intro-start" disabled>CALIBRATING…</button></div></div>
 <dialog id="nu-death-dialog" class="nu-death-dialog" aria-labelledby="nu-death-title" aria-describedby="nu-death-hp">
  <section class="nu-death-panel">
@@ -235,7 +254,9 @@ document.getElementById("nu-death-home")?.addEventListener("click",function(){wi
 document.getElementById("nu-death-dialog")?.addEventListener("cancel",function(event){event.preventDefault();});
 </script>
 <script src="./nu-exchange-core.js?v=20261115-dual-engine-r2"></script><script src="./nu-exchange-engines.js?v=20261115-dual-engine-r2"></script>
-<script src="./nu-engine.js"></script><script src="./nu-graphics-core.js"></script><script src="./nu-background-engine.js?v=20261115-playable-fallback-r3"></script><script src="./nu-dynamic-layers.js"></script><script src="./nu-pixel-world.js"></script><script src="./nu-game-render-adapter.js"></script><script src="./nu-graphics-runtime.js"></script><script src="./nu-wallet.js?v=20261118-arcane-shield-r1"></script><script src="./nu-health.js?v=20261115-health-module-r1"></script><script src="./nu-materials.js?v=20261113-mana-materials-r1"></script><script src="./nu-gateway-pause.js?v=20261117-gateway-return-freeze-r3"></script><script src="./nu-games.js?v=20261121-asset-profile-hover-only-r1"></script><script src="./nu-player-ui.js?v=20261115-human-report-casino-r2"></script>
+<script src="./nu-engine.js"></script>
+<script src="./nu-audio-world.js"></script><script src="./nu-graphics-core.js"></script><script src="./nu-background-engine.js?v=20261115-playable-fallback-r3"></script><script src="./nu-dynamic-layers.js"></script><script src="./nu-pixel-world.js"></script><script src="./nu-game-render-adapter.js"></script><script src="./nu-graphics-runtime.js"></script><script src="./nu-wallet.js?v=20261118-arcane-shield-r1"></script><script src="./nu-health.js?v=20261115-health-module-r1"></script><script src="./nu-materials.js?v=20261113-mana-materials-r1"></script><script src="./nu-gateway-pause.js?v=20261117-gateway-return-freeze-r3"></script><script src="./nu-games.js?v=20261121-asset-profile-hover-only-r1"></script><script src="./nu-player-ui.js?v=20261115-human-report-casino-r2"></script>
+<script src="./nu-audio-ui.js"></script>
 <div class="nu-gateway-scrim" aria-hidden="true"></div>
 <nav id="nu-hex-gateway" aria-label="N.U main game navigation gateway">
   <button class="nu-gateway-trigger" type="button" aria-expanded="false" aria-label="Open N.U navigation gateway">
