@@ -354,7 +354,7 @@ function resolveChaosMasses(targetIds,reason){
   if(window.NUHealth)window.NUHealth.recordDeath({gameId:"chaos",waveId,hpBefore,reason:"CHAOS_BREACH_DAMAGE"});
   state.save.xp=0;state.save.hp=10;state.targets.forEach(target=>{if(target.alive){target.alive=false;recordGameObjectEvent(target,"despawn","round-ended-by-death","chaos-engine",{reason:"PLAYER_DEATH"});}});state.active=false;
   if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;save();
-  $("game-info").textContent="YOU DIED · 0 HP.";
+  $("game-info").textContent="YOU DIED · 0 HP.";if(window.NUDeathScreen&&typeof window.NUDeathScreen.show==="function")window.NUDeathScreen.show();
  }else if(result.absorbed>0&&result.hpDamage===0){
   announceTransaction("ARCANE SHIELD · "+result.absorbed+" CHAOS HIT"+(result.absorbed===1?"":"S")+" ABSORBED","success");
  }else if(result.hpDamage>0){
