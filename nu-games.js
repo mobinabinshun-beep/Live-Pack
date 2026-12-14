@@ -649,7 +649,7 @@ $("back-home").addEventListener("click",showHome);
 const menuRoot=$("menu"),menuPanel=menuRoot.querySelector(".menu-panel");
 let menuReturnFocus=null;
 if(menuPanel)menuPanel.tabIndex=-1;
-function menuFocusable(){return menuPanel?[...menuPanel.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden):[];}
+function menuFocusable(){return menuPanel?[...menuPanel.querySelectorAll('a[href],button:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden&&(!el.closest('details:not([open])')||el.matches('summary'))):[];}
 function openMenu(){if(menuRoot.classList.contains("open"))return;menuReturnFocus=document.activeElement;menuRoot.classList.add("open");const focusable=menuFocusable();(focusable[0]||menuPanel)?.focus({preventScroll:true});}
 function restoreMenuFocus(){
  const target=menuReturnFocus;
