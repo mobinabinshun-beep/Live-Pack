@@ -414,6 +414,8 @@ function initTargets(){
   hp:1,phase:Math.random()*6,vx:rnd(-.34,.34),vy:rnd(-.26,.26),
   speed:state.game==="chaos"?Math.min(2.1,.8+i*.14):1,alive:true,damaged:false
  }));
+ canvas.dataset.targetCount=String(state.targets.length);
+ canvas.dataset.successfulInteractions="0";
  lastGameObjectHoverId=null;
  state.targets.forEach(target=>recordGameObjectEvent(target,"spawn","spawned","game-runtime",{x:target.x,y:target.y,radius:target.r}));
  if(state.game==="chaos"&&state.save.activeWave){const registered=NUWallet.registerChaosTargets(state.save,state.targets.map(target=>target.id));if(registered.ok)persistWalletState(registered.state);}
@@ -515,6 +517,7 @@ function interact(e){if(!state.active||state.paused||state.turn>=state.roundLimi
   announceTransaction("N-BI FIRED","success");
  }
  if(state.keyboardMode)state.keyboardTargetIndex=state.targets.findIndex(o=>o.alive);
+ canvas.dataset.successfulInteractions=String(state.turn);
  drawGame();
  if(state.turn>=state.roundLimit){
   state.active=false;state.paused=false;cancelAnimationFrame(state.raf);
