@@ -69,10 +69,11 @@ async function loadIdentities(){
    runtimeEmpty.textContent="The exact single Main Live-Pack identity and same-commit Machine QA evidence are not verified in this runtime.";
   }
   const publicItems=Array.isArray(registry.public)?registry.public.filter(x=>x&&x.liveDeploymentVerified===true):[];
-  const candidates=Array.isArray(registry.candidates)?registry.candidates:[];
   for(const item of publicItems)publicHost.appendChild(createIdentityCard(item));$("public-identity-empty").hidden=publicItems.length>0;
-  const appIdentity=build.sourceCommit?{id:build.identityId||("NU-GEN1-"+build.sourceCommit.slice(0,12).toUpperCase()),title:(build.product||"N.U Interactive World")+" · Generation "+(build.generation||1),product:build.product||"N.U Interactive World",version:build.packageVersion||"Unknown",buildSha:build.sourceCommit,sourceRepository:build.sourceRepository,sourceCommitUrl:"https://github.com/"+build.sourceRepository+"/commit/"+build.sourceCommit,displayStatus:build.status||"SOURCE CANDIDATE",machineQaStatus:build.machineQaStatus||"UNKNOWN",humanQaStatus:build.humanQa||"UNKNOWN",ownerApprovalStatus:build.ownerProductApproval||"UNKNOWN",deploymentStatus:build.deploymentStatus||"UNVERIFIED",machineRunId:build.machineRunId,machineRunUrl:build.machineRunUrl,entry:build.entry||"index.html",modules:Array.isArray(build.modules)?build.modules:[],notes:"Product source identity from build-info.json; the Current runtime card above is authoritative for the deployed Main Live-Pack."}:null;
-  const items=[...(appIdentity?[appIdentity]:[]),...candidates];for(const item of items)candidateHost.appendChild(createIdentityCard(item));$("candidate-identity-empty").hidden=items.length>0;identitiesLoaded=true;
+  candidateHost.replaceChildren();
+  $("candidate-identity-empty").hidden=false;
+  $("candidate-identity-empty").textContent="Historical candidate identities are archived in the repository. No parallel candidate runtime is published or selectable.";
+  identitiesLoaded=true;
  }catch(_){$("runtime-identity-empty").hidden=false;$("runtime-identity-empty").textContent="Identity data is temporarily unavailable.";$("public-identity-empty").hidden=false;$("public-identity-empty").textContent="Identity data is temporarily unavailable.";$("candidate-identity-empty").hidden=false;$("candidate-identity-empty").textContent="Identity data is temporarily unavailable."}
 }
 function initLauncherTabs(){
