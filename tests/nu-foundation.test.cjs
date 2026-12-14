@@ -179,3 +179,29 @@ test('Procedural world audio stays silent until explicit activation and supports
   sandbox.NUAudioWorld.stop();
   assert.equal(sandbox.NUAudioWorld.isEnabled(),false);
 });
+
+
+test('Main menu has four RTL expandable categories and mini-games live under Games > Random Games', () => {
+  const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const menu = html.slice(html.indexOf('<div class="menu-backdrop" id="menu">'),html.indexOf('<div class="intro" id="intro">'));
+  assert.match(menu,/dir="rtl"/);
+  for (const id of ['menu-profile-group','menu-player-group','menu-city-group','menu-games-group']) assert.match(menu,new RegExp('id="'+id+'"'));
+  const games = menu.slice(menu.indexOf('id="menu-games-group"'));
+  assert.match(games,/id="menu-random-games-group"/);
+  assert.match(games,/href="\\.\\/random-games\\.html"/);
+  assert.match(games,/pixel-art-studio\\.html/);
+  assert.doesNotMatch(html,/OPEN MINI-GAMES/);
+  assert.match(menu,/id="menu-carino"/);
+});
+
+test('City library has an independent glass shelf and scrollable reading window', () => {
+  const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const library = fs.readFileSync(path.join(__dirname,'../nu-library.js'),'utf8');
+  assert.match(html,/id="library-view"/);
+  assert.match(html,/id="library-reading-window"/);
+  assert.match(html,/id="library-page-content"/);
+  assert.match(library,/function showBook/);
+  assert.match(library,/function closeBook/);
+  assert.match(library,/scroll-snap/);
+  assert.match(library,/sim-pixel/);
+});
