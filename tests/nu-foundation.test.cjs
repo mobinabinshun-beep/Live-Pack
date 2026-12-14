@@ -123,3 +123,19 @@ test('Pixel Art Studio does not auto-start a legacy sonification or shared audio
   assert.doesNotMatch(studio,/NUSonification|NUAudioMixer/);
   assert.doesNotMatch(studio,/AudioContext\s*\(/);
 });
+
+
+test('Emergency-origin mini-games are integrated as a separate local-only Main experience', () => {
+  const index = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const html = fs.readFileSync(path.join(__dirname,'../random-games.html'),'utf8');
+  assert.match(index,/href="\.\/random-games\.html"/);
+  assert.match(index,/Four additional pixel-art mini-games/);
+  for (const id of ['race','tank','blocks','pong']) assert.match(html,new RegExp('data-game="'+id+'"'));
+  assert.match(html,/id="random"/);
+  assert.match(html,/key="nu-random-games-v1"/);
+  assert.doesNotMatch(html,/nu-emergency-random-games|Emergency Pack|L2 candidate/);
+  assert.doesNotMatch(html,/\bfetch\s*\(|XMLHttpRequest|WebSocket/);
+  const script = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert.ok(script, 'mini-game runtime script exists');
+  new vm.Script(script[1], { filename: 'random-games.html:inline-script' });
+});
