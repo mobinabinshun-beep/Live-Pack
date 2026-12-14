@@ -124,12 +124,15 @@ const { chromium } = require('playwright');
     const chaosInfo = (await page.locator('#game-info').textContent()) || '';
     assert.match(chaosInfo, /10 target opportunities/i);
     assert.match(chaosInfo, /9 Mana/i);
+    await page.waitForFunction(() => document.getElementById('game-canvas')?.dataset.targetCount === '10');
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await page.locator('#game-canvas').focus();
     await page.locator('#game-canvas').evaluate(canvas => {
       for (let i = 0; i < 10; i++) {
         canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
       }
     });
+    await page.waitForFunction(() => document.getElementById('game-canvas')?.dataset.successfulInteractions === '10');
     await page.waitForFunction(() => (document.getElementById('game-info')?.textContent || '').includes('Round complete.'));
     const chaosSettlement = await page.evaluate(() => JSON.parse(localStorage.getItem('nu-world-save-v1') || '{}'));
     assert.equal(chaosSettlement.lastSettledWave?.successfulInteractions, 10,
