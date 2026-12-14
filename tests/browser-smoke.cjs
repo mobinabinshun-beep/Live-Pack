@@ -11,30 +11,6 @@ const { chromium } = require('playwright');
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
 
-    await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#menu-open');
-    const calibrationGate = page.locator('#nu-pack-gate-mount');
-    if (await calibrationGate.count() && await page.locator('#intro').isVisible()) {
-      const hidden = await calibrationGate.evaluate(el => el.hidden || el.inert ||
-        getComputedStyle(el).display === 'none' || getComputedStyle(el).visibility === 'hidden');
-      assert.ok(hidden, 'Gate Pack must remain hidden while calibration notice is visible');
-    }
-    if (await page.locator('#intro-close').count()) {
-      await page.locator('#intro-close').click({ force: true });
-    }
-
-    await page.locator('#menu-open').click();
-    for (const id of ['menu-profile','menu-bubble','menu-mana','menu-chaos']) {
-      await page.waitForSelector('#'+id, { state: 'visible' });
-    }
-
-    await page.locator('#menu-profile').click();
-    await page.waitForSelector('#profile-view', { state: 'visible' });
-    const profileFileInputs = await page.locator('#profile-view input[type="file"]').count();
-    assert.equal(profileFileInputs, 0, 'profile preview must not expose file upload');
-    await assertGateHiddenOutsideHome('profile overlay');
-    await page.locator('#demo-profile-close').click();
-
     const assertGateHiddenOutsideHome = async label => {
       const mount = page.locator('#nu-pack-gate-mount');
       if (!(await mount.count())) return;
@@ -63,6 +39,32 @@ const { chromium } = require('playwright');
       await page.waitForSelector('#home-view.active');
       await assertGateVisibleOnHomeAfterCalibration();
     };
+
+    await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#menu-open');
+    const calibrationGate = page.locator('#nu-pack-gate-mount');
+    if (await calibrationGate.count() && await page.locator('#intro').isVisible()) {
+      const hidden = await calibrationGate.evaluate(el => el.hidden || el.inert ||
+        getComputedStyle(el).display === 'none' || getComputedStyle(el).visibility === 'hidden');
+      assert.ok(hidden, 'Gate Pack must remain hidden while calibration notice is visible');
+    }
+    if (await page.locator('#intro-close').count()) {
+      await page.locator('#intro-close').click({ force: true });
+    }
+
+    await page.locator('#menu-open').click();
+    for (const id of ['menu-profile','menu-bubble','menu-mana','menu-chaos']) {
+      await page.waitForSelector('#'+id, { state: 'visible' });
+    }
+
+    await page.locator('#menu-profile').click();
+    await page.waitForSelector('#profile-view', { state: 'visible' });
+    const profileFileInputs = await page.locator('#profile-view input[type="file"]').count();
+    assert.equal(profileFileInputs, 0, 'profile preview must not expose file upload');
+    await assertGateHiddenOutsideHome('profile overlay');
+    await page.locator('#demo-profile-close').click();
+
+
 
     await assertGateVisibleOnHomeAfterCalibration();
     for (const [id, title] of [['bubble', /Bubble/i], ['mana', /Mana/i]]) {
