@@ -17,10 +17,11 @@
   "candidateArchiveCommit": "ffb728488fe0412f17179434f9ebf3f1eb03328c",
   "product": "N.U Interactive World",
   "generation": 1,
-  "packageVersion": "0.5.7-gen1-issue-mentor-demo",
+  "packageVersion": "0.5.8-gen1-random-mini-games",
   "entry": "index.html",
   "modules": [
     "index.html",
+    "random-games.html",
     "issue-mentor-demo.html",
     "demos/issue-mentor/issue-mentor-demo.js",
     "nu-world.css",
