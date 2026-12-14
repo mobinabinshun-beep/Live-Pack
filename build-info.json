@@ -84,5 +84,8 @@
     "deploymentTarget": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/",
     "humanQa": "PENDING",
     "ownerProductApproval": "PENDING"
-  }
+  },
+  "canonicalUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
+  "testerUrl": "https://mobinabinshun-beep.github.io/mobinabinshun-beep/index.html",
+  "urlPolicy": "EXACT_INDEX_HTML_ONLY_NO_TRACKING_QUERY"
 }
