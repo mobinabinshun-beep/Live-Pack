@@ -13,6 +13,12 @@ const { chromium } = require('playwright');
 
     await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#menu-open');
+    const calibrationGate = page.locator('#nu-pack-gate-mount');
+    if (await calibrationGate.count() && await page.locator('#intro').isVisible()) {
+      const hidden = await calibrationGate.evaluate(el => el.hidden || el.inert ||
+        getComputedStyle(el).display === 'none' || getComputedStyle(el).visibility === 'hidden');
+      assert.ok(hidden, 'Gate Pack must remain hidden while calibration notice is visible');
+    }
     if (await page.locator('#intro-close').count()) {
       await page.locator('#intro-close').click({ force: true });
     }
@@ -26,6 +32,7 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#profile-view', { state: 'visible' });
     const profileFileInputs = await page.locator('#profile-view input[type="file"]').count();
     assert.equal(profileFileInputs, 0, 'profile preview must not expose file upload');
+    await assertGateHiddenOutsideHome('profile overlay');
     await page.locator('#demo-profile-close').click();
 
     const assertGateHiddenOutsideHome = async label => {
@@ -44,6 +51,18 @@ const { chromium } = require('playwright');
         'calibration notice must be dismissed before Gate Pack can appear');
       assert.equal(hidden, false, 'Gate Pack may appear on Home only after calibration is dismissed');
     };
+    const exitGameViaGateway = async label => {
+      const trigger = page.locator('#nu-hex-gateway .nu-gateway-trigger');
+      await trigger.waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#back-home').isVisible().catch(() => false), false,
+        'Gateway owns game navigation; the legacy back button stays hidden');
+      await trigger.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#nu-hex-gateway.is-open');
+      await page.keyboard.press('Enter'); // first Gateway action is BACK HOME
+      await page.waitForSelector('#home-view.active');
+      await assertGateVisibleOnHomeAfterCalibration();
+    };
 
     await assertGateVisibleOnHomeAfterCalibration();
     for (const [id, title] of [['bubble', /Bubble/i], ['mana', /Mana/i]]) {
@@ -54,9 +73,7 @@ const { chromium } = require('playwright');
       await page.locator('#game-canvas').focus();
       await page.keyboard.press('ArrowRight');
       await page.keyboard.press('Enter');
-      await page.locator('#back-home').click();
-      await page.waitForSelector('#home-view.active');
-      await assertGateVisibleOnHomeAfterCalibration();
+      await exitGameViaGateway('core game ' + id);
     }
 
     // Chaos is intentionally gated until the local demo save has at least 10 Mana.
@@ -80,8 +97,7 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#game-view.active');
     assert.match((await page.locator('#game-title').textContent()) || '', /Chaos/i);
     await assertGateHiddenOutsideHome('core game chaos');
-    await page.locator('#back-home').click();
-    await page.waitForSelector('#home-view.active');
+    await exitGameViaGateway('core game chaos');
 
     await page.goto('http://127.0.0.1:4173/pixel-art-studio.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#pixel-canvas', { state: 'visible' });
