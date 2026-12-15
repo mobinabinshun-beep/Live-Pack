@@ -55,6 +55,7 @@ function settle(game,payout,detail,assetOverride,stakeOverride){
  let message=game+" · "+detail+" · "+sign+Math.abs(net)+" "+asset+" net.";
  if(result.payoutCapped)message+=" Payout was capped by the selected asset's storage limit.";
  if(result.convertedXP>0)message+=" Level up! "+result.convertedXP+" XP converted into "+result.levelUps+" level"+(result.levelUps===1?"":"s")+".";
+ if(result.nCreditsEarned>0)message+=" "+result.nCreditsEarned+" N Credit"+(result.nCreditsEarned===1?"":"s")+" automatically awarded.";
  if(net<0&&ladderStep===0)message+=" 8× ladder completed · sequence reset to 1×.";
  else if(net<0)message+=" Next ladder step: "+multiplier()+"×.";
  else message+=" Ladder reset to 1×.";
