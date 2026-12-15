@@ -109,19 +109,19 @@
     if(rewardId&&next.rewardIds.includes(rewardId))return {ok:false,reason:"DUPLICATE_REWARD",state:next};
     const qty=Math.floor(number(amount,0,0,1000000));
     if(qty<1)return {ok:false,reason:"INVALID_REWARD",state:next};
-    const previousXP=next.xp,total=previousXP+qty,previousLevel=next.level;
+    const previousXP=next.xp,total=previousXP+qty;
     const levelUps=Math.floor(total/100),convertedXP=levelUps*100;
     next.xp=total-convertedXP;
     next.level+=levelUps;
-    const xCreditsEarned=Math.floor(next.level/10)-Math.floor(previousLevel/10);
-    if(xCreditsEarned>0)next.xCredits+=xCreditsEarned;
+    const nCreditsEarned=levelUps;
+    if(nCreditsEarned>0)next.nCredits+=nCreditsEarned;
     if(rewardId)next.rewardIds=next.rewardIds.concat(rewardId).slice(-500);
-    const entry=transaction(next,"reward",String(details.title||"XP earned"),{xp:next.xp-previousXP,level:levelUps,xCredits:xCreditsEarned},details);
+    const entry=transaction(next,"reward",String(details.title||"XP earned"),{xp:next.xp-previousXP,level:levelUps,nCredits:nCreditsEarned},details);
     entry.earnedXP=qty;
     entry.convertedXP=convertedXP;
     entry.levelUps=levelUps;
-    entry.xCreditsEarned=xCreditsEarned;
-    return {ok:true,state:next,amount:qty,levelUps,convertedXP,xCreditsEarned,transaction:entry};
+    entry.nCreditsEarned=nCreditsEarned;
+    return {ok:true,state:next,amount:qty,levelUps,convertedXP,nCreditsEarned,transaction:entry};
   }
   function settleCasinoRound(raw,wager,payout,meta){
     const next=normalizeSave(raw),rawStake=Number(wager),returned=number(payout,0,0,1000000000);
@@ -153,17 +153,17 @@
       return aggregate;
     };
     if(asset==="xp"&&qty>0){
-      const previousXP=next.xp,total=previousXP+qty,previousLevel=next.level;
+      const previousXP=next.xp,total=previousXP+qty;
       if(!Number.isSafeInteger(total))return {ok:false,reason:"XP_TOTAL_OUT_OF_RANGE",state:next};
       const levelUps=Math.floor(total/100),convertedXP=levelUps*100;
       next.xp=total-convertedXP;
       next.level+=levelUps;
-      const xCreditsEarned=Math.floor(next.level/10)-Math.floor(previousLevel/10);
-      if(xCreditsEarned>0){next.xCredits+=xCreditsEarned;addAggregate(xCreditsEarned,"INCOMING","LEVEL_MILESTONE_X_CREDIT",10,"xCredits");}
+      const nCreditsEarned=levelUps;
+      if(nCreditsEarned>0){next.nCredits+=nCreditsEarned;addAggregate(nCreditsEarned,"INCOMING","LEVEL_TO_N_CREDIT",1,"nCredits");}
       const earned=addAggregate(qty,"INCOMING",String(category||"GAME_REWARD"),details.rate);
       if(details.successfulInteraction){earned.interactionCount+=1;wave.successfulInteractions+=1;}
       if(convertedXP)addAggregate(-convertedXP,"OUTGOING","LEVEL_UP_CONVERSION",100);
-      return {ok:true,state:next,levelUps,convertedXP,xCreditsEarned};
+      return {ok:true,state:next,levelUps,convertedXP,nCreditsEarned};
     }
     const direction=qty>0?"INCOMING":"OUTGOING";
     const appliedDelta=asset==="xp"&&qty<0?-Math.min(next.xp,Math.abs(qty)):qty;
@@ -220,6 +220,23 @@
     ];
     next.transactions=next.transactions.concat(entries).slice(-MAX_TRANSACTIONS);
     return {ok:true,state:next,xCreditsSpent:100,nCreditsReceived:1,transactions:entries};
+  }
+  function convertNCreditsToXCredits(raw,meta){
+    const next=normalizeSave(raw),details=meta||{},baseId=String(details.id||"");
+    if(!baseId)return {ok:false,reason:"IDEMPOTENCY_KEY_REQUIRED",state:next};
+    const ids=[baseId+"|n-credit",baseId+"|x-credit"];
+    if(next.transactions.some(tx=>tx&&ids.includes(String(tx.id||""))))return {ok:false,reason:"DUPLICATE_TRANSACTION",state:next};
+    if(next.activeWave)return {ok:false,reason:"CONVERSION_REQUIRES_NO_ACTIVE_WAVE",state:next};
+    if(next.nCredits<1)return {ok:false,reason:"INSUFFICIENT_N_CREDITS",state:next};
+    const at=String(details.at||new Date().toISOString());
+    next.nCredits-=1;next.xCredits+=100;
+    const common={at,kind:"currency-conversion",source:"nu.store",playerId:String(next.playerId||"guest-local"),settlementStatus:"SETTLED"};
+    const entries=[
+      {...common,id:ids[0],title:"1 N Credit converted into 100 X Credits",direction:"OUTGOING",asset:"nCredits",signedAmount:-1,category:"N_TO_X_CONVERSION",resultingBalance:next.nCredits,idempotencyKey:ids[0],deltas:{nCredits:-1}},
+      {...common,id:ids[1],title:"100 X Credits received from N Credit conversion",direction:"INCOMING",asset:"xCredits",signedAmount:100,category:"N_TO_X_CONVERSION",resultingBalance:next.xCredits,idempotencyKey:ids[1],deltas:{xCredits:100}}
+    ];
+    next.transactions=next.transactions.concat(entries).slice(-MAX_TRANSACTIONS);
+    return {ok:true,state:next,nCreditsSpent:1,xCreditsReceived:100,transactions:entries};
   }
   function upgradeNbiCannon(raw,meta){
     const next=normalizeSave(raw),details=meta||{},baseId=String(details.id||"");
@@ -312,24 +329,23 @@
     if(next.casinoRoundIds.includes(roundId)||next.transactions.some(tx=>tx&&tx.roundId===roundId))return {ok:false,reason:"DUPLICATE_ROUND",state:next};
     const afterStake=current-bet,capacity=asset==="mana"?next.manaCapsules*10:Number.MAX_SAFE_INTEGER;
     const credited=Math.min(requested,Math.max(0,capacity-afterStake)),finalBalance=afterStake+credited;
-    let levelUps=0,convertedXP=0,xCreditsEarned=0;
+    let levelUps=0,convertedXP=0,nCreditsEarned=0;
     if(asset==="xp"){
       if(!Number.isSafeInteger(finalBalance))return {ok:false,reason:"XP_TOTAL_OUT_OF_RANGE",state:next};
-      const previousLevel=next.level;
       levelUps=Math.floor(finalBalance/100);convertedXP=levelUps*100;
       next.xp=finalBalance-convertedXP;next.level+=levelUps;
-      xCreditsEarned=Math.floor(next.level/10)-Math.floor(previousLevel/10);
-      if(xCreditsEarned>0)next.xCredits+=xCreditsEarned;
+      nCreditsEarned=levelUps;
+      if(nCreditsEarned>0)next.nCredits+=nCreditsEarned;
     }else if(Object.prototype.hasOwnProperty.call(next,asset))next[asset]=finalBalance;
     else {next.assets=Object.assign({},next.assets||{},{[asset]:finalBalance});}
     const at=new Date().toISOString(),gameId=String(details.gameId||"casino"),source="nu.casino",base={at,playerId:String(next.playerId||"guest-local"),source,gameId,roundId,game:String(details.game||gameId),detail:String(details.detail||""),settlementStatus:"SETTLED"};
     const entries=[{...base,id:roundId+"|stake",kind:"casino-bet",title:"N.U Casino · "+base.game+" · wager spent",asset,direction:"OUTGOING",signedAmount:-bet,category:"CASINO_WAGER",resultingBalance:afterStake,idempotencyKey:roundId+"|stake",deltas:{[asset]:-bet}}];
     if(credited>0)entries.push({...base,id:roundId+"|payout",kind:"casino-payout",title:"N.U Casino · "+base.game+" · payout received",asset,direction:"INCOMING",signedAmount:credited,requestedPayout:requested,payoutCapped:credited<requested,category:"CASINO_PAYOUT",resultingBalance:finalBalance,idempotencyKey:roundId+"|payout",deltas:{[asset]:credited}});
     if(convertedXP>0)entries.push({...base,id:roundId+"|level-up-conversion",kind:"level-up",title:"N.U Casino · XP converted into level",asset:"xp",direction:"OUTGOING",signedAmount:-convertedXP,category:"LEVEL_UP_CONVERSION",resultingBalance:next.xp,idempotencyKey:roundId+"|level-up-conversion",levelUps,deltas:{xp:-convertedXP,level:levelUps}});
-    if(xCreditsEarned>0)entries.push({...base,id:roundId+"|x-credit-milestone",kind:"level-milestone",title:"N.U Casino · 10 player Levels reached",asset:"xCredits",direction:"INCOMING",signedAmount:xCreditsEarned,category:"LEVEL_MILESTONE_X_CREDIT",resultingBalance:next.xCredits,idempotencyKey:roundId+"|x-credit-milestone",deltas:{xCredits:xCreditsEarned}});
+    if(nCreditsEarned>0)entries.push({...base,id:roundId+"|n-credit-level-up",kind:"level-conversion",title:"N.U Casino · Level converted into N Credit",asset:"nCredits",direction:"INCOMING",signedAmount:nCreditsEarned,category:"LEVEL_TO_N_CREDIT",resultingBalance:next.nCredits,idempotencyKey:roundId+"|n-credit-level-up",deltas:{nCredits:nCreditsEarned}});
     next.transactions=next.transactions.concat(entries).slice(-MAX_TRANSACTIONS);
     next.casinoRoundIds=next.casinoRoundIds.concat(roundId).slice(-500);
-    return {ok:true,state:next,asset,stake:bet,requestedPayout:requested,payout:credited,payoutCapped:credited<requested,levelUps,convertedXP,xCreditsEarned,net:credited-bet,walletDelta:credited-bet-convertedXP,roundId,transactions:entries};
+    return {ok:true,state:next,asset,stake:bet,requestedPayout:requested,payout:credited,payoutCapped:credited<requested,levelUps,convertedXP,nCreditsEarned,net:credited-bet,walletDelta:credited-bet-convertedXP,roundId,transactions:entries};
   }
   function gameAssetRows(raw,gameId){
     const id=String(gameId||"").toLowerCase(),rows=assetRows(raw);
@@ -390,5 +406,5 @@
     if(!entries.length)points.push({id:"current",at:"",title:"Current balance · no recorded changes",delta:0,balance:current});
     return points;
   }
-  return {MAX_HP,HP_PILL_COST,MAX_TRANSACTIONS,normalizeSave,buyHpPill,upgradeManaCapacity,useHpPill,grantXP,settleCasinoRound,settleWalletBet,casinoSpendableAssets,beginWave,recordWaveDelta,settleWave,chargeArcaneShield,resolveChaosHits,registerChaosTargets,nbiShotCost,convertXCreditsToNCredit,upgradeNbiCannon,fireNbiShot,registerAsset,registerGameAssets,assetRows,inventoryRows,exchangeAssetRows,isExchangeableAsset,gameAssetRows,assetHistory};
+  return {MAX_HP,HP_PILL_COST,MAX_TRANSACTIONS,normalizeSave,buyHpPill,upgradeManaCapacity,useHpPill,grantXP,settleCasinoRound,settleWalletBet,casinoSpendableAssets,beginWave,recordWaveDelta,settleWave,chargeArcaneShield,resolveChaosHits,registerChaosTargets,nbiShotCost,convertXCreditsToNCredit,convertNCreditsToXCredits,upgradeNbiCannon,fireNbiShot,registerAsset,registerGameAssets,assetRows,inventoryRows,exchangeAssetRows,isExchangeableAsset,gameAssetRows,assetHistory};
 });
