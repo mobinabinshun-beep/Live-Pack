@@ -603,8 +603,8 @@ function renderShop(feedback=""){
  items.push('<article class="shop-item shop-arcane-shield-item"><div class="shop-hp-pill-description"><strong>Arcane Shield · 10 Defense</strong><p>Consumes one full Mana container · Activates immediately · No top-up</p></div><button class="btn primary" data-charge-arcane-shield '+(shieldCanCharge?'':'disabled')+'>'+(shieldCanCharge?'CHARGE · 10 MANA':state.save.arcaneShieldCharge>0?'SHIELD ALREADY CHARGED':'NEED 10 MANA')+'</button></article>');
  const canUpgradeMana=state.save.xCredits>=1&&state.save.manaCapsules<9;
  items.push('<article class="shop-item shop-mana-capacity-item"><div class="shop-hp-pill-description"><strong>Mana Capacity · '+state.save.manaCapsules+'/9 Containers</strong><p>Spend 1 X Credit · Add one permanent container · Receive its initial 10 Mana grant. Mana itself is never sold.</p></div><button class="btn primary" data-upgrade-mana-capacity '+(canUpgradeMana?'':'disabled')+'>'+(state.save.manaCapsules>=9?'MAX CAPACITY':canUpgradeMana?'UPGRADE · 1 X CREDIT':'NEED 1 X CREDIT')+'</button></article>');
- const canConvertXToN=state.save.xCredits>=100;
- items.push('<article class="shop-item shop-credit-conversion-item"><div class="shop-hp-pill-description"><strong>Credit Conversion</strong><p>Convert 100 X Credits into 1 N Credit. Conversion is explicit and one-way.</p></div><button class="btn primary" data-convert-x-to-n '+(canConvertXToN?'':'disabled')+'>'+(canConvertXToN?'CONVERT · 100 X → 1 N':'NEED 100 X CREDITS')+'</button></article>');
+ const canConvertXToN=state.save.xCredits>=100,canConvertNToX=state.save.nCredits>=1;
+ items.push('<article class="shop-item shop-credit-conversion-item"><div class="shop-hp-pill-description"><strong>Credit Exchange</strong><p>Player-selected, reversible exchange: 100 X Credits ↔ 1 N Credit. N Credit is the highest-value credit.</p></div><div class="card-actions"><button class="btn primary" data-convert-x-to-n '+(canConvertXToN?'':'disabled')+'>'+(canConvertXToN?'100 X → 1 N':'NEED 100 X')+'</button><button class="btn secondary" data-convert-n-to-x '+(canConvertNToX?'':'disabled')+'>'+(canConvertNToX?'1 N → 100 X':'NEED 1 N')+'</button></div></article>');
  const canUpgradeCannon=state.save.nCredits>=10&&state.save.upgrade<9;
  items.push('<article class="shop-item shop-nbi-upgrade-item"><div class="shop-hp-pill-description"><strong>N-BI Cannon · '+state.save.upgrade+'/9 Upgrades</strong><p>Spend 10 N Credits per upgrade · reduce each shot by 1 Mana. Current shot cost: '+NUWallet.nbiShotCost(state.save)+' Mana.</p></div><button class="btn primary" data-upgrade-nbi-cannon '+(canUpgradeCannon?'':'disabled')+'>'+(state.save.upgrade>=9?'MAX CANNON UPGRADE':canUpgradeCannon?'UPGRADE · 10 N CREDITS':'NEED 10 N CREDITS')+'</button></article>');
  $("shop-items").innerHTML=items.join("");
@@ -641,6 +641,13 @@ function renderShop(feedback=""){
   if(!result.ok){renderShop(result.reason==="INSUFFICIENT_X_CREDITS"?"You need 100 X Credits.":"Credit conversion is unavailable right now.");announceTransaction("CREDIT CONVERSION FAILED","warning");return;}
   if(!persistWalletState(result.state))return;
   renderShop();showFloatingChange("−100 X Credits","loss");showFloatingChange("+1 N Credit","gain");
+  announceTransaction("CREDIT CONVERSION COMPLETE","success");
+ }));
+ $("shop-items").querySelectorAll("[data-convert-n-to-x]").forEach(b=>b.addEventListener("click",()=>{
+  const result=NUWallet.convertNCreditsToXCredits(state.save,{id:"n-to-x-conversion-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)});
+  if(!result.ok){renderShop(result.reason==="INSUFFICIENT_N_CREDITS"?"You need 1 N Credit.":"Credit conversion is unavailable right now.");announceTransaction("CREDIT CONVERSION FAILED","warning");return;}
+  if(!persistWalletState(result.state))return;
+  renderShop();showFloatingChange("−1 N Credit","loss");showFloatingChange("+100 X Credits","gain");
   announceTransaction("CREDIT CONVERSION COMPLETE","success");
  }));
  $("shop-items").querySelectorAll("[data-upgrade-nbi-cannon]").forEach(b=>b.addEventListener("click",()=>{
