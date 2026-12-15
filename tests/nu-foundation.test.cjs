@@ -211,30 +211,51 @@ test('City library has an independent glass shelf and scrollable reading window'
 });
 
 
-test('Generation 1 progression grants one X Credit for every ten Levels', () => {
+test('Generation 1 progression automatically converts every 100 XP into one Level and one N Credit', () => {
   const wallet = require('../nu-wallet.js');
-  const granted = wallet.grantXP({ level: 9, xp: 99, xCredits: 0 }, 1, { id: 'milestone-level-10' });
+  const granted = wallet.grantXP({ level: 9, xp: 99, nCredits: 0, xCredits: 0 }, 1, { id: 'milestone-level-10' });
   assert.equal(granted.state.level, 10);
-  assert.equal(granted.state.xCredits, 1);
-  assert.equal(granted.xCreditsEarned, 1);
+  assert.equal(granted.state.nCredits, 1);
+  assert.equal(granted.state.xCredits, 0);
+  assert.equal(granted.nCreditsEarned, 1);
 
-  const started = wallet.beginWave({ level: 19, xp: 99, xCredits: 0 }, 'chaos');
+  const started = wallet.beginWave({ level: 19, xp: 99, nCredits: 0, xCredits: 0 }, 'chaos');
   const earned = wallet.recordWaveDelta(started.state, 'xp', 1, 'GAME_REWARD', { successfulInteraction: true });
   assert.equal(earned.state.level, 20);
-  assert.equal(earned.state.xCredits, 1);
+  assert.equal(earned.state.nCredits, 1);
+  assert.equal(earned.state.xCredits, 0);
   const settled = wallet.settleWave(earned.state, 'completed');
-  assert.ok(settled.transactions.some(tx => tx.asset === 'xCredits' && tx.signedAmount === 1));
+  assert.ok(settled.transactions.some(tx => tx.asset === 'nCredits' && tx.signedAmount === 1));
 });
 
-test('X-to-N conversion is explicit, 100-to-1, and idempotent', () => {
+test('N-U Casino XP settlement follows the same automatic Level-to-N progression', () => {
   const wallet = require('../nu-wallet.js');
-  const converted = wallet.convertXCreditsToNCredit({ xCredits: 100, nCredits: 0 }, { id: 'convert-100-x' });
-  assert.equal(converted.ok, true);
-  assert.equal(converted.state.xCredits, 0);
-  assert.equal(converted.state.nCredits, 1);
-  const duplicate = wallet.convertXCreditsToNCredit(converted.state, { id: 'convert-100-x' });
+  const result = wallet.settleWalletBet({ xp: 99, level: 4, nCredits: 0, xCredits: 0 }, 'xp', 1, 2, { roundId: 'casino-level-to-n' });
+  assert.equal(result.ok, true);
+  assert.equal(result.levelUps, 1);
+  assert.equal(result.nCreditsEarned, 1);
+  assert.equal(result.state.nCredits, 1);
+  assert.equal(result.state.xCredits, 0);
+  assert.ok(result.transactions.some(tx => tx.asset === 'nCredits' && tx.signedAmount === 1));
+});
+
+test('X and N exchange is explicit, reversible at 100-to-1, and idempotent', () => {
+  const wallet = require('../nu-wallet.js');
+  const toN = wallet.convertXCreditsToNCredit({ xCredits: 100, nCredits: 0 }, { id: 'convert-100-x' });
+  assert.equal(toN.ok, true);
+  assert.equal(toN.state.xCredits, 0);
+  assert.equal(toN.state.nCredits, 1);
+  const duplicate = wallet.convertXCreditsToNCredit(toN.state, { id: 'convert-100-x' });
   assert.equal(duplicate.ok, false);
   assert.equal(duplicate.reason, 'DUPLICATE_TRANSACTION');
+
+  const toX = wallet.convertNCreditsToXCredits(toN.state, { id: 'convert-1-n-back' });
+  assert.equal(toX.ok, true);
+  assert.equal(toX.state.nCredits, 0);
+  assert.equal(toX.state.xCredits, 100);
+  const duplicateReverse = wallet.convertNCreditsToXCredits(toX.state, { id: 'convert-1-n-back' });
+  assert.equal(duplicateReverse.ok, false);
+  assert.equal(duplicateReverse.reason, 'DUPLICATE_TRANSACTION');
 });
 
 test('N-BI cannon has nine upgrade steps and each step reduces shot cost by one Mana', () => {
