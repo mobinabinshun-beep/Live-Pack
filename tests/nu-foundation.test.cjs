@@ -343,3 +343,15 @@ test('Level-2 Arcane Shield plus level-2 N-BI fits ten successful shots inside n
   const settled = wallet.settleWave(hit.state, 'completed_10_successful_interactions');
   assert.equal(settled.wave.successfulInteractions, 10);
 });
+
+
+test('Exchange page exposes explicit reversible X/N conversion controls and labels N as highest denomination', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../exchange.html'), 'utf8');
+  const runtime = fs.readFileSync(path.join(__dirname, '../nu-exchange.js'), 'utf8');
+  assert.match(html, /100 X Credits = 1 N Credit/);
+  assert.match(html, /id="convert-x-to-n"/);
+  assert.match(html, /id="convert-n-to-x"/);
+  assert.match(runtime, /convertXCreditsToNCredit/);
+  assert.match(runtime, /convertNCreditsToXCredits/);
+  assert.match(runtime, /renderCurrencyBalances/);
+});
