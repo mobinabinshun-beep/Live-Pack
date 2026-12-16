@@ -73,7 +73,22 @@
 <p class="panel-note">This audit view reads the same canonical local player save used by the game. No shadow wallet, copied balance, simulated transaction, or cross-game settlement is created here. X/N Credits remain unpriced until reviewed.</p>
 </div>
 </section>
-<section class="exchange-panel conversion-panel">
+
+<section class="exchange-panel currency-conversion-panel" aria-labelledby="currency-conversion-title">
+<div class="panel-heading"><div><p class="eyebrow">OWNER-APPROVED CURRENCY CONVERSION</p><h2 id="currency-conversion-title">X / N CREDIT EXCHANGE</h2></div><span class="sim-tag">FIXED RATE · LOCAL WALLET</span></div>
+<p class="panel-note"><strong>N Credit is the highest-value denomination.</strong> 100 X Credits = 1 N Credit. Conversion is optional and reversible; no conversion happens without the player's explicit action. No fee is currently defined.</p>
+<div class="market-summary">
+<article class="exchange-card"><span>YOUR X CREDITS</span><strong id="currency-x-balance">0</strong></article>
+<article class="exchange-card"><span>YOUR N CREDITS</span><strong id="currency-n-balance">0</strong></article>
+<article class="exchange-card"><span>FIXED CONVERSION RATE</span><strong>100 X = 1 N</strong></article>
+</div>
+<div class="unlock-actions currency-conversion-actions">
+<button id="convert-x-to-n" type="button">CONVERT 100 X → 1 N</button>
+<button id="convert-n-to-x" type="button">CONVERT 1 N → 100 X</button>
+</div>
+<p id="currency-conversion-status" class="panel-note" role="status" aria-live="polite">Choose a conversion. Your balance will only change after confirmation by the wallet engine.</p>
+</section>
+\n<section class="exchange-panel conversion-panel">
 <div class="panel-heading"><div><p class="eyebrow">MODULAR CROSS-GAME CHANGE</p><h2>GAME-TO-GAME ASSET TRANSFER</h2></div><span id="exchange-lock-status" class="pending-tag">TRANSFER MODULE LOCKED</span></div>
 <p class="panel-note" role="note"><strong>READ-ONLY QA PREVIEW:</strong> Market charts, indicators, player activity history and the canonical wallet audit are available. Cross-game settlement and balance transfers are intentionally disabled by the current protocol because no approved transfer-ready game adapters are registered. This is a deliberate safety lock, not a broken control. Re-enable only after adapter contracts, integration tests and explicit owner approval.</p>
 <div class="exchange-summary change-grid">
@@ -93,7 +108,7 @@
 </section>
 <footer class="exchange-footer">N.U — NIROO UNIVERSE · GENERATION 1 FICTIONAL ECONOMY</footer>
 </main>
-<script src="./nu-engine.js"></script><script src="./nu-wallet.js?v=20261115-exchange-purchase-exclusion-r2"></script><script src="./nu-exchange-core.js?v=20261114-modular-r1"></script><script src="./nu-exchange-engines.js?v=20261115-dual-engine-r2"></script><script src="./nu-exchange-guard.js?v=20261114-modular-r1"></script><script src="./nu-exchange-replay.js?v=20261115-number-free-periods-r1"></script><script src="./nu-exchange-lock.js?v=20261114-modular-r1"></script><script src="./nu-market-sim.js?v=20261115-purchase-exclusion-r2"></script><script src="./nu-exchange-visuals.js?v=20261115-ambient-drawing-r2"></script><script src="./nu-exchange-analytics.js?v=20261115-market-analytics-r1"></script><script src="./nu-exchange.js?v=20261115-market-analytics-r1"></script>
+<script src="./nu-engine.js"></script><script src="./nu-wallet.js?v=20261115-exchange-purchase-exclusion-r2"></script><script src="./nu-exchange-core.js?v=20261114-modular-r1"></script><script src="./nu-exchange-engines.js?v=20261115-dual-engine-r2"></script><script src="./nu-exchange-guard.js?v=20261114-modular-r1"></script><script src="./nu-exchange-replay.js?v=20261115-number-free-periods-r1"></script><script src="./nu-exchange-lock.js?v=20261114-modular-r1"></script><script src="./nu-market-sim.js?v=20261115-purchase-exclusion-r2"></script><script src="./nu-exchange-visuals.js?v=20261115-ambient-drawing-r2"></script><script src="./nu-exchange-analytics.js?v=20261115-market-analytics-r1"></script><script src="./nu-exchange.js?v=20261216-xn-conversion-ui-r1"></script>
 <script>
 (function(){
  "use strict";
