@@ -10,6 +10,34 @@ function format(n){return new Intl.NumberFormat(undefined,{maximumFractionDigits
 function dateLabel(value){const d=new Date(value);return Number.isNaN(d.getTime())?"Recorded":new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}).format(d);}
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function readCache(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"null");}catch(_){return null;}}
+function renderCurrencyBalances(save){
+ $("currency-x-balance").textContent=format(save.xCredits);
+ $("currency-n-balance").textContent=format(save.nCredits);
+}
+function convertCurrency(direction){
+ const save=NUWallet.normalizeSave(NU.load());
+ const id="nu-currency-conversion-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+ const result=direction==="x-to-n"
+  ?NUWallet.convertXCreditsToNCredit(save,{id})
+  :NUWallet.convertNCreditsToXCredits(save,{id});
+ const status=$("currency-conversion-status");
+ if(!result.ok){
+  const messages={INSUFFICIENT_X_CREDITS:"برای تبدیل، حداقل 100 X Credit لازم است.",INSUFFICIENT_N_CREDITS:"برای تبدیل، حداقل 1 N Credit لازم است.",CONVERSION_REQUIRES_NO_ACTIVE_WAVE:"تبدیل هنگام اجرای Wave ممکن نیست؛ پس از پایان بازی دوباره تلاش کن.",DUPLICATE_TRANSACTION:"این تراکنش قبلاً ثبت شده است."};
+  status.textContent=messages[result.reason]||("تبدیل انجام نشد: "+result.reason);
+  renderCurrencyBalances(save);return false;
+ }
+ if(!NU.save(result.state)){
+  status.textContent="ذخیره Wallet ناموفق بود؛ موجودی تغییر نکرد.";
+  renderCurrencyBalances(save);return false;
+ }
+ status.textContent=direction==="x-to-n"
+  ?"تبدیل موفق: 100 X Credit به 1 N Credit تبدیل شد."
+  :"تبدیل موفق: 1 N Credit به 100 X Credit تبدیل شد.";
+ signalLedgerChange();
+ window.dispatchEvent(new CustomEvent("nu:save-updated"));
+ renderCurrencyBalances(result.state);
+ return true;
+}
 function renderWalletConnection(snapshot){
  const host=$("wallet-connection");if(!host)return;
  if(!snapshot){host.innerHTML='<p class="panel-note">Wallet connector unavailable.</p>';return;}
@@ -120,7 +148,7 @@ function auditSignature(save){
  return JSON.stringify({player:{id:save.playerId||"LOCAL-PLAYER",displayName:save.displayName||"N.U Explorer",callsign:save.callsign||"",level:save.level||1},assets:NUWallet.assetRows(save),transactions:save.transactions||[]});
 }
 function refresh(){
- const save=NUWallet.normalizeSave(NU.load()),wallet=NUExchangeEngines.walletEngine.read(),rows=NUWallet.exchangeAssetRows(save).filter(r=>r.key!=="hp"),signature=auditSignature(save);renderWalletConnection(wallet);syncingProtocols=true;try{NUExchangeEngines.protocolEngine.list().forEach(p=>{if(!NUExchangeCore.listGames().some(g=>g.id===p.gameId))NUExchangeCore.registerGame({id:p.gameId,name:p.displayName,assets:(p.assets||[]).map(a=>({id:a.assetId,label:a.label,unit:a.unit})),coins:(p.coins||[]).map(a=>({id:a.assetId,label:a.label,unit:a.unit})),transferEnabled:false});});}finally{syncingProtocols=false;}
+ const save=NUWallet.normalizeSave(NU.load()),wallet=NUExchangeEngines.walletEngine.read(),rows=NUWallet.exchangeAssetRows(save).filter(r=>r.key!=="hp"),signature=auditSignature(save);renderWalletConnection(wallet);renderCurrencyBalances(save);syncingProtocols=true;try{NUExchangeEngines.protocolEngine.list().forEach(p=>{if(!NUExchangeCore.listGames().some(g=>g.id===p.gameId))NUExchangeCore.registerGame({id:p.gameId,name:p.displayName,assets:(p.assets||[]).map(a=>({id:a.assetId,label:a.label,unit:a.unit})),coins:(p.coins||[]).map(a=>({id:a.assetId,label:a.label,unit:a.unit})),transferEnabled:false});});}finally{syncingProtocols=false;}
  if(lastAuditSignature&&signature!==lastAuditSignature){replayStart=Date.now();signalLedgerChange();}
  lastAuditSignature=signature;
  if(!rows.some(r=>r.key===selected))selected=rows[0]?.key||"xp";
@@ -163,7 +191,7 @@ function bindChartPreferences(){
 }
 function unlockOne(){const r=maintenance.begin($("unlock-phrase").value);$("unlock-feedback").textContent=r.ok?"مرحله اول ثبت شد؛ مرحله دوم را تأیید کن.":"عبارت تأیید نادرست است.";}
 function unlockTwo(){const r=maintenance.confirm($("unlock-phrase").value);$("unlock-feedback").textContent=r.ok?"قفل ماژول انتقال باز شد.":"تأیید دوم ناموفق بود؛ از مرحله اول شروع کن.";updateGuard();}
-$("asset-select").addEventListener("change",e=>{selected=e.target.value;replayStart=Date.now();refresh();});
+$("asset-select").addEventListener("change",e=>{selected=e.target.value;replayStart=Date.now();refresh();});\n$("convert-x-to-n").addEventListener("click",()=>convertCurrency("x-to-n"));\n$("convert-n-to-x").addEventListener("click",()=>convertCurrency("n-to-x"));
 $("market-asset").addEventListener("change",e=>{marketSelected=e.target.value;replayStart=Date.now();refresh();});
 $("chart-time-scale").innerHTML=NUExchangeReplay.MODES.map(m=>'<option value="'+m.id+'">'+m.label+'</option>').join("");
 $("chart-time-scale").value=replayMode;$("chart-time-scale").addEventListener("change",e=>{replayMode=e.target.value;replayStart=Date.now();refresh();});
