@@ -52,7 +52,8 @@
     "nu-exchange-replay.js",
     "nu-exchange-lock.js",
     "nu-exchange-visuals.js",
-    "nu-exchange-engines.js"
+    "nu-exchange-engines.js",
+    "gameplay-loop.html"
   ],
   "identityId": "NU-GEN1-PACK-2B80544B35E2",
   "deploymentStatus": "DEPLOYMENT-VERIFICATION-REQUIRED",
@@ -93,5 +94,5 @@
     "audio-settings-ui",
     "city-library"
   ],
-  "candidateScope": "QA_ONLY: opt-in procedural soundscape, RTL four-category menu, Random Games nesting, initial City glass library"
+  "candidateScope": "QA_ONLY: opt-in procedural soundscape, RTL four-category menu, Random Games nesting, initial City glass library; 30-second non-interactive seven-game showcase loop (candidate, not release)"
 }
