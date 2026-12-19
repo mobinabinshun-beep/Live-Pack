@@ -418,7 +418,8 @@ test('NUGS public reading library contains 51 distinct source-verified entries a
     'INDEPENDENT &amp; COMMUNITY · 3'
   ]) assert.ok(library.includes(label), 'missing separate source class: ' + label);
   for (const field of ['Creator / credit:', 'Publication date:', 'Language:', 'Work type:']) assert.ok(library.includes(field));
-  assert.match(library,/does not reproduce full works, change authorship or rights, or assign Canon status/);
+  assert.match(library,/does not reproduce full works or change authorship or rights/);
+  assert.match(library,/Canon validation/);
   assert.match(library,/Date not confirmed/);
   assert.doesNotMatch(library,/Niroo Univere_N\.U/,'a connected catalogue must not be counted as a publication');
   const excluded = [
