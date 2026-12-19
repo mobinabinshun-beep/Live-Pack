@@ -5,6 +5,17 @@ const vm = require('node:vm');
 const path = require('node:path');
 const inlineByMarker = (html, marker) => { const at=html.indexOf(marker); assert.ok(at>=0,'inline module marker: '+marker); const open=html.lastIndexOf('<script',at); const start=html.indexOf('>',open)+1; const end=html.indexOf('</script>',at); assert.ok(open>=0&&start>0&&end>at); return html.slice(start,end); };
 
+test('Main menu exposes Settings first and nests audio controls inside it', () => {
+  const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const menuStart = html.indexOf('id="menu-settings-group"');
+  const profileStart = html.indexOf('id="menu-profile-group"');
+  const settingsEnd = html.indexOf('</details>', menuStart);
+  assert.ok(menuStart >= 0 && profileStart > menuStart, 'Settings must be the first menu group');
+  assert.ok(settingsEnd > menuStart && html.indexOf('id="menu-sound"', menuStart) < settingsEnd,
+    'Audio settings must be inside the Settings group');
+  assert.match(html, /id="menu-launcher" href="\.\/launcher\.html"/);
+});
+
 test('Wallet history is a read-only projection', () => {
   const wallet = require('../nu-wallet.js');
   const raw = { xp: 40, level: 2, mana: 3, hp: 8, transactions: [
