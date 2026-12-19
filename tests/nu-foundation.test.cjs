@@ -397,3 +397,47 @@ test('Exchange page exposes explicit reversible X/N conversion controls and labe
   assert.match(runtime, /convertNCreditsToXCredits/);
   assert.match(runtime, /renderCurrencyBalances/);
 });
+
+test('NUGS public reading library contains 41 distinct verified source entries and keeps source classes separate', () => {
+  const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const start = html.indexOf('<details class="glass public-library" id="nugs-public-library">');
+  const end = html.indexOf('</details></section>', start);
+  assert.ok(start >= 0 && end > start, 'public reading library must exist inside N.U Publications');
+  const library = html.slice(start, end);
+  const entries = library.match(/<article class="glass article library-entry">/g) || [];
+  const links = [...library.matchAll(/<a class="text-btn" href="(https:\/\/medium\.com\/[^"]+)"/g)].map(match => match[1]);
+  assert.equal(entries.length, 41, 'only the 41 source-verified work pages belong in this batch');
+  assert.equal(links.length, 41);
+  assert.equal(new Set(links).size, 41, 'source URLs must be unique');
+  for (const label of [
+    'N.U FOUNDATIONS &amp; WORLD · 13',
+    'STORIES &amp; FICTION · 12',
+    'STREET STARS · 1',
+    'DARK APPLE · 6',
+    'CATRINLAND · 7',
+    'INDEPENDENT &amp; COMMUNITY · 2'
+  ]) assert.ok(library.includes(label), 'missing separate source class: ' + label);
+  for (const field of ['Creator / credit:', 'Publication date:', 'Language:', 'Work type:']) assert.ok(library.includes(field));
+  assert.match(library,/does not reproduce full works, change authorship or rights, or assign Canon status/);
+  assert.match(library,/Date not confirmed/);
+  assert.doesNotMatch(library,/Niroo Univere_N\.U/,'a connected catalogue must not be counted as a publication');
+  const excluded = [
+    'https://medium.com/@The.World.of.Niroo.TWoN.N.C/the-art-of-writing-without-dialogue-b19bf913ba86',
+    'https://medium.com/@The.World.of.Niroo.TWoN.N.C/chat-gpt-engine-n-u-44f56f6d00d7',
+    'https://medium.com/@The.World.of.Niroo.TWoN.N.C/n-u-%CF%89-omegaverse-engine-book-64ca69e68620',
+    'https://medium.com/@Niroo.Universe.NU/binam-binshun-the-world-of-niroo-the-architect-of-a-heaven-yet-to-be-built-20587fdef570',
+    'https://medium.com/@bibinambinshun/the-world-of-niroo-lucifer-the-devil-chaos-76143ed7394a',
+    'https://medium.com/@The.World.of.Niroo.TWoN.N.C/the-sacred-trees-of-niroo-00b035cf86fc',
+    'https://medium.com/@The.World.of.Niroo.TWoN.N.C/the-foundational-framework-of-mana-studies-in-niroo-toward-a-unified-theory-of-magic-life-and-c5b4ff5b21ce',
+    'https://medium.com/@The.World.of.Niroo.TWoN.N.C/volume-ii-mana-biology-the-biological-foundations-of-life-mana-interaction-abstract-d1627f8c3d11',
+    'https://medium.com/@Black.Fox.writes/family-and-child-protection-laws-in-catrinland-64f7938af9f1',
+    'https://medium.com/@Black.Fox.writes/the-value-of-peoples-mental-health-in-catrinland-712b7ce4d60d',
+    'https://medium.com/@Black.Fox.writes/catrinland-citizenship-rights-5b73244c8a86',
+    'https://medium.com/@Black.Fox.writes/the-laws-of-catrinland-fd332b1c1b93',
+    'https://medium.com/@Black.Fox.writes/institutions-of-catrinland-e42323c2a3ac',
+    'https://medium.com/@Black.Fox.writes/niroo-univere-n-u-99081528028d'
+  ];
+  for (const url of excluded) assert.equal(library.includes(url), false, 'unverified or catalogue-only source must stay out: ' + url);
+  assert.match(html,/href="https:\/\/github\.com\/niroouniverse-creator\/N\.U-Public-Index"/);
+  assert.match(html,/SOURCE CATALOGUE · NOT A WORK/);
+});
