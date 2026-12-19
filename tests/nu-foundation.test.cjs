@@ -27,6 +27,36 @@ test('Wallet history is a read-only projection', () => {
   assert.equal(JSON.stringify(raw), before);
 });
 
+test('Store items remain hidden until their gameplay prerequisites are met', () => {
+  const wallet = require('../nu-wallet.js');
+  const empty = wallet.storeEligibility({xp:0,hpPills:0,mana:0,arcaneShieldCharge:0,xCredits:0,nCredits:0,manaCapsules:1,upgrade:0});
+  assert.deepEqual(empty,{hpCapsule:false,arcaneShield:false,manaCapacity:false,creditExchange:false,nbiCannon:false});
+  assert.equal(wallet.storeEligibility({xp:10}).hpCapsule,true);
+  assert.equal(wallet.storeEligibility({mana:10}).arcaneShield,true);
+  assert.equal(wallet.storeEligibility({xCredits:1,manaCapsules:1}).manaCapacity,true);
+  assert.equal(wallet.storeEligibility({xCredits:100}).creditExchange,true);
+  assert.equal(wallet.storeEligibility({nCredits:1}).creditExchange,true);
+  assert.equal(wallet.storeEligibility({nCredits:10,upgrade:0}).nbiCannon,true);
+  assert.equal(wallet.storeEligibility({xCredits:1,manaCapsules:9}).manaCapacity,false);
+  assert.equal(wallet.storeEligibility({nCredits:10,upgrade:9}).nbiCannon,false);
+});
+
+test('Exchange wallet projection excludes HP and non-exchangeable currency transactions', () => {
+  const wallet = require('../nu-wallet.js');
+  const root = {
+    NU:{load:()=>({xp:4,mana:3,hp:8,hpPills:2,manaCapsules:1,xCredits:100,nCredits:1,
+      transactions:[{id:'mixed',deltas:{hp:-1,hpPills:-1,xCredits:-1,nCredits:1,xp:2,mana:1}}]})},
+    NUWallet:wallet,
+    localStorage:{getItem:()=>null,setItem(){}},
+    CustomEvent:class{constructor(type,init){this.type=type;this.detail=init&&init.detail;}},
+    dispatchEvent(){}
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../nu-exchange-engines.js'),'utf8'),{window:root,Date,Map,Set,Object,Number,Array,String,Math,JSON});
+  const projection = root.NUExchangeEngines.walletEngine.read();
+  assert.ok(!projection.assets.some(asset=>['hp','hpPills','xCredits','nCredits'].includes(asset.key)));
+  assert.deepEqual(Object.keys(projection.transactions[0].deltas).sort(),['mana','xp']);
+});
+
 test('Main world keeps the canonical SVG as the sole active background', () => {
   const index = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const engine = fs.readFileSync(path.join(__dirname,'../nu-background-engine.js'),'utf8');
