@@ -401,7 +401,7 @@ test('Exchange page exposes explicit reversible X/N conversion controls and labe
 test('NUGS public reading library contains 41 distinct verified source entries and keeps source classes separate', () => {
   const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const start = html.indexOf('<details class="glass public-library" id="nugs-public-library">');
-  const end = html.indexOf('</details></section>', start);
+  const end = html.indexOf('</details>\n</section>', start);
   assert.ok(start >= 0 && end > start, 'public reading library must exist inside N.U Publications');
   const library = html.slice(start, end);
   const entries = library.match(/<article class="glass article library-entry">/g) || [];
