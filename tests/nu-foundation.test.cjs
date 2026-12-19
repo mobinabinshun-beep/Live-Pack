@@ -398,6 +398,27 @@ test('Exchange page exposes explicit reversible X/N conversion controls and labe
   assert.match(runtime, /renderCurrencyBalances/);
 });
 
+
+test('homepage keeps product copy, hides internal status, and separates publications from discovery', () => {
+  const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  assert.match(html, /id="quality-status" hidden aria-hidden="true"><\/div>/);
+  assert.match(html, /<p>A lightweight interactive space for discovery, play and publications\.<\/p>/);
+  assert.doesNotMatch(html, /Built to begin small|Future-generation concepts remain quarantined|Pixel Art Studio is a separate creative tool/);
+  assert.match(html, /Four additional pixel-art mini-games are available to explore\. Their scores are stored locally and do not affect the shared Wallet\./);
+
+  const publicationStart = html.indexOf('<h2>N.U PUBLICATIONS</h2>');
+  const libraryStart = html.indexOf('<details class="glass public-library" id="nugs-public-library">', publicationStart);
+  const libraryClose = html.indexOf('</details>\\n</section>', libraryStart);
+  const discoveryStart = html.indexOf('<h2>N.U DISCOVERY &amp; COMMUNITY</h2>');
+  assert.ok(publicationStart >= 0 && libraryStart > publicationStart && libraryClose > libraryStart);
+  assert.ok(discoveryStart > libraryClose, 'discovery and community links must sit outside Publications');
+  const publicationIntro = html.slice(publicationStart, libraryStart);
+  assert.doesNotMatch(publicationIntro, /Connected Creator Catalogue|<h3>N.U — Niroo Universe<\/h3>|N.U Public Index|Feedback & Community/);
+  assert.match(html, /publishing:\\{title:"Niroo Universe — Publishing Network"/);
+  assert.match(html, /<h3>N.U Public Index<\/h3>/);
+  assert.match(html, /<h3>Feedback & Community<\/h3>/);
+});
+
 test('NUGS public reading library contains 51 distinct source-verified entries and keeps source classes separate', () => {
   const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const start = html.indexOf('<details class="glass public-library" id="nugs-public-library">');
