@@ -191,7 +191,9 @@ function bindChartPreferences(){
 }
 function unlockOne(){const r=maintenance.begin($("unlock-phrase").value);$("unlock-feedback").textContent=r.ok?"مرحله اول ثبت شد؛ مرحله دوم را تأیید کن.":"عبارت تأیید نادرست است.";}
 function unlockTwo(){const r=maintenance.confirm($("unlock-phrase").value);$("unlock-feedback").textContent=r.ok?"قفل ماژول انتقال باز شد.":"تأیید دوم ناموفق بود؛ از مرحله اول شروع کن.";updateGuard();}
-$("asset-select").addEventListener("change",e=>{selected=e.target.value;replayStart=Date.now();refresh();});\n$("convert-x-to-n").addEventListener("click",()=>convertCurrency("x-to-n"));\n$("convert-n-to-x").addEventListener("click",()=>convertCurrency("n-to-x"));
+$("asset-select").addEventListener("change",e=>{selected=e.target.value;replayStart=Date.now();refresh();});
+$("convert-x-to-n").addEventListener("click",()=>convertCurrency("x-to-n"));
+$("convert-n-to-x").addEventListener("click",()=>convertCurrency("n-to-x"));
 $("market-asset").addEventListener("change",e=>{marketSelected=e.target.value;replayStart=Date.now();refresh();});
 $("chart-time-scale").innerHTML=NUExchangeReplay.MODES.map(m=>'<option value="'+m.id+'">'+m.label+'</option>').join("");
 $("chart-time-scale").value=replayMode;$("chart-time-scale").addEventListener("change",e=>{replayMode=e.target.value;replayStart=Date.now();refresh();});
