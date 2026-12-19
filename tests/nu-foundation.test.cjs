@@ -408,13 +408,13 @@ test('homepage keeps product copy, hides internal status, and separates publicat
 
   const publicationStart = html.indexOf('<h2>N.U PUBLICATIONS</h2>');
   const libraryStart = html.indexOf('<details class="glass public-library" id="nugs-public-library">', publicationStart);
-  const libraryClose = html.indexOf('</details>\\n</section>', libraryStart);
+  const libraryClose = html.indexOf(['</details>', '</section>'].join(String.fromCharCode(10)), libraryStart);
   const discoveryStart = html.indexOf('<h2>N.U DISCOVERY &amp; COMMUNITY</h2>');
   assert.ok(publicationStart >= 0 && libraryStart > publicationStart && libraryClose > libraryStart);
   assert.ok(discoveryStart > libraryClose, 'discovery and community links must sit outside Publications');
   const publicationIntro = html.slice(publicationStart, libraryStart);
   assert.doesNotMatch(publicationIntro, /Connected Creator Catalogue|<h3>N.U — Niroo Universe<\/h3>|N.U Public Index|Feedback & Community/);
-  assert.match(html, /publishing:\\{title:"Niroo Universe — Publishing Network"/);
+  assert.ok(html.includes('publishing:{title:"Niroo Universe — Publishing Network"'));
   assert.match(html, /<h3>N.U Public Index<\/h3>/);
   assert.match(html, /<h3>Feedback & Community<\/h3>/);
 });
@@ -463,5 +463,6 @@ test('NUGS public reading library contains 51 distinct source-verified entries a
     'https://medium.com/@Black.Fox.writes/institutions-of-catrinland-e42323c2a3ac'
   ]) assert.ok(library.includes(url), 'verified source link must be included: ' + url);
   assert.match(html,/href="https:\/\/github\.com\/niroouniverse-creator\/N\.U-Public-Index"/);
-  assert.match(html,/SOURCE CATALOGUE · NOT A WORK/);
+  assert.ok(html.includes('publishing:{title:"Niroo Universe — Publishing Network"'), 'the City Library retains the Publishing Network reference');
+  assert.doesNotMatch(html,/Connected Creator Catalogue — Black Fox writes/,'the source catalogue is not a standalone home publication card');
 });
