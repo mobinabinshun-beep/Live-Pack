@@ -11,6 +11,7 @@ test('Main menu exposes Settings first and nests audio controls inside it', () =
   const profileStart = html.indexOf('id="menu-profile-group"');
   const settingsEnd = html.indexOf('</details>', menuStart);
   assert.ok(menuStart >= 0 && profileStart > menuStart, 'Settings must be the first menu group');
+  assert.match(html, /id="menu-settings-group" open/);
   assert.ok(settingsEnd > menuStart && html.indexOf('id="menu-sound"', menuStart) < settingsEnd,
     'Audio settings must be inside the Settings group');
   assert.match(html, /id="menu-launcher" href="\.\/launcher\.html"/);
