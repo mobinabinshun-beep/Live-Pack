@@ -398,7 +398,7 @@ test('Exchange page exposes explicit reversible X/N conversion controls and labe
   assert.match(runtime, /renderCurrencyBalances/);
 });
 
-test('NUGS public reading library contains 41 distinct verified source entries and keeps source classes separate', () => {
+test('NUGS public reading library contains 51 distinct source-verified entries and keeps source classes separate', () => {
   const html = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const start = html.indexOf('<details class="glass public-library" id="nugs-public-library">');
   const end = html.indexOf('</details>\n</section>', start);
@@ -408,7 +408,7 @@ test('NUGS public reading library contains 41 distinct verified source entries a
   const links = [...library.matchAll(/<a class="text-btn" href="(https:\/\/medium\.com\/[^"]+)"/g)].map(match => match[1]);
   assert.equal(entries.length, 51, 'only the 51 source-verified work pages belong in this batch');
   assert.equal(links.length, 51);
-  assert.equal(new Set(links).size, 41, 'source URLs must be unique');
+  assert.equal(new Set(links).size, 51, 'source URLs must be unique');
   for (const label of [
     'N.U FOUNDATIONS &amp; WORLD · 17',
     'STORIES &amp; FICTION · 12',
