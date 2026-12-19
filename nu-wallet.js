@@ -347,6 +347,16 @@
     next.casinoRoundIds=next.casinoRoundIds.concat(roundId).slice(-500);
     return {ok:true,state:next,asset,stake:bet,requestedPayout:requested,payout:credited,payoutCapped:credited<requested,levelUps,convertedXP,nCreditsEarned,net:credited-bet,walletDelta:credited-bet-convertedXP,roundId,transactions:entries};
   }
+  function storeEligibility(raw){
+    const s=normalizeSave(raw);
+    return {
+      hpCapsule:s.xp>=HP_PILL_COST||s.hpPills>0,
+      arcaneShield:s.arcaneShieldCharge===0&&s.mana>=10,
+      manaCapacity:s.xCredits>=1&&s.manaCapsules<9,
+      creditExchange:s.xCredits>=100||s.nCredits>=1,
+      nbiCannon:s.nCredits>=10&&s.upgrade<9
+    };
+  }
   function gameAssetRows(raw,gameId){
     const id=String(gameId||"").toLowerCase(),rows=assetRows(raw);
     const defaults={bubble:["xp","hp","hpPills"],mana:["mana","manaCapsules","hp"],chaos:["hp","mana","xp","hpPills","manaCapsules"]};
@@ -406,5 +416,5 @@
     if(!entries.length)points.push({id:"current",at:"",title:"Current balance · no recorded changes",delta:0,balance:current});
     return points;
   }
-  return {MAX_HP,HP_PILL_COST,MAX_TRANSACTIONS,normalizeSave,buyHpPill,upgradeManaCapacity,useHpPill,grantXP,settleCasinoRound,settleWalletBet,casinoSpendableAssets,beginWave,recordWaveDelta,settleWave,chargeArcaneShield,resolveChaosHits,registerChaosTargets,nbiShotCost,convertXCreditsToNCredit,convertNCreditsToXCredits,upgradeNbiCannon,fireNbiShot,registerAsset,registerGameAssets,assetRows,inventoryRows,exchangeAssetRows,isExchangeableAsset,gameAssetRows,assetHistory};
+  return {MAX_HP,HP_PILL_COST,MAX_TRANSACTIONS,normalizeSave,storeEligibility,buyHpPill,upgradeManaCapacity,useHpPill,grantXP,settleCasinoRound,settleWalletBet,casinoSpendableAssets,beginWave,recordWaveDelta,settleWave,chargeArcaneShield,resolveChaosHits,registerChaosTargets,nbiShotCost,convertXCreditsToNCredit,convertNCreditsToXCredits,upgradeNbiCannon,fireNbiShot,registerAsset,registerGameAssets,assetRows,inventoryRows,exchangeAssetRows,isExchangeableAsset,gameAssetRows,assetHistory};
 });
