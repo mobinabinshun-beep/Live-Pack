@@ -31,7 +31,7 @@
 </head>
 <body>
 <div class="world" data-nu-background-mode="emergency-blank">
-<div class="sky"></div><canvas id="pixel-world" aria-hidden="true"></canvas><canvas id="world-canvas" aria-hidden="true"></canvas><div class="horizon"></div>
+<!-- Emergency blank QA: background canvases and ambient layers are intentionally not mounted. -->
 <div class="shell">
 <header class="topbar"><div class="brand">N.U <small>NIROO UNIVERSE · INTERACTIVE WORLD</small></div><div class="status" id="quality-status" hidden aria-hidden="true"></div><button class="btn" id="menu-open" aria-label="Open navigation">☰ MENU</button></header>
 <main id="home-view" class="view active">
@@ -459,7 +459,7 @@ document.getElementById("nu-death-dialog")?.addEventListener("cancel",function(e
  g.addEventListener("nu:gateway-close",resume);
 })(window);
 
-</script><script src="./nu-graphics-core.js"></script><script src="./nu-background-engine.js?v=20261115-playable-fallback-r3"></script><script src="./nu-dynamic-layers.js"></script><script src="./nu-pixel-world.js"></script><script src="./nu-game-render-adapter.js"></script><script src="./nu-graphics-runtime.js"></script><script src="./nu-wallet.js?v=20261118-arcane-shield-r1"></script><script src="./nu-health.js?v=20261115-health-module-r1"></script><script src="./nu-materials.js?v=20261113-mana-materials-r1"></script><script src="./nu-gateway-pause.js?v=20261117-gateway-return-freeze-r3"></script><script src="./nu-games.js?v=20261121-asset-profile-hover-only-r1"></script><script src="./nu-player-ui.js?v=20261115-human-report-casino-r2"></script>
+</script><script src="./nu-graphics-core.js"></script><script src="./nu-background-engine.js?v=20261115-playable-fallback-r3"></script><script src="./nu-game-render-adapter.js"></script><script src="./nu-graphics-runtime.js"></script><script src="./nu-wallet.js?v=20261118-arcane-shield-r1"></script><script src="./nu-health.js?v=20261115-health-module-r1"></script><script src="./nu-materials.js?v=20261113-mana-materials-r1"></script><script src="./nu-gateway-pause.js?v=20261117-gateway-return-freeze-r3"></script><script src="./nu-games.js?v=20261121-asset-profile-hover-only-r1"></script><script src="./nu-player-ui.js?v=20261115-human-report-casino-r2"></script>
 <script>
 /* N.U audio controls. The dialog exposes real, persistent local mixer settings. */
 (function(g){

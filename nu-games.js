@@ -3,6 +3,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const state={save:NUWallet.normalizeSave(NU.load()),game:null,turn:0,roundLimit:10,active:false,paused:false,quality:5,engine:null,roundSeed:0,targets:[],targetSequence:0,shots:0,raf:0,lastFrame:0,keyboardTargetIndex:-1,keyboardMode:false};
+window.NUGameWorldBackground={getState:()=>({engineCreated:!!state.engine,mode:document.querySelector(".world")?.dataset.nuBackgroundMode||"default"})};
 const gatewayPause=window.NUGatewayPause.create();
 
 function syncGatewayBackgrounds(frozen){
@@ -731,7 +732,7 @@ if(state.save.activeWave){
  const recovered=NUWallet.settleWave(state.save,"reload_recovery");if(recovered.ok){state.save=recovered.state;NU.save(state.save);}
 }
 renderLibrary();renderWallet();bindHpPillButton();bindGameAssetProfiles();renderRoundProgress();resize();
-function unlockWorld(info,label){state.quality=info&&info.level||3;try{state.engine=NU.create($("world-canvas"));state.engine.setQuality(state.quality);}catch(error){console.warn("N.U world canvas fallback",error);}if(window.NUPixelWorld)window.NUPixelWorld.setQuality(state.quality);$("quality-status").textContent="SYSTEM READY";$("calibration-status").textContent="READY · RENDER CALIBRATED";$("intro-start").disabled=false;$("intro-start").textContent="ENTER WORLD";document.querySelector(".world").classList.add("calibrated");window.dispatchEvent(new CustomEvent("nu:calibrated",{detail:{performance:info||{level:state.quality}}}));}
+function unlockWorld(info,label){state.quality=info&&info.level||3;const world=document.querySelector(".world"),blank=!!(world&&world.dataset.nuBackgroundMode==="emergency-blank");if(blank){if(state.engine&&typeof state.engine.destroy==="function")state.engine.destroy();state.engine=null;}else{const worldCanvas=$("world-canvas");if(worldCanvas){try{if(state.engine&&typeof state.engine.destroy==="function")state.engine.destroy();state.engine=NU.create(worldCanvas);state.engine.setQuality(state.quality);}catch(error){console.warn("N.U world canvas fallback",error);state.engine=null;}}}if(window.NUPixelWorld)window.NUPixelWorld.setQuality(state.quality);$("quality-status").textContent="SYSTEM READY";$("calibration-status").textContent="READY · RENDER CALIBRATED";$("intro-start").disabled=false;$("intro-start").textContent="ENTER WORLD";if(world)world.classList.add("calibrated");window.dispatchEvent(new CustomEvent("nu:calibrated",{detail:{performance:info||{level:state.quality}}}));}
 NU.samplePerformance().then(info=>{unlockWorld(info);NU.sampleNetwork().then(net=>{void net;$("quality-status").textContent="SYSTEM READY";$("calibration-status").textContent="READY · RENDER CALIBRATED";}).catch(()=>{$("quality-status").textContent="SYSTEM READY";});}).catch(error=>{console.warn("N.U performance calibration fallback",error);unlockWorld({level:3},"RUNTIME SAFE MODE");});
 $("intro-start").addEventListener("click",()=>{$("intro").classList.add("hidden");});
 $("intro-close").addEventListener("click",()=>{$("intro").classList.add("hidden");});

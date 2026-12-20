@@ -63,7 +63,7 @@ test('Emergency visual QA keeps the world background neutral and ambient rendere
   const css = fs.readFileSync(path.join(__dirname,'../nu-world.css'),'utf8');
   const engine = fs.readFileSync(path.join(__dirname,'../nu-background-engine.js'),'utf8');
   const runtime = fs.readFileSync(path.join(__dirname,'../nu-graphics-runtime.js'),'utf8');
-  const pixel = fs.readFileSync(path.join(__dirname,'../nu-pixel-world.js'),'utf8');
+  const games = fs.readFileSync(path.join(__dirname,'../nu-games.js'),'utf8');
   assert.match(index,/data-nu-background-mode="emergency-blank"/);
   assert.match(index,/nu-background-engine\.js/);
   assert.match(engine,/world\.dataset\.nuBackgroundMode==="emergency-blank"/);
@@ -76,8 +76,12 @@ test('Emergency visual QA keeps the world background neutral and ambient rendere
   assert.match(runtime,/none-emergency-blank/);
   assert.match(runtime,/NUDynamicLayers&&g\.NUDynamicLayers\.stop/);
   assert.match(runtime,/NUPixelWorld&&g\.NUPixelWorld\.setEnabled&&g\.NUPixelWorld\.setEnabled\(false\)/);
-  assert.match(pixel,/enabled=!\(host&&host\.dataset\.nuBackgroundMode==="emergency-blank"\)/);
-  assert.match(pixel,/if\(started\|\|!enabled\)return/);
+  assert.doesNotMatch(index,/nu-dynamic-layers\.js/);
+  assert.doesNotMatch(index,/nu-pixel-world\.js/);
+  assert.doesNotMatch(index,/id="world-canvas"|id="pixel-world"/);
+  assert.match(games,/dataset\.nuBackgroundMode==="emergency-blank"/);
+  assert.match(games,/NUGameWorldBackground/);
+  assert.match(games,/engineCreated:!!state\.engine/);
 });
 
 test('Temporary gameplay loop remains a non-interactive 30-second QA preview', () => {

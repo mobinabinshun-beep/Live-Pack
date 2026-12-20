@@ -51,11 +51,12 @@ const { chromium } = require('playwright');
         backgroundNode: !!document.querySelector('#nu-background-image'),
         hiddenLayers: selectors.every(selector => {
           const el = document.querySelector(selector);
-          return !!el && getComputedStyle(el).display === 'none';
+          return !el || getComputedStyle(el).display === 'none';
         }),
         assetRequested: performance.getEntriesByType('resource').some(item =>
           item.name.includes('nu-world-background.svg')),
-        pixelWorld: window.NUPixelWorld?.getState?.()
+        pixelWorldLoaded: typeof window.NUPixelWorld !== 'undefined',
+        dynamicLayersLoaded: typeof window.NUDynamicLayers !== 'undefined'
       };
     });
     assert.equal(blankBackground.mode, 'emergency-blank');
@@ -63,8 +64,12 @@ const { chromium } = require('playwright');
     assert.equal(blankBackground.backgroundNode, false);
     assert.equal(blankBackground.hiddenLayers, true);
     assert.equal(blankBackground.assetRequested, false, 'blank mode must not fetch the background artwork');
-    assert.equal(blankBackground.pixelWorld?.enabled, false);
-    assert.equal(blankBackground.pixelWorld?.started, false);
+    assert.equal(blankBackground.pixelWorldLoaded, false, 'legacy Pixel World module must not load in blank mode');
+    assert.equal(blankBackground.dynamicLayersLoaded, false, 'unused Dynamic Layers module must not load in blank mode');
+    await page.waitForSelector('.world.calibrated', { state: 'attached', timeout: 10000 });
+    const worldBackgroundState = await page.evaluate(() => window.NUGameWorldBackground?.getState?.());
+    assert.equal(worldBackgroundState?.mode, 'emergency-blank');
+    assert.equal(worldBackgroundState?.engineCreated, false, 'world-canvas RAF renderer must not start in blank mode');
     const calibrationGate = page.locator('#nu-pack-gate-mount');
     if (await calibrationGate.count() && await page.locator('#intro').isVisible()) {
       const hidden = await calibrationGate.evaluate(el => el.hidden || el.inert ||
