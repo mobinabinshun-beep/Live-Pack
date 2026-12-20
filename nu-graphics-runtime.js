@@ -44,7 +44,7 @@ async function start(sample){
    }
    g.NUDynamicLayers&&g.NUDynamicLayers.stop&&g.NUDynamicLayers.stop();
    g.NUPixelWorld&&g.NUPixelWorld.setEnabled&&g.NUPixelWorld.setEnabled(false);
-   g.dispatchEvent(new CustomEvent("nu:graphics-ready",{detail:{profile:p,background:status,visualOverlays:"svg-only"}}));
+   g.dispatchEvent(new CustomEvent("nu:graphics-ready",{detail:{profile:p,background:status,visualOverlays:status.state==="disabled"?"none-emergency-blank":"svg-only"}}));
   }
   g.addEventListener("nu:background-ready",applyVisualPolicy,{once:true});
   g.addEventListener("nu:background-missing",applyVisualPolicy,{once:true});

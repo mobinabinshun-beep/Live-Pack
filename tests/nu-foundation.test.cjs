@@ -58,16 +58,35 @@ test('Exchange wallet projection excludes HP and non-exchangeable currency trans
   assert.deepEqual(Object.keys(projection.transactions[0].deltas).sort(),['mana','xp']);
 });
 
-test('Main world keeps the canonical SVG as the sole active background', () => {
+test('Emergency visual QA keeps the world background neutral and ambient renderers disabled', () => {
   const index = fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const css = fs.readFileSync(path.join(__dirname,'../nu-world.css'),'utf8');
   const engine = fs.readFileSync(path.join(__dirname,'../nu-background-engine.js'),'utf8');
   const runtime = fs.readFileSync(path.join(__dirname,'../nu-graphics-runtime.js'),'utf8');
+  const pixel = fs.readFileSync(path.join(__dirname,'../nu-pixel-world.js'),'utf8');
+  assert.match(index,/data-nu-background-mode="emergency-blank"/);
   assert.match(index,/nu-background-engine\.js/);
+  assert.match(engine,/world\.dataset\.nuBackgroundMode==="emergency-blank"/);
+  assert.match(engine,/state="disabled"/);
   assert.match(engine,/assets\/nu-world-background\.svg/);
-  assert.match(runtime,/visualOverlays:"svg-only"/);
+  assert.match(css,/\.world\[data-nu-background-mode="emergency-blank"\]/);
+  assert.match(css,/background-image:none!important/);
+  assert.match(runtime,/backgroundDisabled=!!\(background&&background\.state==="disabled"\)/);
+  assert.match(runtime,/status\.state!=="disabled"/);
+  assert.match(runtime,/none-emergency-blank/);
   assert.match(runtime,/NUDynamicLayers&&g\.NUDynamicLayers\.stop/);
   assert.match(runtime,/NUPixelWorld&&g\.NUPixelWorld\.setEnabled&&g\.NUPixelWorld\.setEnabled\(false\)/);
-  assert.match(runtime,/world\.style\.background="radial-gradient/);
+  assert.match(pixel,/enabled=!\(host&&host\.dataset\.nuBackgroundMode==="emergency-blank"\)/);
+  assert.match(pixel,/if\(started\|\|!enabled\)return/);
+});
+
+test('Temporary gameplay loop remains a non-interactive 30-second QA preview', () => {
+  const loop = fs.readFileSync(path.join(__dirname,'../gameplay-loop.html'),'utf8');
+  assert.match(loop,/TEMPORARY VISUAL QA PREVIEW/);
+  assert.match(loop,/DURATION=30000/);
+  assert.match(loop,/aria-label="Non-interactive animated showcase/);
+  assert.doesNotMatch(loop,/localStorage|sessionStorage|fetch\s*\(/);
+  assert.match(loop,/background:#071018/);
 });
 
 test('Requested visual tier is capped by calibration and device limits', async () => {

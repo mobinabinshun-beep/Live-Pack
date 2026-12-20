@@ -17,7 +17,7 @@
   "candidateArchiveCommit": "ffb728488fe0412f17179434f9ebf3f1eb03328c",
   "product": "N.U Interactive World",
   "generation": 1,
-  "packageVersion": "0.5.9-gen1-owner-experience-qa",
+  "packageVersion": "0.5.10-gen1-background-neutral-qa",
   "entry": "index.html",
   "modules": [
     "index.html",
@@ -94,5 +94,12 @@
     "audio-settings-ui",
     "city-library"
   ],
-  "candidateScope": "QA_ONLY: opt-in procedural soundscape, RTL four-category menu, Random Games nesting, initial City glass library; 30-second non-interactive seven-game showcase loop (candidate, not release)"
+  "candidateScope": "QA_ONLY: emergency-blank world background while visual layers are re-engineered; temporary public 30-second non-interactive seven-game showcase loop; no game state, score, save or Wallet changes; final background design remains HUMAN-QA-PENDING.",
+  "temporaryQa": {
+    "status": "TEMPORARY_QA_ONLY",
+    "backgroundMode": "emergency-blank",
+    "gameplayLoop": "gameplay-loop.html",
+    "loopBehavior": "NON_INTERACTIVE_30_SECOND_SEVEN_GAME_SHOWCASE",
+    "removalGate": "Remove the temporary public loop after owner visual QA and the background re-engineering handoff; do not treat it as a permanent product page."
+  }
 }

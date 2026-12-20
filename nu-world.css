@@ -982,3 +982,16 @@ body.nu-gateway-utility-active #menu-profile{display:none!important}
 .library-reading-footer .btn{min-height:36px;font-size:11px}
 @media(prefers-reduced-motion:reduce){.library-book,.library-reading-window{transition:none}}
 @media(max-width:600px){.library-books{min-height:230px}.library-book{flex-basis:56px;height:190px}.library-page-content{height:48vh}.library-reading-footer{justify-content:center}.library-reading-footer>a{width:100%;text-align:center}}
+
+
+/* Owner-directed temporary emergency visual QA mode.
+ * Keep the world neutral while the full background is re-engineered.
+ * This does not alter game-stage canvases, HUD, Gateway or foreground UI.
+ */
+.world[data-nu-background-mode="emergency-blank"]{background:#071018!important;background-image:none!important}
+.world[data-nu-background-mode="emergency-blank"]>.sky,
+.world[data-nu-background-mode="emergency-blank"]>#pixel-world,
+.world[data-nu-background-mode="emergency-blank"]>#world-canvas,
+.world[data-nu-background-mode="emergency-blank"]>.horizon,
+.world[data-nu-background-mode="emergency-blank"]>.nu-world-background,
+.world[data-nu-background-mode="emergency-blank"]>#nu-dynamic-layers{display:none!important}

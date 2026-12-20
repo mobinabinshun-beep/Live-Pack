@@ -42,6 +42,29 @@ const { chromium } = require('playwright');
 
     await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#menu-open');
+    const blankBackground = await page.evaluate(() => {
+      const world = document.querySelector('.world');
+      const selectors = ['.sky','#pixel-world','#world-canvas','.horizon'];
+      return {
+        mode: world?.dataset.nuBackgroundMode,
+        engineState: window.NUBackgroundEngine?.getStatus?.().state,
+        backgroundNode: !!document.querySelector('#nu-background-image'),
+        hiddenLayers: selectors.every(selector => {
+          const el = document.querySelector(selector);
+          return !!el && getComputedStyle(el).display === 'none';
+        }),
+        assetRequested: performance.getEntriesByType('resource').some(item =>
+          item.name.includes('nu-world-background.svg')),
+        pixelWorld: window.NUPixelWorld?.getState?.()
+      };
+    });
+    assert.equal(blankBackground.mode, 'emergency-blank');
+    assert.equal(blankBackground.engineState, 'disabled');
+    assert.equal(blankBackground.backgroundNode, false);
+    assert.equal(blankBackground.hiddenLayers, true);
+    assert.equal(blankBackground.assetRequested, false, 'blank mode must not fetch the background artwork');
+    assert.equal(blankBackground.pixelWorld?.enabled, false);
+    assert.equal(blankBackground.pixelWorld?.started, false);
     const calibrationGate = page.locator('#nu-pack-gate-mount');
     if (await calibrationGate.count() && await page.locator('#intro').isVisible()) {
       const hidden = await calibrationGate.evaluate(el => el.hidden || el.inert ||
@@ -140,6 +163,20 @@ const { chromium } = require('playwright');
     assert.equal(chaosSettlement.lastSettledWave?.reason, 'completed_10_successful_interactions');
     assert.equal(chaosSettlement.mana, 0, 'ten level-1-upgrade shots spend 90 Mana from nine containers');
     await exitGameViaGateway('core game chaos');
+
+    await page.goto('http://127.0.0.1:4173/gameplay-loop.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#showcase');
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('#showcase');
+      const ctx = canvas && canvas.getContext('2d');
+      return !!ctx && ctx.getImageData(40,40,1,1).data[3] > 0;
+    });
+    assert.match(await page.locator('.motion-note').innerText(), /TEMPORARY VISUAL QA PREVIEW/);
+    const loopCanvas = await page.locator('#showcase').evaluate(canvas => ({
+      width: canvas.width, height: canvas.height
+    }));
+    assert.ok(loopCanvas.width > 0 && loopCanvas.height > 0,
+      'temporary gameplay showcase should render its canvas without gameplay state');
 
     await page.goto('http://127.0.0.1:4173/pixel-art-studio.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#pixel-canvas', { state: 'visible' });
