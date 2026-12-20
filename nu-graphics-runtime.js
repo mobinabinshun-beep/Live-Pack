@@ -1,4 +1,4 @@
-/* N.U Graphics Runtime v0.4 — canonical image base; legacy overlays quarantined. */
+/* N.U Graphics Runtime v0.4 — canonical image base with owner-directed emergency blank mode. */
 (function(g){
 "use strict";
 let running=false,observer=null;
@@ -16,7 +16,8 @@ function syncPageState(){
  g.NUBackgroundEngine&&g.NUBackgroundEngine.setFrozen(frozen);
  g.NUDynamicLayers&&g.NUDynamicLayers.setFrozen&&g.NUDynamicLayers.setFrozen(frozen);
  const background=g.NUBackgroundEngine&&g.NUBackgroundEngine.getStatus?g.NUBackgroundEngine.getStatus():null;
- g.NUPixelWorld&&g.NUPixelWorld.setEnabled&&g.NUPixelWorld.setEnabled(!frozen&&!(background&&background.loaded));
+ const backgroundDisabled=!!(background&&background.state==="disabled");
+ g.NUPixelWorld&&g.NUPixelWorld.setEnabled&&g.NUPixelWorld.setEnabled(!frozen&&!backgroundDisabled&&!(background&&background.loaded));
  g.NUBackgroundEngine&&g.NUBackgroundEngine.setMode(modeFromPage());
 }
 function watchPage(){
@@ -38,7 +39,7 @@ async function start(sample){
   function applyVisualPolicy(){
    const status=g.NUBackgroundEngine.getStatus();
    // SVG is the sole active world background. Legacy procedural layers remain quarantined.
-   if(!status.loaded){
+   if(!status.loaded&&status.state!=="disabled"){
     const world=document.querySelector(".world");
     if(world)world.style.background="radial-gradient(ellipse at 50% 35%,#14283a 0,#091522 48%,#050a11 100%)";
    }
