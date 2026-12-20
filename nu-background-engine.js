@@ -1,6 +1,7 @@
 /* N.U Background Engine v0.4 — exact-reference-first scene.
- * assets/nu-world-background.svg is the sole active world visual base on every tier.
- * Legacy procedural depth/motion is quarantined; failure keeps a neutral fallback.
+ * Standard mode uses the canonical SVG as its world visual base.
+ * Owner-directed emergency-blank mode short-circuits image loading during layer re-engineering.
+ * Legacy procedural depth/motion remains quarantined.
  */
 (function(g){
 "use strict";
